@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" fill="#6A2C5C"/>
+  <g transform="translate(-6 36)">
+    <path fill="#fff" fill-rule="evenodd" d="M36,37 H48 L53,42 H72 Q76,42 76,46 V67 Q76,71 72,71 H36 Q32,71 32,67 V41 Q32,37 36,37 Z M43,64 L41,49 L48.5,55 L54,46.5 L59.5,55 L67,49 L65,64 Z"/>
+  </g>
+  <text x="90" y="102" font-family="Roboto, sans-serif" font-size="36" fill="#fff">Matriarch</text>
+</svg>
