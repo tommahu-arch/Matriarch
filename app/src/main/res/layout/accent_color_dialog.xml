@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!--
-  ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
-  ~ All Rights Reserved.
-  -->
-
-<FrameLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
     android:paddingTop="@dimen/abc_dialog_title_divider_material">
+
+    <EditText
+        android:id="@+id/hex"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="?dialogPreferredPadding"
+        android:layout_marginEnd="?dialogPreferredPadding"
+        android:autofillHints=""
+        android:hint="@string/settings_theme_color_hex_hint"
+        android:imeOptions="actionDone|flagNoExtractUi"
+        android:inputType="textCapCharacters|textNoSuggestions"
+        android:maxLength="7"
+        android:minHeight="48dp" />
 
     <GridView
         android:id="@+id/palette"
@@ -25,8 +34,7 @@
         android:horizontalSpacing="16dp"
         android:listSelector="@android:color/transparent"
         android:numColumns="auto_fit"
-        android:scrollIndicators="top|bottom"
         android:scrollbarStyle="outsideOverlay"
         android:stretchMode="spacingWidth"
         android:verticalSpacing="16dp" />
-</FrameLayout>
+</LinearLayout>

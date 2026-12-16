@@ -9,6 +9,8 @@ Modified since December 2026:
 
 - Its own application ID (`io.matriarch.files`), name and icon, so it installs beside Material Files.
 - Firebase Analytics and Crashlytics removed.
+- Material 3 is the only style, with an accent colour you choose (default `#6BA57E`) or the system colours. The
+  accent colour needs Android 12; older versions get the default Material 3 colours.
 
 ## Building
 

@@ -21,7 +21,6 @@ import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.PrimaryStorageVolume
 import me.zhanghai.android.files.storage.Storage
-import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
 import java.io.File
 
@@ -99,15 +98,9 @@ object Settings {
             R.string.pref_key_ftp_server_writable, R.bool.pref_default_value_ftp_server_writable
         )
 
-    val THEME_COLOR: SettingLiveData<ThemeColor> =
-        EnumSettingLiveData(
-            R.string.pref_key_theme_color, R.string.pref_default_value_theme_color,
-            ThemeColor::class.java
-        )
-
-    val MATERIAL_DESIGN_3: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(
-            R.string.pref_key_material_design_3, R.bool.pref_default_value_material_design_3
+    val ACCENT_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_accent_color, R.string.pref_default_value_accent_color
         )
 
     val NIGHT_MODE: SettingLiveData<NightMode> =

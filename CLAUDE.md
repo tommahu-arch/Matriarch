@@ -15,9 +15,15 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 ## Decisions
 - No Firebase, analytics or crash reporting (removed 2026-12-17). After an upstream merge, check that
   `//#ifdef NONFREE` blocks, `google-services.json` and `nonfree/FirebaseInitializer.kt` have not come back.
+- Material 3 only (owner, 2026-12-17). The old style's themes are deleted; `values/themes.xml` only aliases the manifest
+  names to the `.Material3` themes. Upstream changes to the old style's themes can be dropped on merge. Some
+  `isMaterial3Theme` else branches remain unused, left to keep merges easy.
+- Accent colour (`theme/custom/AccentColor*`): a hex seed for Material's content-based dynamic colours (Android 12+),
+  default `#6BA57E`, or "system". `CustomThemeHelper` reapplies black night mode over the generated palette.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
-- The icon is a placeholder: `art/matriarch_icon.svg` (legacy PNGs rendered from it with `rsvg-convert`; the adaptive
-  icon is `drawable/launcher_icon_foreground.xml`), TV banner `art/matriarch_banner.svg`.
+- Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
+  14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed
+  (monochrome) icon. TV banner `art/matriarch_banner.png`. The first, plum icon is kept in `art/backup/crown-folder/`.
 
 ## Build
 - Arch Linux, Android SDK at `~/android/sdk` (`local.properties`), JDK 17

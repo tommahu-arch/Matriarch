@@ -11,6 +11,8 @@ import android.content.Context
 import android.os.Bundle
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.DynamicColorsOptions
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.recreateCompat
 import me.zhanghai.android.files.compat.setThemeCompat
@@ -21,36 +23,40 @@ import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.util.valueCompat
 
 object CustomThemeHelper {
-    private val activityBaseThemes = mutableMapOf<Activity, Int>()
+    private val activityThemes = mutableMapOf<Activity, ActivityTheme>()
 
     fun initialize(application: Application) {
         application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-                check(activityBaseThemes.containsKey(activity)) {
+                check(activityThemes.containsKey(activity)) {
                     "Activity must extend AppActivity: $activity"
                 }
             }
 
             override fun onActivityDestroyed(activity: Activity) {
-                activityBaseThemes.remove(activity)
+                activityThemes.remove(activity)
             }
         })
     }
 
     fun apply(activity: Activity) {
         val baseThemeRes = activity.themeResIdCompat
-        activityBaseThemes[activity] = baseThemeRes
+        val accentColor = Settings.ACCENT_COLOR.valueCompat
+        activityThemes[activity] = ActivityTheme(baseThemeRes, accentColor)
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
+        applyAccentColor(activity, accentColor)
     }
 
     fun sync() {
-        for ((activity, baseThemeRes) in activityBaseThemes) {
+        for ((activity, theme) in activityThemes) {
             val currentThemeRes = activity.themeResIdCompat
-            val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
-            if (currentThemeRes != customThemeRes) {
+            val customThemeRes = getCustomThemeRes(theme.baseThemeRes, activity)
+            val isAccentColorChanged = theme.accentColor != Settings.ACCENT_COLOR.valueCompat
+            if (currentThemeRes != customThemeRes || isAccentColorChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
-                if (!NightModeHelper.isInNightMode(activity as AppCompatActivity)
+                if (!isAccentColorChanged
+                    && !NightModeHelper.isInNightMode(activity as AppCompatActivity)
                     && isBlackThemeChange(currentThemeRes, customThemeRes, activity)) {
                     continue
                 }
@@ -66,17 +72,27 @@ object CustomThemeHelper {
     private fun getCustomThemeRes(@StyleRes baseThemeRes: Int, context: Context): Int {
         val resources = context.resources
         val baseThemeName = resources.getResourceName(baseThemeRes)
-        val customThemeName = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
-            val defaultThemeName = resources.getResourceEntryName(R.style.Theme_MaterialFiles)
-            val material3ThemeName =
-                resources.getResourceEntryName(R.style.Theme_MaterialFiles_Material3)
-            baseThemeName.replace(defaultThemeName, material3ThemeName)
-        } else {
-            val themeColorName =
-                resources.getResourceEntryName(Settings.THEME_COLOR.valueCompat.resourceId)
-            "$baseThemeName.$themeColorName"
-        } + if (Settings.BLACK_NIGHT_MODE.valueCompat) ".Black" else ""
+        val defaultThemeName = resources.getResourceEntryName(R.style.Theme_MaterialFiles)
+        val material3ThemeName =
+            resources.getResourceEntryName(R.style.Theme_MaterialFiles_Material3)
+        val customThemeName = baseThemeName.replace(defaultThemeName, material3ThemeName) +
+            if (Settings.BLACK_NIGHT_MODE.valueCompat) ".Black" else ""
         return resources.getIdentifier(customThemeName, null, null)
+    }
+
+    // The themes already use the system's dynamic colours, so there is nothing to do for those.
+    private fun applyAccentColor(activity: Activity, accentColor: String) {
+        val color = AccentColor.parse(accentColor) ?: return
+        val options = DynamicColorsOptions.Builder()
+            .setContentBasedSource(color)
+            .setOnAppliedCallback {
+                // The palette replaces the surface colours, including the black ones.
+                if (Settings.BLACK_NIGHT_MODE.valueCompat) {
+                    it.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Black, true)
+                }
+            }
+            .build()
+        DynamicColors.applyToActivityIfAvailable(activity, options)
     }
 
     private fun isBlackThemeChange(
@@ -89,6 +105,8 @@ object CustomThemeHelper {
         val themeName2 = resources.getResourceName(themeRes2)
         return themeName1 == "$themeName2.Black" || themeName2 == "$themeName1.Black"
     }
+
+    private class ActivityTheme(@StyleRes val baseThemeRes: Int, val accentColor: String)
 
     interface OnThemeChangedListener {
         fun onThemeChanged(@StyleRes theme: Int)

@@ -19,8 +19,8 @@
     <!-- Make lint happy, although actually we never use this in a non-night configuration. -->
     <color name="color_primary_dark_black">@android:color/transparent</color>
 
-    <color name="color_primary_light">@color/google_blue_600</color>
-    <color name="color_primary_dark">@color/google_blue_300</color>
+    <color name="color_primary_light">#6BA57E</color>
+    <color name="color_primary_dark">#9CCFAC</color>
     <color name="color_primary">@color/color_primary_light</color>
 
     <color name="color_surface_light">@android:color/white</color>
