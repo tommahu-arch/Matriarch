@@ -369,7 +369,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         Settings.DATE_FORMAT.observe(viewLifecycleOwner) { adapter.refreshDescriptions() }
-        Settings.DATE_SHOW_TIME.observe(viewLifecycleOwner) { adapter.refreshDescriptions() }
+        Settings.DATE_UPPERCASE.observe(viewLifecycleOwner) { adapter.refreshDescriptions() }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)

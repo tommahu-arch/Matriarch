@@ -8,6 +8,7 @@ package me.zhanghai.android.files.file
 import android.content.Context
 import android.text.format.DateUtils
 import android.text.format.Time
+import java.time.DateTimeException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -19,10 +20,11 @@ import me.zhanghai.android.files.util.valueCompat
 /* @see com.android.documentsui.base.Shared#formatTime(Context, long) */
 @Suppress("DEPRECATION")
 fun Instant.formatShort(context: Context): String {
-    val pattern = Settings.DATE_FORMAT.valueCompat
-    if (pattern != "system") {
-        return formatWithPattern(pattern, Settings.DATE_SHOW_TIME.valueCompat)
+    val pattern = Settings.DATE_FORMAT.valueCompat.trim()
+    if (pattern.isNotEmpty()) {
+        formatWithPattern(pattern, Settings.DATE_UPPERCASE.valueCompat)?.let { return it }
     }
+    // An empty or invalid pattern falls back to the system's format.
     val time = toEpochMilli()
     val then = Time().apply { set(time) }
     val now = Time().apply { setToNow() }
@@ -37,13 +39,20 @@ fun Instant.formatShort(context: Context): String {
 
 private var cachedFormatter: Pair<String, DateTimeFormatter>? = null
 
-private fun Instant.formatWithPattern(pattern: String, showTime: Boolean): String {
-    val fullPattern = if (showTime) "$pattern HH:mm" else pattern
-    val formatter = cachedFormatter?.takeIf { it.first == fullPattern }?.second
-        ?: DateTimeFormatter.ofPattern(fullPattern, Locale.getDefault())
-            .also { cachedFormatter = fullPattern to it }
-    // The month is upper case, as in 17-DEC-26.
-    return formatter.withZone(ZoneId.systemDefault()).format(this).uppercase(Locale.getDefault())
+/** Format with a `DateTimeFormatter` pattern, or return null if the pattern is invalid. */
+fun Instant.formatWithPattern(pattern: String, uppercase: Boolean): String? {
+    val formatter = cachedFormatter?.takeIf { it.first == pattern }?.second
+        ?: try {
+            DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
+        } catch (e: IllegalArgumentException) {
+            return null
+        }.also { cachedFormatter = pattern to it }
+    val formatted = try {
+        formatter.withZone(ZoneId.systemDefault()).format(this)
+    } catch (e: DateTimeException) {
+        return null
+    }
+    return if (uppercase) formatted.uppercase(Locale.getDefault()) else formatted
 }
 
 fun Instant.formatLong(): String =

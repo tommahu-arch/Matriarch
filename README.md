@@ -18,7 +18,7 @@ Modified since December 2026:
   be calculated on its own; a save button writes a `.sha256`-style file next to the file; "Generate checksum" in the
   selection menu covers files and folders; tapping a checksum file verifies it.
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
-- Date format setting for the file list (default `17-DEC-26`, optional time of day); folders show their date too.
+- Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.
 - The navigation drawer panel has the same tint in portrait and landscape.
 

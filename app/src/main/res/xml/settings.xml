@@ -88,19 +88,19 @@
             android:entryValues="@array/pref_entry_values_open_apk_default_action"
             app:useSimpleSummaryProvider="true" />
 
-        <rikka.preference.SimpleMenuPreference
+        <EditTextPreference
             android:key="@string/pref_key_date_format"
             android:title="@string/settings_date_format_title"
+            android:dialogTitle="@string/settings_date_format_title"
+            android:dialogMessage="@string/settings_date_format_message"
             android:defaultValue="@string/pref_default_value_date_format"
-            android:entries="@array/settings_date_format_entries"
-            android:entryValues="@array/pref_entry_values_date_format"
-            app:useSimpleSummaryProvider="true" />
+            android:singleLine="true" />
 
         <SwitchPreferenceCompat
-            android:key="@string/pref_key_date_show_time"
-            android:title="@string/settings_date_show_time_title"
-            android:summary="@string/settings_date_show_time_summary"
-            android:defaultValue="@bool/pref_default_value_date_show_time" />
+            android:key="@string/pref_key_date_uppercase"
+            android:title="@string/settings_date_uppercase_title"
+            android:summary="@string/settings_date_uppercase_summary"
+            android:defaultValue="@bool/pref_default_value_date_uppercase" />
 
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_checksum_auto_calculate_max_size"

@@ -156,15 +156,15 @@ object Settings {
             OpenApkDefaultAction::class.java
         )
 
-    /** A `DateTimeFormatter` pattern for dates in the file list, or "system". */
+    /** A `DateTimeFormatter` pattern for dates in the file list; empty for the system's format. */
     val DATE_FORMAT: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_date_format, R.string.pref_default_value_date_format
         )
 
-    val DATE_SHOW_TIME: SettingLiveData<Boolean> =
+    val DATE_UPPERCASE: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
-            R.string.pref_key_date_show_time, R.bool.pref_default_value_date_show_time
+            R.string.pref_key_date_uppercase, R.bool.pref_default_value_date_uppercase
         )
 
     /** The largest file size in MiB whose checksums are calculated automatically; -1 for no limit. */

@@ -89,17 +89,9 @@
     </string-array>
     <string name="pref_key_checksum_algorithm">key_checksum_algorithm</string>
     <string name="pref_key_date_format">key_date_format</string>
-    <string name="pref_default_value_date_format">dd-MMM-yy</string>
-    <string-array name="pref_entry_values_date_format">
-        <item>dd-MMM-yy</item>
-        <item>dd-MMM-yyyy</item>
-        <item>yyyy-MM-dd</item>
-        <item>dd/MM/yyyy</item>
-        <item>MM/dd/yyyy</item>
-        <item>system</item>
-    </string-array>
-    <string name="pref_key_date_show_time">key_date_show_time</string>
-    <bool name="pref_default_value_date_show_time">false</bool>
+    <string name="pref_default_value_date_format">dd-MMM-yy HH:mm:ss</string>
+    <string name="pref_key_date_uppercase">key_date_uppercase</string>
+    <bool name="pref_default_value_date_uppercase">true</bool>
     <string name="pref_key_show_pdf_thumbnail_pre_28">key_show_pdf_thumbnail_pre_28</string>
     <bool name="pref_default_value_show_pdf_thumbnail_pre_28">false</bool>
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>

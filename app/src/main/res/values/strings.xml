@@ -819,16 +819,12 @@
         <item>Any size</item>
     </string-array>
     <string name="settings_date_format_title">Date format</string>
-    <string-array name="settings_date_format_entries">
-        <item>17-DEC-26</item>
-        <item>17-DEC-2026</item>
-        <item>2026-12-17</item>
-        <item>17/12/2026</item>
-        <item>12/17/2026</item>
-        <item>System default</item>
-    </string-array>
-    <string name="settings_date_show_time_title">Show time of day</string>
-    <string name="settings_date_show_time_summary">Add the time to dates in the file list</string>
+    <string name="settings_date_format_message">Letters: d day, M month (MMM = Dec), y year, H hour 0–23, h hour 1–12, m minute, s second, a AM/PM, E weekday. Leave empty for the system format.</string>
+    <string name="settings_date_format_summary_format">%1$s → %2$s</string>
+    <string name="settings_date_format_summary_system">System default</string>
+    <string name="settings_date_format_invalid">Invalid date format</string>
+    <string name="settings_date_uppercase_title">Capital letters</string>
+    <string name="settings_date_uppercase_summary">Show dates in capitals, like 17-DEC-26</string>
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
