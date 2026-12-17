@@ -1473,6 +1473,19 @@ Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_rename(
     }
 }
 
+JNIEXPORT void JNICALL
+Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_posix_1fadvise(
+        JNIEnv *env, jclass clazz, jobject javaFd, jlong javaOffset, jlong javaLength,
+        jint javaAdvice) {
+    int fd = getFdFromFileDescriptor(env, javaFd);
+    // Returns the error number instead of setting errno.
+    int error = posix_fadvise64(fd, (off64_t) javaOffset, (off64_t) javaLength, javaAdvice);
+    if (error) {
+        errno = error;
+        throwSyscallException(env, "posix_fadvise64");
+    }
+}
+
 JNIEXPORT jlong JNICALL
 Java_me_zhanghai_android_files_provider_linux_syscall_Syscall_sendfile(
         JNIEnv* env, jclass clazz, jobject javaOutFd, jobject javaInFd, jobject javaOffset,

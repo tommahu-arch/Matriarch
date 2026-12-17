@@ -15,6 +15,8 @@ Modified since December 2026:
 - The drawer shows the root directory only when root or Shizuku is available.
 - New drawer icons for the root directory, internal storage and screenshots.
 
+See [ROADMAP.md](ROADMAP.md) for what is planned.
+
 ## Installing
 
 Get the APK from [Releases](https://github.com/tommahu-arch/Matriarch/releases), or add

@@ -304,4 +304,24 @@ object Syscall {
         } catch (e: ErrnoException) {
             throw SyscallException(e)
         }
+
+    @Throws(SyscallException::class)
+    fun fsync(fd: FileDescriptor) {
+        try {
+            Os.fsync(fd)
+        } catch (e: ErrnoException) {
+            throw SyscallException(e)
+        }
+    }
+
+    @Throws(SyscallException::class)
+    external fun posix_fadvise(fd: FileDescriptor, offset: Long, length: Long, advice: Int)
+
+    @Throws(SyscallException::class)
+    fun lseek(fd: FileDescriptor, offset: Long, whence: Int): Long =
+        try {
+            Os.lseek(fd, offset, whence)
+        } catch (e: ErrnoException) {
+            throw SyscallException(e)
+        }
 }

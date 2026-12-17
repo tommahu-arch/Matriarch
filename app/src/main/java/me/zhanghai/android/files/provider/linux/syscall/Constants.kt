@@ -91,4 +91,7 @@ object Constants {
 
     const val UTIME_NOW = (1L shl 30) - 1L
     const val UTIME_OMIT = (1L shl 30) - 2L
+
+    // Not in OsConstants.
+    const val POSIX_FADV_DONTNEED = 4
 }

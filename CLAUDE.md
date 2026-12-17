@@ -27,6 +27,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   inspired by Arcticons' Screenshot Tile).
 - The drawer hides the root directory unless su or Shizuku is available and root access isn't "Never"
   (`navigation/RootAvailableLiveData.kt`). Its icon is a phone with a `/`.
+- Safe local copy and move (`provider/linux/LinuxCopyMove.kt`, roadmap item 1): a regular file is copied to
+  `.matriarch-<random>.part` beside the target, fsynced, compared byte for byte with the source (after
+  `posix_fadvise(DONTNEED)` on the copy, a hint) and then renamed over the target; the parent directory is fsynced. A
+  move renames, or else copies and verifies before deleting the source, and never deletes the target or the copy
+  beforehand. Progress counts copy and verify as half each. Not covered yet: copies to or from remote storage and
+  archives (`ForeignCopyMove`), resuming, retries, a setting to turn verification off.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed
