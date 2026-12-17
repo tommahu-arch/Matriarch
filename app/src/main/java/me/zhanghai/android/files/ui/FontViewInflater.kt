@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
+import android.widget.TextView
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatCheckBox
@@ -58,10 +59,14 @@ class FontViewInflater : MaterialComponentsViewInflater() {
     ): AppCompatMultiAutoCompleteTextView =
         super.createMultiAutoCompleteTextView(context, attrs).also { FontHelper.apply(it) }
 
-    override fun createView(context: Context, name: String, attrs: AttributeSet): View? =
-        if (name == "androidx.appcompat.widget.Toolbar") {
+    // Custom and framework classes that have no createXxx method above.
+    override fun createView(context: Context, name: String, attrs: AttributeSet): View? {
+        val view = if (name == "androidx.appcompat.widget.Toolbar") {
             FontToolbar(context, attrs)
         } else {
             super.createView(context, name, attrs)
         }
+        (view as? TextView)?.let { FontHelper.apply(it) }
+        return view
+    }
 }

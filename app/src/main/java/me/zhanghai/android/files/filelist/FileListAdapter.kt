@@ -37,6 +37,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.ui.FontHelper
 import me.zhanghai.android.files.ui.setTextSizePercent
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
@@ -241,6 +242,8 @@ class FileListAdapter(
                 isSelected = nameEllipsize == TextUtils.TruncateAt.MARQUEE
             }
         }
+        FontHelper.apply(holder.nameText)
+        holder.descriptionText?.let { FontHelper.apply(it) }
         holder.nameText.setTextSizePercent(Settings.FILE_NAME_TEXT_SIZE.valueCompat)
         holder.descriptionText?.setTextSizePercent(Settings.FILE_DETAILS_TEXT_SIZE.valueCompat)
         if (payloads.isNotEmpty()) {

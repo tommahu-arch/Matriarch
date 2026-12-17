@@ -24,6 +24,7 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.FontHelper
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.obtainStyledAttributesCompat
@@ -198,6 +199,9 @@ class NavigationListAdapter(
                         TypedValue.COMPLEX_UNIT_PX, viewAttributes.itemSubtitleTextSize
                     )
                     binding.subtitleText.setTextColor(viewAttributes.itemSubtitleTextColor)
+                    // The text appearances above replace the font.
+                    FontHelper.apply(binding.titleText)
+                    FontHelper.apply(binding.subtitleText)
                 }
             ViewType.DIVIDER ->
                 DividerHolder(

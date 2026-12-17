@@ -20,11 +20,11 @@ class OverlayToolbar : MaterialToolbar {
         context, attrs, defStyleAttr
     )
 
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // The title views are created by the toolbar itself, not inflated.
         FontHelper.applyToChildren(this)
 
-        super.onLayout(changed, l, t, r, b)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     override fun onAttachedToWindow() {

@@ -92,7 +92,7 @@
     <string name="pref_default_value_font">default</string>
     <string-array name="pref_entry_values_font">
         <item>default</item>
-        <item>sans-serif-condensed</item>
+        <item>cursive</item>
         <item>serif</item>
         <item>monospace</item>
         <item>casual</item>
