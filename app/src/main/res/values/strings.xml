@@ -758,7 +758,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Language</string>
-    <string name="settings_theme_color_title">Accent color</string>
+    <string name="settings_theme_color_title">Theme color</string>
     <string name="settings_font_title">Font</string>
     <string name="settings_font_default">System default</string>
     <string name="settings_text_size_title">Text size</string>
