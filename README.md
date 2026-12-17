@@ -20,7 +20,7 @@ Modified since December 2026:
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
 - Date format setting for the file list (default `17-DEC-26`, optional time of day); folders show their date too.
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.
-- The navigation drawer has the same colour in portrait and landscape (no elevation tint).
+- The navigation drawer panel has the same tint in portrait and landscape.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 
