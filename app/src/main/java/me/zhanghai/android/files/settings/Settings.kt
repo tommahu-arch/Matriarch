@@ -110,6 +110,25 @@ object Settings {
     val TEXT_SIZE: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_text_size, R.string.pref_default_value_text_size)
 
+    /** The size of file names in the file list, in percent. */
+    val FILE_NAME_TEXT_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_file_name_text_size, R.string.pref_default_value_element_text_size
+        )
+
+    /** The size of the date and size line in the file list, in percent. */
+    val FILE_DETAILS_TEXT_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_file_details_text_size, R.string.pref_default_value_element_text_size
+        )
+
+    /** The size of the captions in the navigation drawer, in percent. */
+    val DRAWER_CAPTION_TEXT_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_caption_text_size,
+            R.string.pref_default_value_element_text_size
+        )
+
     val NIGHT_MODE: SettingLiveData<NightMode> =
         EnumSettingLiveData(
             R.string.pref_key_night_mode, R.string.pref_default_value_night_mode,

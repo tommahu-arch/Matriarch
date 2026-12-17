@@ -44,7 +44,9 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `FontViewInflater`, which applies the chosen system font family to inflated text views, keeping weight and
   italics (monospace views keep theirs); `FontToolbar` and the two toolbar subclasses cover titles that toolbars
   create themselves. Text size scales `fontScale` in `AppActivity.attachBaseContext`. Both recreate activities when
-  changed. Text set in code with `setTextAppearance` later is not covered.
+  changed. Text set in code with `setTextAppearance` later is not covered. `FontViewInflater` and `FontToolbar` are
+  instantiated by name, so `proguard-rules.pro` must keep them or release builds silently ignore the font. Per-element
+  sizes (`settings/TextSizes*`, `ui/ScaledTextSize.kt`) are percentages of the size the layout gives.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

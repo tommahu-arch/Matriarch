@@ -37,6 +37,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.ui.setTextSizePercent
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
@@ -89,7 +90,8 @@ class FileListAdapter(
 
     /** Rebind every item, e.g. after the date format changed. */
     fun refreshDescriptions() {
-        notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+        // A full rebind, because the date text is only bound without payloads.
+        notifyItemRangeChanged(0, itemCount)
     }
 
     fun replaceSelectedFiles(files: FileItemSet) {
@@ -239,6 +241,8 @@ class FileListAdapter(
                 isSelected = nameEllipsize == TextUtils.TruncateAt.MARQUEE
             }
         }
+        holder.nameText.setTextSizePercent(Settings.FILE_NAME_TEXT_SIZE.valueCompat)
+        holder.descriptionText?.setTextSizePercent(Settings.FILE_DETAILS_TEXT_SIZE.valueCompat)
         if (payloads.isNotEmpty()) {
             return
         }

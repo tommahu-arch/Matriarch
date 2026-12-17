@@ -28,13 +28,9 @@
             android:entryValues="@array/pref_entry_values_font"
             app:useSimpleSummaryProvider="true" />
 
-        <rikka.preference.SimpleMenuPreference
-            android:key="@string/pref_key_text_size"
-            android:title="@string/settings_text_size_title"
-            android:defaultValue="@string/pref_default_value_text_size"
-            android:entries="@array/settings_text_size_entries"
-            android:entryValues="@array/pref_entry_values_text_size"
-            app:useSimpleSummaryProvider="true" />
+        <me.zhanghai.android.files.settings.TextSizesPreference
+            android:title="@string/settings_text_sizes_title"
+            android:summary="@string/settings_text_sizes_summary" />
 
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_night_mode"

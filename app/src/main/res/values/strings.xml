@@ -768,6 +768,22 @@
         <item>Casual</item>
     </string-array>
     <string name="settings_text_size_title">Text size</string>
+    <string name="settings_text_sizes_title">Text sizes</string>
+    <string name="settings_text_sizes_summary">Overall, file names, dates and drawer captions</string>
+    <string name="settings_text_sizes_overall_title">Overall text size</string>
+    <string name="settings_file_name_text_size_title">File names</string>
+    <string name="settings_file_details_text_size_title">Dates and sizes in the file list</string>
+    <string name="settings_drawer_caption_text_size_title">Captions in the drawer</string>
+    <string-array name="settings_element_text_size_entries">
+        <item>60%</item>
+        <item>70%</item>
+        <item>80%</item>
+        <item>90%</item>
+        <item>100% (default)</item>
+        <item>110%</item>
+        <item>120%</item>
+        <item>130%</item>
+    </string-array>
     <string-array name="settings_text_size_entries">
         <item>80%</item>
         <item>90%</item>

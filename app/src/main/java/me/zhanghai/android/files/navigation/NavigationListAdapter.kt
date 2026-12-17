@@ -23,6 +23,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.obtainStyledAttributesCompat
 import me.zhanghai.android.files.compat.setTextAppearanceCompat
@@ -227,6 +229,11 @@ class NavigationListAdapter(
                 val item = getItem(position)!!
                 val binding = (holder as ItemHolder).binding
                 binding.itemLayout.isChecked = item.isChecked(listener)
+                binding.subtitleText.setTextSize(
+                    TypedValue.COMPLEX_UNIT_PX,
+                    viewAttributes.itemSubtitleTextSize *
+                        (Settings.DRAWER_CAPTION_TEXT_SIZE.valueCompat.toIntOrNull() ?: 100) / 100f
+                )
                 if (payloads.isNotEmpty()) {
                     return
                 }

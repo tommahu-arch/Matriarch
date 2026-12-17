@@ -55,3 +55,7 @@
 
 # SMBJ-RPC
 -dontwarn java.rmi.UnmarshalException
+
+# Instantiated by name from the theme's viewInflaterClass.
+-keep class me.zhanghai.android.files.ui.FontViewInflater { *; }
+-keep class me.zhanghai.android.files.ui.FontToolbar { *; }

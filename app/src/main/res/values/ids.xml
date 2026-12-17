@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Matriarch contributors
+  ~ All Rights Reserved.
+  -->
+
+<resources>
+    <item name="base_text_size" type="id" />
+</resources>

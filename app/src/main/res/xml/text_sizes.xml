@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Matriarch contributors
+  ~ All Rights Reserved.
+  -->
+
+<androidx.preference.PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <rikka.preference.SimpleMenuPreference
+        android:key="@string/pref_key_text_size"
+        android:title="@string/settings_text_sizes_overall_title"
+        android:defaultValue="@string/pref_default_value_text_size"
+        android:entries="@array/settings_text_size_entries"
+        android:entryValues="@array/pref_entry_values_text_size"
+        app:useSimpleSummaryProvider="true" />
+
+    <rikka.preference.SimpleMenuPreference
+        android:key="@string/pref_key_file_name_text_size"
+        android:title="@string/settings_file_name_text_size_title"
+        android:defaultValue="@string/pref_default_value_element_text_size"
+        android:entries="@array/settings_element_text_size_entries"
+        android:entryValues="@array/pref_entry_values_element_text_size"
+        app:useSimpleSummaryProvider="true" />
+
+    <rikka.preference.SimpleMenuPreference
+        android:key="@string/pref_key_file_details_text_size"
+        android:title="@string/settings_file_details_text_size_title"
+        android:defaultValue="@string/pref_default_value_element_text_size"
+        android:entries="@array/settings_element_text_size_entries"
+        android:entryValues="@array/pref_entry_values_element_text_size"
+        app:useSimpleSummaryProvider="true" />
+
+    <rikka.preference.SimpleMenuPreference
+        android:key="@string/pref_key_drawer_caption_text_size"
+        android:title="@string/settings_drawer_caption_text_size_title"
+        android:defaultValue="@string/pref_default_value_element_text_size"
+        android:entries="@array/settings_element_text_size_entries"
+        android:entryValues="@array/pref_entry_values_element_text_size"
+        app:useSimpleSummaryProvider="true" />
+</androidx.preference.PreferenceScreen>
