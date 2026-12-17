@@ -12,10 +12,17 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 
 /* @see com.android.documentsui.base.Shared#formatTime(Context, long) */
 @Suppress("DEPRECATION")
 fun Instant.formatShort(context: Context): String {
+    val pattern = Settings.DATE_FORMAT.valueCompat
+    if (pattern != "system") {
+        return formatWithPattern(pattern, Settings.DATE_SHOW_TIME.valueCompat)
+    }
     val time = toEpochMilli()
     val then = Time().apply { set(time) }
     val now = Time().apply { setToNow() }
@@ -26,6 +33,17 @@ fun Instant.formatShort(context: Context): String {
             else -> DateUtils.FORMAT_SHOW_TIME
         }
     return DateUtils.formatDateTime(context, time, flags)
+}
+
+private var cachedFormatter: Pair<String, DateTimeFormatter>? = null
+
+private fun Instant.formatWithPattern(pattern: String, showTime: Boolean): String {
+    val fullPattern = if (showTime) "$pattern HH:mm" else pattern
+    val formatter = cachedFormatter?.takeIf { it.first == fullPattern }?.second
+        ?: DateTimeFormatter.ofPattern(fullPattern, Locale.getDefault())
+            .also { cachedFormatter = fullPattern to it }
+    // The month is upper case, as in 17-DEC-26.
+    return formatter.withZone(ZoneId.systemDefault()).format(this).uppercase(Locale.getDefault())
 }
 
 fun Instant.formatLong(): String =

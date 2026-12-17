@@ -87,6 +87,11 @@ class FileListAdapter(
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
         }
 
+    /** Rebind every item, e.g. after the date format changed. */
+    fun refreshDescriptions() {
+        notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+    }
+
     fun replaceSelectedFiles(files: FileItemSet) {
         val changedFiles = fileItemSetOf()
         val iterator = selectedFiles.iterator()
@@ -201,7 +206,10 @@ class FileListAdapter(
                 }
             }
             popupMenu = PopupMenu(menuButton.context, menuButton)
-                .apply { inflate(R.menu.file_item) }
+                .apply {
+                    inflate(R.menu.file_item)
+                    setForceShowIcon(true)
+                }
             menuButton.setOnClickListener { popupMenu.show() }
         }
     }
@@ -318,7 +326,8 @@ class FileListAdapter(
         }
         holder.nameText.text = file.name
         holder.descriptionText?.text = if (isDirectory) {
-            null
+            val context = holder.descriptionText!!.context
+            attributes.lastModifiedTime().toInstant().formatShort(context)
         } else {
             val context = holder.descriptionText!!.context
             val lastModificationTime = attributes.lastModifiedTime().toInstant()
@@ -330,10 +339,18 @@ class FileListAdapter(
         val isArchivePath = path.isArchivePath
         menu.findItem(R.id.action_copy)
             .setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
+            .setIcon(
+                if (isArchivePath) {
+                    R.drawable.extract_icon_control_normal_24dp
+                } else {
+                    R.drawable.copy_icon_control_normal_24dp
+                }
+            )
         menu.findItem(R.id.action_delete).isVisible = !isReadOnly
         menu.findItem(R.id.action_rename).isVisible = !isReadOnly
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
+        menu.findItem(R.id.action_generate_checksum).isVisible = !isReadOnly
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
         holder.popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
@@ -363,6 +380,10 @@ class FileListAdapter(
                 }
                 R.id.action_archive -> {
                     listener.showCreateArchiveDialog(file)
+                    true
+                }
+                R.id.action_generate_checksum -> {
+                    listener.showGenerateChecksumDialog(file)
                     true
                 }
                 R.id.action_share -> {
@@ -478,6 +499,7 @@ class FileListAdapter(
         fun showRenameFileDialog(file: FileItem)
         fun extractFile(file: FileItem)
         fun showCreateArchiveDialog(file: FileItem)
+        fun showGenerateChecksumDialog(file: FileItem)
         fun shareFile(file: FileItem)
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)

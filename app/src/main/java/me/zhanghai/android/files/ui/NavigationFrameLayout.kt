@@ -37,7 +37,8 @@ class NavigationFrameLayout : FrameLayout {
         if (background is ColorDrawable) {
             this.background = MaterialShapeDrawable().apply {
                 fillColor = ColorStateList.valueOf(background.color)
-                initializeElevationOverlay(context)
+                // No elevation overlay: the floating drawer in portrait must be the same colour as
+                // the persistent one in landscape.
                 elevation = this@NavigationFrameLayout.elevation
             }
         }

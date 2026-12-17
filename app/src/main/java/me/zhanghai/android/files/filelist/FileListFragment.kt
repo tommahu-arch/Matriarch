@@ -140,7 +140,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
     GenerateChecksumDialogFragment.Listener,
     RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
-    CreateDirectoryDialogFragment.Listener, NavigateToPathDialogFragment.Listener,
+    CreateDirectoryDialogFragment.Listener, CreateFileOrFolderDialogFragment.Listener,
+    NavigateToPathDialogFragment.Listener,
     NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionInSettingsRationaleDialogFragment.Listener,
@@ -252,17 +253,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
         )
-        binding.speedDialView.inflate(R.menu.file_list_speed_dial)
-        binding.speedDialView.setOnActionSelectedListener {
-            when (it.id) {
-                R.id.action_create_file -> showCreateFileDialog()
-                R.id.action_create_directory -> showCreateDirectoryDialog()
+        // The [+] button opens one dialog (folder or file) instead of a speed dial.
+        binding.speedDialView.setOnChangeListener(
+            object : SpeedDialView.OnChangeListener {
+                override fun onMainActionSelected(): Boolean {
+                    CreateFileOrFolderDialogFragment.show(this@FileListFragment)
+                    return true
+                }
+
+                override fun onToggleChanged(isOpen: Boolean) {}
             }
-            // Returning false causes the speed dial to close without animation.
-            //return false
-            binding.speedDialView.close()
-            true
-        }
+        )
 
         val viewLifecycleOwner = viewLifecycleOwner
         addOnBackPressedCallback(
@@ -368,6 +369,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
+        Settings.DATE_FORMAT.observe(viewLifecycleOwner) { adapter.refreshDescriptions() }
+        Settings.DATE_SHOW_TIME.observe(viewLifecycleOwner) { adapter.refreshDescriptions() }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
@@ -1370,6 +1373,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun extractFile(file: FileItem) {
         copyFile(file.createDummyArchiveRoot())
+    }
+
+    override fun showGenerateChecksumDialog(file: FileItem) {
+        GenerateChecksumDialogFragment.show(fileItemSetOf(file), this)
     }
 
     override fun showCreateArchiveDialog(file: FileItem) {

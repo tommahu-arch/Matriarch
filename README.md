@@ -17,6 +17,10 @@ Modified since December 2026:
 - Checksums: big files are no longer hashed automatically (limit in settings, default 128 MB) and each algorithm can
   be calculated on its own; a save button writes a `.sha256`-style file next to the file; "Generate checksum" in the
   selection menu covers files and folders; tapping a checksum file verifies it.
+- Icons in the per-item menu, with a "Checksum" entry below "Compress".
+- Date format setting for the file list (default `17-DEC-26`, optional time of day); folders show their date too.
+- The [+] button opens one dialog (name, folder or file) instead of a speed dial.
+- The navigation drawer has the same colour in portrait and landscape (no elevation tint).
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 
