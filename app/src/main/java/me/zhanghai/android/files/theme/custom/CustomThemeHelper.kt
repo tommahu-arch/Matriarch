@@ -110,6 +110,12 @@ object CustomThemeHelper {
         ColorResourcesOverride.getInstance()?.applyIfPossible(
             activity,
             mapOf(
+                com.google.android.material.R.color.material_personalized_color_on_surface to color,
+                com.google.android.material.R.color.material_personalized_color_on_background to
+                    color,
+                com.google.android.material.R.color.material_personalized_color_on_surface_variant to
+                    secondaryColor,
+                // The themes also read the colours Material generates for the accent colour.
                 com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface to color,
                 com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface_variant to
                     secondaryColor
