@@ -65,7 +65,10 @@ val navigationItems: List<NavigationItem?>
 private val storageItems: List<NavigationItem>
     @Size(min = 0)
     get() =
-        Settings.STORAGES.valueCompat.filter { it.isVisible }.map {
+        Settings.STORAGES.valueCompat.filter {
+            // Without root or Shizuku there is little to see in the root directory.
+            it.isVisible && (it !is FileSystemRoot || RootAvailableLiveData.valueCompat)
+        }.map {
             if (it.path != null) PathStorageItem(it) else IntentStorageItem(it)
         }
 
@@ -329,7 +332,9 @@ internal fun getExternalStorageDirectory(relativePath: String): String =
 
 private val bookmarkDirectoryItems: List<NavigationItem>
     @Size(min = 0)
-    get() = Settings.BOOKMARK_DIRECTORIES.valueCompat.map { BookmarkDirectoryItem(it) }
+    get() = Settings.BOOKMARK_DIRECTORIES.valueCompat.map {
+        BookmarkDirectoryItem(it.copy(path = ScreenshotDirectory.resolve(it.path)))
+    }
 
 private class BookmarkDirectoryItem(
     private val bookmarkDirectory: BookmarkDirectory
@@ -340,7 +345,12 @@ private class BookmarkDirectoryItem(
         get() = bookmarkDirectory.id
 
     @DrawableRes
-    override val iconRes: Int = R.drawable.directory_icon_white_24dp
+    override val iconRes: Int =
+        if (ScreenshotDirectory.isScreenshotDirectory(bookmarkDirectory.path)) {
+            R.drawable.screenshot_icon_white_24dp
+        } else {
+            R.drawable.directory_icon_white_24dp
+        }
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 

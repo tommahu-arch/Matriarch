@@ -20,6 +20,13 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `isMaterial3Theme` else branches remain unused, left to keep merges easy.
 - Accent colour (`theme/custom/AccentColor*`): a hex seed for Material's content-based dynamic colours (Android 12+),
   default `#6BA57E`, or "system". `CustomThemeHelper` reapplies black night mode over the generated palette.
+- Screenshots bookmark (`navigation/ScreenshotDirectory.kt`): DCIM/Screenshots or Pictures/Screenshots, whichever
+  exists (latest changed wins), Samsung falling back to DCIM. A saved bookmark is redirected only if it points at
+  one of the two and that one is missing.
+- Drawer icons: `root_directory_`, `phone_` (internal storage) and `screenshot_icon_white_24dp` (own drawings, the last
+  inspired by Arcticons' Screenshot Tile).
+- The drawer hides the root directory unless su or Shizuku is available and root access isn't "Never"
+  (`navigation/RootAvailableLiveData.kt`). Its icon is a phone with a `/`.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed
@@ -32,6 +39,13 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - Release certificate SHA-256: `b54970c9...856d3` (check with `apksigner verify --print-certs`).
 - Release key: `~/.android/matriarch-release.jks`, passwords in `~/.android/matriarch-release.properties`, copied to the
   gitignored `signing.properties`. Never commit either. Every release must use this key or installs can't update.
+
+## Versions and releases
+- `versionName` 0.0.N, `versionCode` 1000 + N (first: 0.0.1 = 1001), based on Material Files 1.7.5.
+- After merging upstream: `app/AppUpgrader.kt` gates data migrations on upstream's version codes (up to 37 so far). A
+  new upstream one (41, 42, ...) would never run here; give it the Matriarch versionCode of the release that ships it.
+- Releases are normal GitHub releases, never pre-releases or drafts, so Obtainium finds them (owner). Tag `vX.Y.Z`,
+  one asset `Matriarch-X.Y.Z.apk`, signed with the release key. Publish only when the owner asks.
 
 ## Device
 - Do not install on a connected device without the owner's go-ahead.

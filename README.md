@@ -11,6 +11,14 @@ Modified since December 2026:
 - Firebase Analytics and Crashlytics removed.
 - Material 3 is the only style, with an accent colour you choose (default `#6BA57E`) or the system colours. The
   accent colour needs Android 12; older versions get the default Material 3 colours.
+- The Screenshots bookmark finds the folder the device really uses (Samsung: `DCIM/Screenshots`).
+- The drawer shows the root directory only when root or Shizuku is available.
+- New drawer icons for the root directory, internal storage and screenshots.
+
+## Installing
+
+Get the APK from [Releases](https://github.com/tommahu-arch/Matriarch/releases), or add
+`https://github.com/tommahu-arch/Matriarch` to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates.
 
 ## Building
 
