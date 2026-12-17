@@ -38,6 +38,13 @@ class CrossfadeSubtitleToolbar : Toolbar {
         context, attrs, defStyleAttr
     )
 
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        // The title views are created by the toolbar itself, not inflated.
+        FontHelper.applyToChildren(this)
+
+        super.onLayout(changed, l, t, r, b)
+    }
+
     override fun getSubtitle(): CharSequence? = nextSubtitle ?: super.getSubtitle()
 
     override fun setSubtitle(subtitle: CharSequence?) {

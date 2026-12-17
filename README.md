@@ -19,6 +19,7 @@ Modified since December 2026:
   selection menu covers files and folders; tapping a checksum file verifies it.
 - Secondary text (dates and the like) is faded a quarter of the way from the text colour to the background, in the light and the dark theme.
 - The date format dialog previews the current date and time as you type.
+- Font (system families) and text size (80–150%) settings.
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
 - Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.

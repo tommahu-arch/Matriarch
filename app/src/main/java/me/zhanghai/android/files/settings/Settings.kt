@@ -102,6 +102,14 @@ object Settings {
             R.string.pref_key_accent_color, R.string.pref_default_value_accent_color
         )
 
+    /** A system font family name such as "serif", or "default". */
+    val FONT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_font, R.string.pref_default_value_font)
+
+    /** The text size of the app in percent of the system's. */
+    val TEXT_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_text_size, R.string.pref_default_value_text_size)
+
     val NIGHT_MODE: SettingLiveData<NightMode> =
         EnumSettingLiveData(
             R.string.pref_key_night_mode, R.string.pref_default_value_night_mode,

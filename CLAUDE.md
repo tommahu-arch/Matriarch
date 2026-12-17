@@ -39,6 +39,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   128, -1 = any), otherwise per-algorithm "tap to calculate". `GenerateChecksumFileJob`/`SaveChecksumFileJob` live at
   the end of `FileJobs.kt` and never overwrite or delete an existing checksum file. Verify is a dialog with its own
   view model, not a file job. Unit tests: `./gradlew :app:testDebugUnitTest`.
+- Font and text size (`ui/FontHelper.kt`, `ui/FontViewInflater.kt`, `app/AppActivity.kt`): Material's text styles take
+  their font from string resources, so a theme cannot change it. The themes set `viewInflaterClass` to
+  `FontViewInflater`, which applies the chosen system font family to inflated text views, keeping weight and
+  italics (monospace views keep theirs); `FontToolbar` and the two toolbar subclasses cover titles that toolbars
+  create themselves. Text size scales `fontScale` in `AppActivity.attachBaseContext`. Both recreate activities when
+  changed. Text set in code with `setTextAppearance` later is not covered.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

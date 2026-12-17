@@ -759,6 +759,24 @@
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Language</string>
     <string name="settings_theme_color_title">Accent color</string>
+    <string name="settings_font_title">Font</string>
+    <string-array name="settings_font_entries">
+        <item>System default</item>
+        <item>Condensed</item>
+        <item>Serif</item>
+        <item>Monospace</item>
+        <item>Casual</item>
+    </string-array>
+    <string name="settings_text_size_title">Text size</string>
+    <string-array name="settings_text_size_entries">
+        <item>80%</item>
+        <item>90%</item>
+        <item>100% (default)</item>
+        <item>110%</item>
+        <item>120%</item>
+        <item>130%</item>
+        <item>150%</item>
+    </string-array>
     <string name="settings_theme_color_system">System colors</string>
     <string name="settings_theme_color_hex_hint">Hex color, such as #6BA57E</string>
     <string name="settings_night_mode_title">Night mode</string>
