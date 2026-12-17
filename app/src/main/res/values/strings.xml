@@ -759,6 +759,7 @@
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Language</string>
     <string name="settings_theme_color_title">Accent color</string>
+    <string name="settings_text_color_title">Font color (night mode)</string>
     <string name="settings_theme_color_system">System colors</string>
     <string name="settings_theme_color_hex_hint">Hex color, such as #6BA57E</string>
     <string name="settings_night_mode_title">Night mode</string>
@@ -820,6 +821,8 @@
     </string-array>
     <string name="settings_date_format_title">Date format</string>
     <string name="settings_date_format_message">Letters: d day, M month (MMM = Dec), y year, H hour 0–23, h hour 1–12, m minute, s second, a AM/PM, E weekday. Leave empty for the system format.</string>
+    <string name="settings_date_format_preview_format">Preview: %1$s</string>
+    <string name="settings_date_format_hint">Pattern, such as dd-MMM-yy HH:mm:ss</string>
     <string name="settings_date_format_summary_format">%1$s → %2$s</string>
     <string name="settings_date_format_summary_system">System default</string>
     <string name="settings_date_format_invalid">Invalid date format</string>

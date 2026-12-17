@@ -11,6 +11,8 @@ import android.content.Context
 import android.os.Bundle
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.ColorResourcesOverride
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import me.zhanghai.android.files.R
@@ -42,10 +44,12 @@ object CustomThemeHelper {
     fun apply(activity: Activity) {
         val baseThemeRes = activity.themeResIdCompat
         val accentColor = Settings.ACCENT_COLOR.valueCompat
-        activityThemes[activity] = ActivityTheme(baseThemeRes, accentColor)
+        val textColor = Settings.TEXT_COLOR.valueCompat
+        activityThemes[activity] = ActivityTheme(baseThemeRes, accentColor, textColor)
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
         applyAccentColor(activity, accentColor)
+        applyTextColor(activity, textColor)
     }
 
     fun sync() {
@@ -53,6 +57,7 @@ object CustomThemeHelper {
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(theme.baseThemeRes, activity)
             val isAccentColorChanged = theme.accentColor != Settings.ACCENT_COLOR.valueCompat
+                || theme.textColor != Settings.TEXT_COLOR.valueCompat
             if (currentThemeRes != customThemeRes || isAccentColorChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
                 if (!isAccentColorChanged
@@ -95,6 +100,25 @@ object CustomThemeHelper {
         DynamicColors.applyToActivityIfAvailable(activity, options)
     }
 
+    // Only in night mode: the default is a light colour that would vanish on a light surface.
+    private fun applyTextColor(activity: Activity, textColor: String) {
+        val color = AccentColor.parse(textColor) ?: return
+        if (!NightModeHelper.isInNightMode(activity as AppCompatActivity)) {
+            return
+        }
+        val secondaryColor = ColorUtils.setAlphaComponent(color, SECONDARY_TEXT_ALPHA)
+        ColorResourcesOverride.getInstance()?.applyIfPossible(
+            activity,
+            mapOf(
+                com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface to color,
+                com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface_variant to
+                    secondaryColor
+            )
+        )
+    }
+
+    private const val SECONDARY_TEXT_ALPHA = 0xB3
+
     private fun isBlackThemeChange(
         @StyleRes themeRes1: Int,
         @StyleRes themeRes2: Int,
@@ -106,7 +130,11 @@ object CustomThemeHelper {
         return themeName1 == "$themeName2.Black" || themeName2 == "$themeName1.Black"
     }
 
-    private class ActivityTheme(@StyleRes val baseThemeRes: Int, val accentColor: String)
+    private class ActivityTheme(
+        @StyleRes val baseThemeRes: Int,
+        val accentColor: String,
+        val textColor: String
+    )
 
     interface OnThemeChangedListener {
         fun onThemeChanged(@StyleRes theme: Int)

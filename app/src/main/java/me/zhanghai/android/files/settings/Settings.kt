@@ -102,6 +102,12 @@ object Settings {
             R.string.pref_key_accent_color, R.string.pref_default_value_accent_color
         )
 
+    /** The text colour in night mode as "#RRGGBB", or "system" for the theme's own. */
+    val TEXT_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_text_color, R.string.pref_default_value_text_color
+        )
+
     val NIGHT_MODE: SettingLiveData<NightMode> =
         EnumSettingLiveData(
             R.string.pref_key_night_mode, R.string.pref_default_value_night_mode,

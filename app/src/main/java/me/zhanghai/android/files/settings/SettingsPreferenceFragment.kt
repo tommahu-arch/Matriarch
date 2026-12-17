@@ -7,17 +7,11 @@ package me.zhanghai.android.files.settings
 
 import android.os.Build
 import android.os.Bundle
-import androidx.preference.EditTextPreference
-import androidx.preference.Preference
-import java.time.Instant
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.file.formatWithPattern
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
-import me.zhanghai.android.files.util.showToast
-import me.zhanghai.android.files.util.valueCompat
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
@@ -25,37 +19,12 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.settings)
 
-        val dateFormatPreference =
-            preferenceScreen.findPreference<EditTextPreference>(
+        val datePatternPreference =
+            preferenceScreen.findPreference<DatePatternPreference>(
                 getString(R.string.pref_key_date_format)
             )!!
-        val dateFormatSummaryProvider =
-            Preference.SummaryProvider<EditTextPreference> { preference ->
-                val pattern = preference.text.orEmpty().trim()
-                val example = if (pattern.isEmpty()) {
-                    null
-                } else {
-                    Instant.now().formatWithPattern(pattern, Settings.DATE_UPPERCASE.valueCompat)
-                }
-                if (example != null) {
-                    getString(R.string.settings_date_format_summary_format, pattern, example)
-                } else {
-                    getString(R.string.settings_date_format_summary_system)
-                }
-            }
-        dateFormatPreference.setOnPreferenceChangeListener { _, newValue ->
-            val pattern = (newValue as String).trim()
-            val valid = pattern.isEmpty() ||
-                Instant.now().formatWithPattern(pattern, false) != null
-            if (!valid) {
-                showToast(R.string.settings_date_format_invalid)
-            }
-            valid
-        }
-        // Setting the provider again refreshes the example when the capitals switch changes.
-        Settings.DATE_UPPERCASE.observe(this) {
-            dateFormatPreference.summaryProvider = dateFormatSummaryProvider
-        }
+        // The example in the summary depends on the capitals switch.
+        Settings.DATE_UPPERCASE.observe(this) { datePatternPreference.refreshSummary() }
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -79,11 +48,16 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         //Settings.NIGHT_MODE.observe(viewLifecycleOwner) { NightModeHelper.sync() }
         //Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
         Settings.ACCENT_COLOR.observe(viewLifecycleOwner, this::onAccentColorChanged)
+        Settings.TEXT_COLOR.observe(viewLifecycleOwner, this::onTextColorChanged)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
     }
 
     private fun onAccentColorChanged(accentColor: String) {
+        CustomThemeHelper.sync()
+    }
+
+    private fun onTextColorChanged(textColor: String) {
         CustomThemeHelper.sync()
     }
 
