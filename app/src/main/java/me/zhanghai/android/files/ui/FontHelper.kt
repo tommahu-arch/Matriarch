@@ -9,7 +9,6 @@ import android.graphics.Typeface
 import android.os.Build
 import android.view.ViewGroup
 import android.widget.TextView
-import java.io.File
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
@@ -59,29 +58,9 @@ object FontHelper {
         }
 
     // Samsung's Typeface.create() returns the default font for a family name, or when deriving a
-    // style from a family, so the system's font files are loaded directly where they exist.
+    // style from a family, so the fonts are loaded from their files.
     private fun create(family: String, bold: Boolean, italic: Boolean): Typeface {
-        val files = FILES[family]?.let {
-            listOf(
-                when {
-                    bold && italic -> it.boldItalic
-                    bold -> it.bold
-                    italic -> it.italic
-                    else -> it.regular
-                },
-                it.regular
-            )
-        }.orEmpty()
-        for (name in files.filterNotNull().distinct()) {
-            val file = File("/system/fonts/$name")
-            if (file.canRead()) {
-                try {
-                    return Typeface.createFromFile(file)
-                } catch (e: Exception) {
-                    // Try the next one.
-                }
-            }
-        }
+        FontCatalog.create(family, bold, italic)?.let { return it }
         val style = when {
             bold && italic -> Typeface.BOLD_ITALIC
             bold -> Typeface.BOLD
@@ -95,22 +74,5 @@ object FontHelper {
         }
     }
 
-    private class Files(
-        val regular: String,
-        val bold: String? = null,
-        val italic: String? = null,
-        val boldItalic: String? = null
-    )
-
-    private val FILES = mapOf(
-        "serif" to Files(
-            "NotoSerif-Regular.ttf", "NotoSerif-Bold.ttf", "NotoSerif-Italic.ttf",
-            "NotoSerif-BoldItalic.ttf"
-        ),
-        "monospace" to Files("DroidSansMono.ttf"),
-        "casual" to Files("ComingSoon.ttf"),
-        "cursive" to Files("DancingScript-Regular.ttf", "DancingScript-Bold.ttf")
-    )
-
-    const val DEFAULT = "default"
+    const val DEFAULT = FontCatalog.DEFAULT
 }

@@ -760,13 +760,7 @@
     <string name="settings_locale_title">Language</string>
     <string name="settings_theme_color_title">Accent color</string>
     <string name="settings_font_title">Font</string>
-    <string-array name="settings_font_entries">
-        <item>System default</item>
-        <item>Script</item>
-        <item>Serif</item>
-        <item>Monospace</item>
-        <item>Casual</item>
-    </string-array>
+    <string name="settings_font_default">System default</string>
     <string name="settings_text_size_title">Text size</string>
     <string name="settings_text_sizes_title">Text sizes</string>
     <string name="settings_text_sizes_summary">Overall, file names, dates and drawer captions</string>

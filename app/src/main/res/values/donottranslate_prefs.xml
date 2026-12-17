@@ -90,13 +90,6 @@
     <string name="pref_key_checksum_algorithm">key_checksum_algorithm</string>
     <string name="pref_key_font">key_font</string>
     <string name="pref_default_value_font">default</string>
-    <string-array name="pref_entry_values_font">
-        <item>default</item>
-        <item>cursive</item>
-        <item>serif</item>
-        <item>monospace</item>
-        <item>casual</item>
-    </string-array>
     <string name="pref_key_text_size">key_text_size</string>
     <string name="pref_default_value_text_size">100</string>
     <string-array name="pref_entry_values_text_size">
