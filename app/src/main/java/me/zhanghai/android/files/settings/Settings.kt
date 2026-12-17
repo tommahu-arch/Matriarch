@@ -122,11 +122,11 @@ object Settings {
             R.string.pref_key_file_details_text_size, R.string.pref_default_value_element_text_size
         )
 
-    /** The size of the captions in the navigation drawer, in percent. */
+    /** The size of the captions in the navigation drawer, in percent of the 14sp body text. */
     val DRAWER_CAPTION_TEXT_SIZE: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_drawer_caption_text_size,
-            R.string.pref_default_value_element_text_size
+            R.string.pref_default_value_drawer_caption_text_size
         )
 
     val NIGHT_MODE: SettingLiveData<NightMode> =

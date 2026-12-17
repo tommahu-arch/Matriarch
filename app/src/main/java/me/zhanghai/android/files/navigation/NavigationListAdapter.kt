@@ -233,10 +233,10 @@ class NavigationListAdapter(
                 val item = getItem(position)!!
                 val binding = (holder as ItemHolder).binding
                 binding.itemLayout.isChecked = item.isChecked(listener)
+                // Percent of the 14sp body text, so that the caption's default is below 100%.
+                val captionPercent = Settings.DRAWER_CAPTION_TEXT_SIZE.valueCompat.toIntOrNull() ?: 70
                 binding.subtitleText.setTextSize(
-                    TypedValue.COMPLEX_UNIT_PX,
-                    viewAttributes.itemSubtitleTextSize *
-                        (Settings.DRAWER_CAPTION_TEXT_SIZE.valueCompat.toIntOrNull() ?: 100) / 100f
+                    TypedValue.COMPLEX_UNIT_SP, BODY_TEXT_SIZE_SP * captionPercent / 100f
                 )
                 if (payloads.isNotEmpty()) {
                     return
@@ -253,6 +253,8 @@ class NavigationListAdapter(
 
     companion object {
         private val PAYLOAD_CHECKED_CHANGED = Any()
+
+        private const val BODY_TEXT_SIZE_SP = 14f
     }
 
     private class ViewAttributes(

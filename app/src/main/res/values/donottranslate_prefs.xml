@@ -110,7 +110,8 @@
     </string-array>
     <string name="pref_key_file_name_text_size">key_file_name_text_size</string>
     <string name="pref_key_file_details_text_size">key_file_details_text_size</string>
-    <string name="pref_key_drawer_caption_text_size">key_drawer_caption_text_size</string>
+    <string name="pref_key_drawer_caption_text_size">key_drawer_caption_size</string>
+    <string name="pref_default_value_drawer_caption_text_size">70</string>
     <string name="pref_default_value_element_text_size">100</string>
     <string-array name="pref_entry_values_element_text_size">
         <item>60</item>

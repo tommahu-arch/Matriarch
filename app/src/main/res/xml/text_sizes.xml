@@ -36,8 +36,8 @@
     <rikka.preference.SimpleMenuPreference
         android:key="@string/pref_key_drawer_caption_text_size"
         android:title="@string/settings_drawer_caption_text_size_title"
-        android:defaultValue="@string/pref_default_value_element_text_size"
-        android:entries="@array/settings_element_text_size_entries"
+        android:defaultValue="@string/pref_default_value_drawer_caption_text_size"
+        android:entries="@array/settings_drawer_caption_text_size_entries"
         android:entryValues="@array/pref_entry_values_element_text_size"
         app:useSimpleSummaryProvider="true" />
 </androidx.preference.PreferenceScreen>
