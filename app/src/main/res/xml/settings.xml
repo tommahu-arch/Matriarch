@@ -26,6 +26,10 @@
             android:defaultValue="@string/pref_default_value_font"
             app:useSimpleSummaryProvider="true" />
 
+        <me.zhanghai.android.files.settings.CustomColorsPreference
+            android:title="@string/settings_custom_colors_title"
+            android:summary="@string/settings_custom_colors_summary" />
+
         <me.zhanghai.android.files.settings.TextSizesPreference
             android:title="@string/settings_text_sizes_title"
             android:summary="@string/settings_text_sizes_summary" />

@@ -797,6 +797,19 @@
         <item>130%</item>
         <item>150%</item>
     </string-array>
+    <string name="settings_custom_colors_title">Custom colors</string>
+    <string name="settings_custom_colors_summary">Override the colors generated from the theme color</string>
+    <string name="settings_custom_colors_dark_title">Dark theme</string>
+    <string name="settings_custom_colors_light_title">Light theme</string>
+    <string name="settings_custom_color_auto">Auto</string>
+    <string name="settings_custom_colors_reset_title">Reset all colors</string>
+    <string name="settings_custom_colors_reset_summary">Back to the colors generated from the theme color</string>
+    <string name="settings_custom_color_background_title">Background</string>
+    <string name="settings_custom_color_panels_title">Panels</string>
+    <string name="settings_custom_color_highlight_title">Highlight</string>
+    <string name="settings_custom_color_accent_title">Accent</string>
+    <string name="settings_custom_color_text_title">Text</string>
+    <string name="settings_custom_color_secondary_text_title">Secondary text</string>
     <string name="settings_theme_color_system">System colors</string>
     <string name="settings_theme_color_hex_hint">Hex color, such as #6BA57E</string>
     <string name="settings_night_mode_title">Night mode</string>

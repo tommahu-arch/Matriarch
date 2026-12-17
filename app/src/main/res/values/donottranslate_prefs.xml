@@ -116,6 +116,7 @@
         <item>120</item>
         <item>130</item>
     </string-array>
+    <string name="pref_key_custom_colors_reset">key_custom_colors_reset</string>
     <string name="pref_key_date_format">key_date_pattern</string>
     <string name="pref_default_value_date_format">dd-MMM-yy HH:mm:ss</string>
     <string name="pref_key_date_uppercase">key_date_uppercase</string>

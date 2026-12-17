@@ -47,6 +47,13 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   changed. Text set in code with `setTextAppearance` later is not covered. `FontViewInflater` and `FontToolbar` are
   instantiated by name, so `proguard-rules.pro` must keep them or release builds silently ignore the font. Per-element
   sizes (`settings/TextSizes*`, `ui/ScaledTextSize.kt`) are percentages of the size the layout gives.
+- Custom colors (`theme/custom/CustomColors.kt`, `CustomColorPreference.kt`, `settings/CustomColors*`): six roles
+  (background, panels, highlight, accent, text, secondary text) for light and dark, stored as hex under
+  `key_custom_color_<dark|light>_<role>`, empty = generated. `CustomThemeHelper.applyCustomColors` overrides the
+  matching `material_personalized_color_*` and `m3_sys_color_dynamic_*` resources through `ColorResourcesOverride`;
+  "on" colours of highlight and accent are picked for readability, and secondary text defaults to the text colour
+  faded 25% towards the background. Black night mode wins over a custom dark background. The drawer panel is a
+  solid colour when "panels" is set (`NavigationFrameLayout`). Needs dynamic colours (Android 12+).
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

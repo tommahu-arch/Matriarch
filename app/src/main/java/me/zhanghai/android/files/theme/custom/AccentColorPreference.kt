@@ -11,7 +11,7 @@ import com.google.android.material.color.DynamicColors
 import com.takisoft.preferencex.PreferenceFragmentCompat
 import me.zhanghai.android.files.R
 
-class AccentColorPreference(context: Context, attrs: AttributeSet?) :
+open class AccentColorPreference(context: Context, attrs: AttributeSet?) :
     DialogPreference(context, attrs) {
     private lateinit var defaultValue: String
 

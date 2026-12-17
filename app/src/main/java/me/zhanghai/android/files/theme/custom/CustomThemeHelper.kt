@@ -46,11 +46,12 @@ object CustomThemeHelper {
     fun apply(activity: Activity) {
         val baseThemeRes = activity.themeResIdCompat
         val accentColor = Settings.ACCENT_COLOR.valueCompat
-        activityThemes[activity] = ActivityTheme(baseThemeRes, accentColor)
+        activityThemes[activity] =
+            ActivityTheme(baseThemeRes, accentColor, CustomColors.signature())
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
         applyAccentColor(activity, accentColor)
-        applySecondaryTextColor(activity)
+        applyCustomColors(activity)
     }
 
     fun sync() {
@@ -58,6 +59,7 @@ object CustomThemeHelper {
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(theme.baseThemeRes, activity)
             val isAccentColorChanged = theme.accentColor != Settings.ACCENT_COLOR.valueCompat
+                || theme.customColors != CustomColors.signature()
             if (currentThemeRes != customThemeRes || isAccentColorChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
                 if (!isAccentColorChanged
@@ -100,27 +102,51 @@ object CustomThemeHelper {
         DynamicColors.applyToActivityIfAvailable(activity, options)
     }
 
-    // Secondary text (dates and the like) is the primary text colour faded towards the surface, so
-    // that it is less visible than the file name in the light and the dark theme alike.
-    private fun applySecondaryTextColor(activity: Activity) {
-        val onSurface = MaterialColors.getColor(
-            activity, com.google.android.material.R.attr.colorOnSurface, Color.GRAY
-        )
-        val surface = MaterialColors.getColor(
-            activity, com.google.android.material.R.attr.colorSurface, Color.BLACK
-        )
-        val secondary = ColorUtils.blendARGB(onSurface, surface, SECONDARY_TEXT_FADE)
-        ColorResourcesOverride.getInstance()?.applyIfPossible(
-            activity,
-            mapOf(
-                com.google.android.material.R.color.material_personalized_color_on_surface_variant to
-                    secondary,
-                com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface_variant to
-                    secondary,
-                com.google.android.material.R.color.m3_sys_color_dynamic_light_on_surface_variant to
-                    secondary
+    // The colours that Material generates are replaced by the ones the user picked, if any. Text
+    // that has no colour of its own is the primary text colour faded towards the surface.
+    private fun applyCustomColors(activity: Activity) {
+        val night = NightModeHelper.isInNightMode(activity as AppCompatActivity)
+        // Black night mode wins over a custom dark background.
+        val keepBlack = night && Settings.BLACK_NIGHT_MODE.valueCompat
+        val custom = CustomColors.Role.entries.associateWith { CustomColors.get(it, night) }
+        val surface = custom[CustomColors.Role.BACKGROUND]?.takeIf { !keepBlack }
+            ?: MaterialColors.getColor(
+                activity, com.google.android.material.R.attr.colorSurface, Color.BLACK
             )
-        )
+        val text = custom[CustomColors.Role.TEXT]
+            ?: MaterialColors.getColor(
+                activity, com.google.android.material.R.attr.colorOnSurface, Color.GRAY
+            )
+        val secondary = custom[CustomColors.Role.SECONDARY_TEXT]
+            ?: ColorUtils.blendARGB(text, surface, SECONDARY_TEXT_FADE)
+        val overrides = mutableMapOf<Int, Int>()
+        fun put(names: List<String>, color: Int) {
+            for (name in names) {
+                for (id in colorIds(activity, name, night)) {
+                    overrides[id] = color
+                }
+            }
+        }
+        for ((role, color) in custom) {
+            if (color == null || role == CustomColors.Role.SECONDARY_TEXT
+                || (role == CustomColors.Role.BACKGROUND && keepBlack)) {
+                continue
+            }
+            put(role.names, color)
+            put(role.onNames, CustomColors.readableOn(color))
+        }
+        put(CustomColors.Role.SECONDARY_TEXT.names, secondary)
+        ColorResourcesOverride.getInstance()?.applyIfPossible(activity, overrides)
+    }
+
+    private fun colorIds(activity: Activity, name: String, night: Boolean): List<Int> {
+        val resources = activity.resources
+        // Material's colours live in this app's resource package.
+        val packageName = resources.getResourcePackageName(R.color.material_red)
+        val dynamicPrefix = "m3_sys_color_dynamic_${if (night) "dark" else "light"}_"
+        return listOf("material_personalized_color_$name", "$dynamicPrefix$name").mapNotNull {
+            resources.getIdentifier(it, "color", packageName).takeIf { id -> id != 0 }
+        }
     }
 
     /** How far secondary text is faded from the primary text colour towards the surface. */
@@ -137,7 +163,11 @@ object CustomThemeHelper {
         return themeName1 == "$themeName2.Black" || themeName2 == "$themeName1.Black"
     }
 
-    private class ActivityTheme(@StyleRes val baseThemeRes: Int, val accentColor: String)
+    private class ActivityTheme(
+        @StyleRes val baseThemeRes: Int,
+        val accentColor: String,
+        val customColors: String
+    )
 
     interface OnThemeChangedListener {
         fun onThemeChanged(@StyleRes theme: Int)

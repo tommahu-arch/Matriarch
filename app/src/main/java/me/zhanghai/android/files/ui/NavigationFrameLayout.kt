@@ -11,6 +11,7 @@ import android.graphics.drawable.ColorDrawable
 import android.util.AttributeSet
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import me.zhanghai.android.files.theme.custom.CustomColors
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import com.google.android.material.shape.MaterialShapeDrawable
@@ -33,7 +34,11 @@ class NavigationFrameLayout : FrameLayout {
 
     init {
         val background = background
-        if (background is ColorDrawable) {
+        val custom = CustomColors.get(CustomColors.Role.PANELS, CustomColors.isNight(context))
+        if (custom != null) {
+            // A colour the user picked is used as it is, without the elevation tint.
+            this.background = ColorDrawable(custom)
+        } else if (background is ColorDrawable) {
             this.background = MaterialShapeDrawable().apply {
                 fillColor = ColorStateList.valueOf(background.color)
                 initializeElevationOverlay(context)

@@ -15,7 +15,7 @@ import me.zhanghai.android.files.ui.MaterialPreferenceDialogFragmentCompat
 import me.zhanghai.android.files.util.withTheme
 
 /** A hex field with preset swatches, and a button to use the system colours instead. */
-class AccentColorPreferenceDialogFragment : MaterialPreferenceDialogFragmentCompat() {
+open class AccentColorPreferenceDialogFragment : MaterialPreferenceDialogFragmentCompat() {
     override val preference: AccentColorPreference
         get() = super.preference as AccentColorPreference
 
@@ -71,8 +71,9 @@ class AccentColorPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
     override fun onPrepareDialogBuilder(builder: AlertDialog.Builder) {
         super.onPrepareDialogBuilder(builder)
 
-        builder.setNeutralButton(R.string.settings_theme_color_system) { _, _ ->
-            preference.value = AccentColor.SYSTEM
+        builder.setNeutralButton(neutralButtonTextRes) { _, _ ->
+            preference.value = neutralValue
+            onValueSet()
         }
     }
 
@@ -93,7 +94,16 @@ class AccentColorPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
         }
         val color = AccentColor.parse(hexEdit.text.toString()) ?: return
         preference.value = AccentColor.format(color)
+        onValueSet()
     }
+
+    protected open val neutralButtonTextRes: Int
+        get() = R.string.settings_theme_color_system
+
+    protected open val neutralValue: String
+        get() = AccentColor.SYSTEM
+
+    protected open fun onValueSet() {}
 
     companion object {
         private const val STATE_TEXT = "text"

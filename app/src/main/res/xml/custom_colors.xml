@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 Matriarch contributors
+  ~ All Rights Reserved.
+  -->
+
+<androidx.preference.PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.preference.PreferenceCategory android:title="@string/settings_custom_colors_dark_title">
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_background"
+            android:title="@string/settings_custom_color_background_title"
+            android:defaultValue="#121411"
+            android:dialogTitle="@string/settings_custom_color_background_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_panels"
+            android:title="@string/settings_custom_color_panels_title"
+            android:defaultValue="#242C25"
+            android:dialogTitle="@string/settings_custom_color_panels_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_highlight"
+            android:title="@string/settings_custom_color_highlight_title"
+            android:defaultValue="#3B4B3D"
+            android:dialogTitle="@string/settings_custom_color_highlight_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_accent"
+            android:title="@string/settings_custom_color_accent_title"
+            android:defaultValue="#9CD4AC"
+            android:dialogTitle="@string/settings_custom_color_accent_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_text"
+            android:title="@string/settings_custom_color_text_title"
+            android:defaultValue="#E1E3DE"
+            android:dialogTitle="@string/settings_custom_color_text_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_secondary_text"
+            android:title="@string/settings_custom_color_secondary_text_title"
+            android:defaultValue="#ADAFAA"
+            android:dialogTitle="@string/settings_custom_color_secondary_text_title" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory android:title="@string/settings_custom_colors_light_title">
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_background"
+            android:title="@string/settings_custom_color_background_title"
+            android:defaultValue="#F9FAF4"
+            android:dialogTitle="@string/settings_custom_color_background_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_panels"
+            android:title="@string/settings_custom_color_panels_title"
+            android:defaultValue="#E4EAE0"
+            android:dialogTitle="@string/settings_custom_color_panels_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_highlight"
+            android:title="@string/settings_custom_color_highlight_title"
+            android:defaultValue="#CDE8D1"
+            android:dialogTitle="@string/settings_custom_color_highlight_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_accent"
+            android:title="@string/settings_custom_color_accent_title"
+            android:defaultValue="#2D6A47"
+            android:dialogTitle="@string/settings_custom_color_accent_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_text"
+            android:title="@string/settings_custom_color_text_title"
+            android:defaultValue="#1A1C19"
+            android:dialogTitle="@string/settings_custom_color_text_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_secondary_text"
+            android:title="@string/settings_custom_color_secondary_text_title"
+            android:defaultValue="#5A615A"
+            android:dialogTitle="@string/settings_custom_color_secondary_text_title" />
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.Preference
+        android:key="@string/pref_key_custom_colors_reset"
+        android:title="@string/settings_custom_colors_reset_title"
+        android:summary="@string/settings_custom_colors_reset_summary"
+        android:persistent="false" />
+</androidx.preference.PreferenceScreen>
