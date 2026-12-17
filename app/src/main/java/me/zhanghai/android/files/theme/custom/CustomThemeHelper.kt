@@ -8,6 +8,7 @@ package me.zhanghai.android.files.theme.custom
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +16,7 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.ColorResourcesOverride
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
+import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.recreateCompat
 import me.zhanghai.android.files.compat.setThemeCompat
@@ -44,12 +46,11 @@ object CustomThemeHelper {
     fun apply(activity: Activity) {
         val baseThemeRes = activity.themeResIdCompat
         val accentColor = Settings.ACCENT_COLOR.valueCompat
-        val textColor = Settings.TEXT_COLOR.valueCompat
-        activityThemes[activity] = ActivityTheme(baseThemeRes, accentColor, textColor)
+        activityThemes[activity] = ActivityTheme(baseThemeRes, accentColor)
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
         applyAccentColor(activity, accentColor)
-        applyTextColor(activity, textColor)
+        applySecondaryTextColor(activity)
     }
 
     fun sync() {
@@ -57,7 +58,6 @@ object CustomThemeHelper {
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(theme.baseThemeRes, activity)
             val isAccentColorChanged = theme.accentColor != Settings.ACCENT_COLOR.valueCompat
-                || theme.textColor != Settings.TEXT_COLOR.valueCompat
             if (currentThemeRes != customThemeRes || isAccentColorChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
                 if (!isAccentColorChanged
@@ -100,30 +100,31 @@ object CustomThemeHelper {
         DynamicColors.applyToActivityIfAvailable(activity, options)
     }
 
-    // Only in night mode: the default is a light colour that would vanish on a light surface.
-    private fun applyTextColor(activity: Activity, textColor: String) {
-        val color = AccentColor.parse(textColor) ?: return
-        if (!NightModeHelper.isInNightMode(activity as AppCompatActivity)) {
-            return
-        }
-        val secondaryColor = ColorUtils.setAlphaComponent(color, SECONDARY_TEXT_ALPHA)
+    // Secondary text (dates and the like) is the primary text colour faded towards the surface, so
+    // that it is less visible than the file name in the light and the dark theme alike.
+    private fun applySecondaryTextColor(activity: Activity) {
+        val onSurface = MaterialColors.getColor(
+            activity, com.google.android.material.R.attr.colorOnSurface, Color.GRAY
+        )
+        val surface = MaterialColors.getColor(
+            activity, com.google.android.material.R.attr.colorSurface, Color.BLACK
+        )
+        val secondary = ColorUtils.blendARGB(onSurface, surface, SECONDARY_TEXT_FADE)
         ColorResourcesOverride.getInstance()?.applyIfPossible(
             activity,
             mapOf(
-                com.google.android.material.R.color.material_personalized_color_on_surface to color,
-                com.google.android.material.R.color.material_personalized_color_on_background to
-                    color,
                 com.google.android.material.R.color.material_personalized_color_on_surface_variant to
-                    secondaryColor,
-                // The themes also read the colours Material generates for the accent colour.
-                com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface to color,
+                    secondary,
                 com.google.android.material.R.color.m3_sys_color_dynamic_dark_on_surface_variant to
-                    secondaryColor
+                    secondary,
+                com.google.android.material.R.color.m3_sys_color_dynamic_light_on_surface_variant to
+                    secondary
             )
         )
     }
 
-    private const val SECONDARY_TEXT_ALPHA = 0xB3
+    /** How far secondary text is faded from the primary text colour towards the surface. */
+    private const val SECONDARY_TEXT_FADE = 0.25f
 
     private fun isBlackThemeChange(
         @StyleRes themeRes1: Int,
@@ -136,11 +137,7 @@ object CustomThemeHelper {
         return themeName1 == "$themeName2.Black" || themeName2 == "$themeName1.Black"
     }
 
-    private class ActivityTheme(
-        @StyleRes val baseThemeRes: Int,
-        val accentColor: String,
-        val textColor: String
-    )
+    private class ActivityTheme(@StyleRes val baseThemeRes: Int, val accentColor: String)
 
     interface OnThemeChangedListener {
         fun onThemeChanged(@StyleRes theme: Int)

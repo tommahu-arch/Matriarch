@@ -17,7 +17,7 @@ Modified since December 2026:
 - Checksums: big files are no longer hashed automatically (limit in settings, default 128 MB) and each algorithm can
   be calculated on its own; a save button writes a `.sha256`-style file next to the file; "Generate checksum" in the
   selection menu covers files and folders; tapping a checksum file verifies it.
-- A font colour you pick (default `#E9F1F2`, night mode only), with the same picker as the accent colour.
+- Secondary text (dates and the like) is faded a quarter of the way from the text colour to the background, in the light and the dark theme.
 - The date format dialog previews the current date and time as you type.
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
 - Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.

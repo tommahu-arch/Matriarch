@@ -41,16 +41,11 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         //Settings.NIGHT_MODE.observe(viewLifecycleOwner) { NightModeHelper.sync() }
         //Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
         Settings.ACCENT_COLOR.observe(viewLifecycleOwner, this::onAccentColorChanged)
-        Settings.TEXT_COLOR.observe(viewLifecycleOwner, this::onTextColorChanged)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
     }
 
     private fun onAccentColorChanged(accentColor: String) {
-        CustomThemeHelper.sync()
-    }
-
-    private fun onTextColorChanged(textColor: String) {
         CustomThemeHelper.sync()
     }
 
