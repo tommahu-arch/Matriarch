@@ -72,6 +72,9 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumFiles
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumVerifyDialogFragment
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
@@ -135,6 +138,7 @@ import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
+    GenerateChecksumDialogFragment.Listener,
     RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
     CreateDirectoryDialogFragment.Listener, NavigateToPathDialogFragment.Listener,
     NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
@@ -894,6 +898,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_extract).isVisible = areAllFilesArchiveFiles
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
             menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly
+            menu.findItem(R.id.action_generate_checksum).isVisible = !isCurrentPathReadOnly
         }
         if (!overlayActionMode.isActive) {
             binding.appBarLayout.setExpanded(true)
@@ -941,6 +946,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_archive -> {
                 showCreateArchiveDialog(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_generate_checksum -> {
+                GenerateChecksumDialogFragment.show(viewModel.selectedFiles, this)
                 true
             }
             R.id.action_share -> {
@@ -1011,6 +1020,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archive(
             makePathListForJob(files), archiveFile, format, filter, password, requireContext()
+        )
+        viewModel.selectFiles(files, false)
+    }
+
+    override fun generateChecksum(
+        files: FileItemSet,
+        name: String,
+        algorithm: ChecksumInfo.Algorithm
+    ) {
+        val checksumFile = viewModel.currentPath.resolve(name)
+        FileJobService.generateChecksum(
+            makePathListForJob(files), checksumFile, algorithm, requireContext()
         )
         viewModel.selectFiles(files, false)
     }
@@ -1217,6 +1238,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         if (file.isListable) {
             navigateTo(file.listablePath)
+            return
+        }
+        if (file.attributes.isRegularFile && ChecksumFiles.algorithmOf(file.name) != null) {
+            ChecksumVerifyDialogFragment.show(file.path, this)
             return
         }
         openFileWithIntent(file, false)

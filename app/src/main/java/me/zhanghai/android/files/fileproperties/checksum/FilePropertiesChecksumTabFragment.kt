@@ -12,6 +12,8 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FilePropertiesChecksumCompareItemBinding
 import me.zhanghai.android.files.file.FileItem
+import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.fileproperties.FilePropertiesTabFragment
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
@@ -37,8 +39,44 @@ class FilePropertiesChecksumTabFragment : FilePropertiesTabFragment() {
 
     private fun onChecksumInfoChanged(stateful: Stateful<ChecksumInfo>) {
         bindView(stateful) { checksumInfo ->
-            checksumInfo.checksums.forEach { addItemView(it.key.nameRes, it.value) }
-            addCompareEdit(checksumInfo)
+            val missing = ChecksumInfo.Algorithm.entries.filter { it !in checksumInfo.checksums }
+            if (missing.size > 1) {
+                addItemView(
+                    getString(R.string.file_properties_checksum_calculate_all),
+                    getString(
+                        R.string.file_properties_checksum_calculate_all_text_format,
+                        checksumInfo.size.asFileSize().formatHumanReadable(requireContext())
+                    ),
+                    { viewModel.calculate(missing) },
+                    R.drawable.play_icon_control_normal_24dp,
+                    getString(R.string.file_properties_checksum_calculate_all),
+                    { viewModel.calculate(missing) }
+                )
+            }
+            ChecksumInfo.Algorithm.entries.forEach { algorithm ->
+                val checksum = checksumInfo.checksums[algorithm]
+                if (checksum != null) {
+                    addItemView(
+                        algorithm.nameRes, checksum, null, R.drawable.save_icon_control_normal_24dp,
+                        getString(R.string.file_properties_checksum_save)
+                    ) {
+                        FileJobService.saveChecksum(
+                            args.path, algorithm, checksum, requireContext()
+                        )
+                    }
+                } else {
+                    addItemView(
+                        algorithm.nameRes, getString(R.string.file_properties_checksum_calculate),
+                        { viewModel.calculate(listOf(algorithm)) },
+                        R.drawable.play_icon_control_normal_24dp,
+                        getString(R.string.file_properties_checksum_calculate),
+                        { viewModel.calculate(listOf(algorithm)) }
+                    )
+                }
+            }
+            if (checksumInfo.checksums.isNotEmpty()) {
+                addCompareEdit(checksumInfo)
+            }
         }
     }
 

@@ -43,6 +43,9 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumFiles
+import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
+import me.zhanghai.android.files.fileproperties.checksum.computeChecksums
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.provider.archive.archiveFile
@@ -2331,4 +2334,126 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
     val max = size.toInt()
     val progress = transferredSize.toInt()
     postNotification(title, text, null, null, max, progress, false, true)
+}
+
+class GenerateChecksumFileJob(
+    private val sources: List<Path>,
+    private val checksumFile: Path,
+    private val algorithm: ChecksumInfo.Algorithm
+) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val scanInfo = ScanInfo()
+        val files = mutableListOf<Path>()
+        for (source in sources) {
+            Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
+                @Throws(IOException::class)
+                override fun visitFile(
+                    file: Path,
+                    attributes: BasicFileAttributes
+                ): FileVisitResult {
+                    if (attributes.isRegularFile && file != checksumFile) {
+                        files.add(file)
+                        scanInfo.incrementFileCount()
+                        scanInfo.addToSize(attributes.size())
+                        postScanNotification(
+                            scanInfo, R.plurals.file_job_checksum_scan_notification_title_format
+                        )
+                    }
+                    throwIfInterrupted()
+                    return FileVisitResult.CONTINUE
+                }
+            })
+        }
+        if (files.isEmpty()) {
+            throw IOException(getString(R.string.file_job_checksum_no_files))
+        }
+        val transferInfo = TransferInfo(scanInfo, checksumFile)
+        val baseDirectory = checksumFile.parent
+        // Never delete a checksum file that was already there.
+        val outputStream = try {
+            checksumFile.newOutputStream(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+        } catch (e: FileAlreadyExistsException) {
+            throw IOException(
+                getString(R.string.file_job_checksum_already_exists_format, getFileName(checksumFile))
+            )
+        }
+        var successful = false
+        try {
+            outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
+                for (file in files) {
+                    postChecksumNotification(transferInfo, file)
+                    val checksum = file.computeChecksums(listOf(algorithm)) {
+                        transferInfo.addToTransferredSize(it.toLong())
+                        postChecksumNotification(transferInfo, file)
+                    }.getValue(algorithm)
+                    transferInfo.incrementTransferredFileCount()
+                    writer.write(
+                        ChecksumFiles.formatLine(checksum, getRelativeName(baseDirectory, file))
+                    )
+                    throwIfInterrupted()
+                }
+            }
+            successful = true
+        } finally {
+            if (!successful) {
+                try {
+                    checksumFile.deleteIfExists()
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                } catch (e: UnsupportedOperationException) {
+                    e.printStackTrace()
+                }
+            }
+        }
+        showToast(
+            getString(
+                R.string.file_job_checksum_success_format, getFileName(checksumFile), files.size
+            )
+        )
+    }
+}
+
+/** The path of [file] relative to [baseDirectory] with `/` separators, or else its file name. */
+private fun getRelativeName(baseDirectory: Path?, file: Path): String {
+    val relative = if (baseDirectory != null && file.startsWith(baseDirectory)) {
+        baseDirectory.relativize(file)
+    } else {
+        file.fileName
+    }
+    return (0 until relative.nameCount).joinToString("/") { relative.getName(it).toString() }
+}
+
+private fun FileJob.postChecksumNotification(transferInfo: TransferInfo, currentFile: Path) {
+    postTransferSizeNotification(
+        transferInfo, currentFile, R.string.file_job_checksum_notification_title_one_format,
+        R.plurals.file_job_checksum_notification_title_multiple_format
+    )
+}
+
+class SaveChecksumFileJob(
+    private val file: Path,
+    private val algorithm: ChecksumInfo.Algorithm,
+    private val checksum: String
+) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val checksumFile = file.resolveSibling("${file.fileName}.${algorithm.extension}")
+        try {
+            checksumFile.newOutputStream(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+                .use {
+                    it.write(
+                        ChecksumFiles.formatLine(checksum, file.fileName.toString())
+                            .toByteArray(Charsets.UTF_8)
+                    )
+                }
+        } catch (e: FileAlreadyExistsException) {
+            throw IOException(
+                getString(R.string.file_job_checksum_already_exists_format, getFileName(checksumFile))
+            )
+        }
+        showToast(
+            getString(R.string.file_job_checksum_save_success_format, getFileName(checksumFile))
+        )
+    }
 }

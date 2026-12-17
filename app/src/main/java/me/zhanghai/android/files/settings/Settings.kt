@@ -156,6 +156,16 @@ object Settings {
             OpenApkDefaultAction::class.java
         )
 
+    /** The largest file size in MiB whose checksums are calculated automatically; -1 for no limit. */
+    val CHECKSUM_AUTO_CALCULATE_MAX_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_checksum_auto_calculate_max_size,
+            R.string.pref_default_value_checksum_auto_calculate_max_size
+        )
+
+    val CHECKSUM_ALGORITHM: SettingLiveData<Int> =
+        ResourceIdSettingLiveData(R.string.pref_key_checksum_algorithm, R.id.sha256Radio)
+
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,
         R.bool.pref_default_value_show_pdf_thumbnail_pre_28

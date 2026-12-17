@@ -75,6 +75,19 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+    <string name="pref_key_checksum_auto_calculate_max_size">key_checksum_auto_calculate_max_size</string>
+    <string name="pref_default_value_checksum_auto_calculate_max_size">128</string>
+    <string-array name="pref_entry_values_checksum_auto_calculate_max_size">
+        <item>0</item>
+        <item>16</item>
+        <item>64</item>
+        <item>128</item>
+        <item>512</item>
+        <item>1024</item>
+        <item>4096</item>
+        <item>-1</item>
+    </string-array>
+    <string name="pref_key_checksum_algorithm">key_checksum_algorithm</string>
     <string name="pref_key_show_pdf_thumbnail_pre_28">key_show_pdf_thumbnail_pre_28</string>
     <bool name="pref_default_value_show_pdf_thumbnail_pre_28">false</bool>
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>

@@ -33,6 +33,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   move renames, or else copies and verifies before deleting the source, and never deletes the target or the copy
   beforehand. Progress counts copy and verify as half each. Not covered yet: copies to or from remote storage and
   archives (`ForeignCopyMove`), resuming, retries, a setting to turn verification off.
+- Checksums (`fileproperties/checksum/`): files use the `sha256sum` format (`hash  relative/path`, paths relative to the
+  checksum file, `/` separators, GNU backslash escapes); extensions crc32/md5/sha1/sha256/sha512 (+ `sfv`, `*sum`)
+  select the algorithm on verify. Properties tab auto-hashes up to `CHECKSUM_AUTO_CALCULATE_MAX_SIZE` MiB (default
+  128, -1 = any), otherwise per-algorithm "tap to calculate". `GenerateChecksumFileJob`/`SaveChecksumFileJob` live at
+  the end of `FileJobs.kt` and never overwrite or delete an existing checksum file. Verify is a dialog with its own
+  view model, not a file job. Unit tests: `./gradlew :app:testDebugUnitTest`.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

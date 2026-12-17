@@ -15,6 +15,10 @@ class FilePropertiesChecksumTabViewModel(path: Path) : ViewModel() {
     val checksumInfoLiveData: LiveData<Stateful<ChecksumInfo>>
         get() = _checksumInfoLiveData
 
+    fun calculate(algorithms: Collection<ChecksumInfo.Algorithm>) {
+        _checksumInfoLiveData.calculate(algorithms)
+    }
+
     fun reload() {
         _checksumInfoLiveData.loadValue()
     }

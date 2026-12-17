@@ -88,6 +88,14 @@
             android:entryValues="@array/pref_entry_values_open_apk_default_action"
             app:useSimpleSummaryProvider="true" />
 
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_checksum_auto_calculate_max_size"
+            android:title="@string/settings_checksum_auto_calculate_max_size_title"
+            android:defaultValue="@string/pref_default_value_checksum_auto_calculate_max_size"
+            android:entries="@array/settings_checksum_auto_calculate_max_size_entries"
+            android:entryValues="@array/pref_entry_values_checksum_auto_calculate_max_size"
+            app:useSimpleSummaryProvider="true" />
+
         <SwitchPreferenceCompat
             android:key="@string/pref_key_show_pdf_thumbnail_pre_28"
             android:title="@string/settings_show_pdf_thumbnail_pre_28_title"

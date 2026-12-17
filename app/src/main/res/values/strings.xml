@@ -86,6 +86,19 @@
         <item quantity="one">Compressing %1$,d file into “%2$s”</item>
         <item quantity="other">Compressing %1$,d files into “%2$s”</item>
     </plurals>
+    <plurals name="file_job_checksum_scan_notification_title_format">
+        <item quantity="one">Preparing to checksum %1$,d file (%2$s)</item>
+        <item quantity="other">Preparing to checksum %1$,d files (%2$s)</item>
+    </plurals>
+    <string name="file_job_checksum_notification_title_one_format">Calculating checksum of “%1$s” into “%2$s”</string>
+    <plurals name="file_job_checksum_notification_title_multiple_format">
+        <item quantity="one">Calculating checksum of %1$,d file into “%2$s”</item>
+        <item quantity="other">Calculating checksums of %1$,d files into “%2$s”</item>
+    </plurals>
+    <string name="file_job_checksum_no_files">There are no regular files to calculate checksums for</string>
+    <string name="file_job_checksum_already_exists_format">“%1$s” already exists</string>
+    <string name="file_job_checksum_success_format">Created “%1$s” with %2$,d checksums</string>
+    <string name="file_job_checksum_save_success_format">Saved “%1$s”</string>
     <plurals name="file_job_copy_scan_notification_title_format">
         <item quantity="one">Preparing to copy %1$,d file (%2$s)</item>
         <item quantity="other">Preparing to copy %1$,d files (%2$s)</item>
@@ -308,6 +321,7 @@
     <string name="file_list_breadcrumb_action_open_in_new_task">Open in new window</string>
     <string name="file_list_select_title_format">%1$,d</string>
     <string name="file_list_select_action_extract" translatable="false">@string/file_item_action_extract</string>
+    <string name="file_list_select_action_generate_checksum">Generate checksum</string>
     <string name="file_list_select_action_archive" translatable="false">@string/file_item_action_archive</string>
     <string name="file_list_create_file_name_hint">File name</string>
     <string name="file_list_create_file_name_error_empty" translatable="false">@string/file_name_error_empty</string>
@@ -790,6 +804,17 @@
         <item>View contents</item>
         <item>Ask what to do</item>
     </string-array>
+    <string name="settings_checksum_auto_calculate_max_size_title">Calculate checksums automatically up to</string>
+    <string-array name="settings_checksum_auto_calculate_max_size_entries">
+        <item>Never (calculate on demand)</item>
+        <item>16 MB</item>
+        <item>64 MB</item>
+        <item>128 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>4 GB</item>
+        <item>Any size</item>
+    </string-array>
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
@@ -806,4 +831,23 @@
 
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
+
+    <string name="file_properties_checksum_calculate">Tap to calculate</string>
+    <string name="file_properties_checksum_calculate_all">Calculate all</string>
+    <string name="file_properties_checksum_calculate_all_text_format">Tap to calculate the remaining checksums (%1$s)</string>
+    <string name="file_properties_checksum_save">Save as checksum file</string>
+
+    <string name="checksum_generate_title">Generate checksum</string>
+    <string name="checksum_generate_default_name">checksums</string>
+    <string name="checksum_generate_name_hint">Checksum file name</string>
+    <string name="checksum_verify_title_format">Verify “%1$s”</string>
+    <string name="checksum_verify_progress_format">Verifying “%1$s” (%2$,d of %3$,d)</string>
+    <string name="checksum_verify_preparing">Reading checksum file…</string>
+    <string name="checksum_verify_all_match_format">All %1$,d files match</string>
+    <string name="checksum_verify_summary_format">%1$,d OK · %2$,d failed · %3$,d missing · %4$,d unreadable</string>
+    <string name="checksum_verify_malformed_format">%1$,d lines in the checksum file could not be understood</string>
+    <string name="checksum_verify_empty">The checksum file contains no entries</string>
+    <string name="checksum_verify_failed_prefix">FAILED</string>
+    <string name="checksum_verify_missing_prefix">MISSING</string>
+    <string name="checksum_verify_error_prefix">ERROR</string>
 </resources>

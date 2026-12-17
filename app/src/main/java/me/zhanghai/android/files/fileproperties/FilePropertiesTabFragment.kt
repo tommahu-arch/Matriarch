@@ -11,10 +11,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.forEach
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
+import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.databinding.FilePropertiesTabFragmentBinding
 import me.zhanghai.android.files.databinding.FilePropertiesTabItemBinding
 import me.zhanghai.android.files.util.Failure
@@ -90,7 +92,10 @@ abstract class FilePropertiesTabFragment : Fragment() {
         fun addItemView(
             hint: String,
             text: String,
-            onClickListener: ((View) -> Unit)? = null
+            onClickListener: ((View) -> Unit)? = null,
+            @DrawableRes endIconRes: Int = 0,
+            endIconDescription: CharSequence? = null,
+            onEndIconClickListener: ((View) -> Unit)? = null
         ): TextView {
             val itemBinding =
                 getScrapItemBinding(FilePropertiesTabItemBinding::class.java)?.also { addView(it) }
@@ -103,14 +108,30 @@ abstract class FilePropertiesTabFragment : Fragment() {
             itemBinding.text.setText(text)
             itemBinding.text.setTextIsSelectable(onClickListener == null)
             itemBinding.text.setOnClickListener(onClickListener?.let { View.OnClickListener(it) })
+            if (onEndIconClickListener != null) {
+                itemBinding.textInputLayout.endIconMode = TextInputLayout.END_ICON_CUSTOM
+                itemBinding.textInputLayout.setEndIconDrawable(endIconRes)
+                itemBinding.textInputLayout.endIconContentDescription = endIconDescription
+                itemBinding.textInputLayout.setEndIconOnClickListener { onEndIconClickListener(it) }
+            } else {
+                itemBinding.textInputLayout.endIconContentDescription = null
+                itemBinding.textInputLayout.setEndIconOnClickListener(null)
+            }
             return itemBinding.text
         }
 
         fun addItemView(
             @StringRes hintRes: Int,
             text: String,
-            onClickListener: ((View) -> Unit)? = null
-        ): TextView = addItemView(linearLayout.context.getString(hintRes), text, onClickListener)
+            onClickListener: ((View) -> Unit)? = null,
+            @DrawableRes endIconRes: Int = 0,
+            endIconDescription: CharSequence? = null,
+            onEndIconClickListener: ((View) -> Unit)? = null
+        ): TextView =
+            addItemView(
+                linearLayout.context.getString(hintRes), text, onClickListener, endIconRes,
+                endIconDescription, onEndIconClickListener
+            )
 
         fun build() {
             scrapViews.clear()

@@ -14,6 +14,9 @@ Modified since December 2026:
 - The Screenshots bookmark finds the folder the device really uses (Samsung: `DCIM/Screenshots`).
 - The drawer shows the root directory only when root or Shizuku is available.
 - New drawer icons for the root directory, internal storage and screenshots.
+- Checksums: big files are no longer hashed automatically (limit in settings, default 128 MB) and each algorithm can
+  be calculated on its own; a save button writes a `.sha256`-style file next to the file; "Generate checksum" in the
+  selection menu covers files and folders; tapping a checksum file verifies it.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 
