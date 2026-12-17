@@ -14,7 +14,6 @@ import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import com.google.android.material.shape.MaterialShapeDrawable
-import com.google.android.material.shape.MaterialShapeUtils
 
 class NavigationFrameLayout : FrameLayout {
     constructor(context: Context) : super(context)
@@ -37,24 +36,17 @@ class NavigationFrameLayout : FrameLayout {
         if (background is ColorDrawable) {
             this.background = MaterialShapeDrawable().apply {
                 fillColor = ColorStateList.valueOf(background.color)
-                // No elevation overlay: the floating drawer in portrait must be the same colour as
-                // the persistent one in landscape.
-                elevation = this@NavigationFrameLayout.elevation
+                initializeElevationOverlay(context)
+                // A fixed elevation, so that the tint of the panel is the same whether it floats
+                // above the content (portrait) or sits beside it (landscape).
+                elevation = TINT_ELEVATION_DP * resources.displayMetrics.density
             }
         }
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-
-        MaterialShapeUtils.setParentAbsoluteElevation(this)
-    }
-
-    override fun setElevation(elevation: Float) {
-        super.setElevation(elevation)
-
-        MaterialShapeUtils.setElevation(this, elevation)
-    }
-
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets = insets
+
+    private companion object {
+        private const val TINT_ELEVATION_DP = 10f
+    }
 }
