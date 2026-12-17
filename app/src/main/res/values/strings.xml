@@ -826,8 +826,7 @@
     <string name="settings_date_format_summary_format">%1$s → %2$s</string>
     <string name="settings_date_format_summary_system">System default</string>
     <string name="settings_date_format_invalid">Invalid date format</string>
-    <string name="settings_date_uppercase_title">Capital letters</string>
-    <string name="settings_date_uppercase_summary">Show dates in capitals, like 17-DEC-26</string>
+    <string name="settings_date_uppercase_checkbox">Capital letters (17-DEC-26)</string>
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>

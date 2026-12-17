@@ -51,11 +51,6 @@ class DatePatternPreference(context: Context, attrs: AttributeSet?) :
         }
     }
 
-    /** Show the example again, for example after the capitals switch changed. */
-    fun refreshSummary() {
-        notifyChanged()
-    }
-
     companion object {
         init {
             PreferenceFragmentCompat.registerPreferenceFragment(

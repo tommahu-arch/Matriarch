@@ -8,6 +8,7 @@ package me.zhanghai.android.files.settings
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -29,6 +30,10 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
 
     private lateinit var patternEdit: EditText
 
+    private var initialUppercase: Boolean? = null
+
+    private lateinit var uppercaseCheck: CheckBox
+
     private lateinit var previewText: TextView
 
     private val tick = object : Runnable {
@@ -42,12 +47,14 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
         super.onCreate(savedInstanceState)
 
         initialText = savedInstanceState?.getString(STATE_TEXT)
+        initialUppercase = savedInstanceState?.getBoolean(STATE_UPPERCASE)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
         outState.putString(STATE_TEXT, patternEdit.text.toString())
+        outState.putBoolean(STATE_UPPERCASE, uppercaseCheck.isChecked)
     }
 
     override fun onCreateDialogView(context: Context): View? =
@@ -58,11 +65,14 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
 
         ViewCompat.requireViewById<TextView>(view, R.id.message).text = preference.dialogMessage
         patternEdit = ViewCompat.requireViewById(view, R.id.pattern)
+        uppercaseCheck = ViewCompat.requireViewById(view, R.id.uppercase)
         previewText = ViewCompat.requireViewById(view, R.id.preview)
         patternEdit.doAfterTextChanged {
             updatePreview()
             updatePositiveButton()
         }
+        uppercaseCheck.isChecked = initialUppercase ?: Settings.DATE_UPPERCASE.valueCompat
+        uppercaseCheck.setOnCheckedChangeListener { _, _ -> updatePreview() }
         patternEdit.setText(initialText ?: preference.value)
         patternEdit.setSelection(patternEdit.text.length)
     }
@@ -88,7 +98,7 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
         if (pattern.isEmpty()) {
             ""
         } else {
-            Instant.now().formatWithPattern(pattern, Settings.DATE_UPPERCASE.valueCompat)
+            Instant.now().formatWithPattern(pattern, uppercaseCheck.isChecked)
         }
 
     private fun updatePreview() {
@@ -109,10 +119,13 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
         if (!positiveResult) {
             return
         }
+        // Save the checkbox first, so that the summary shows the example with it.
+        Settings.DATE_UPPERCASE.putValue(uppercaseCheck.isChecked)
         preference.value = patternEdit.text.toString().trim()
     }
 
     companion object {
         private const val STATE_TEXT = "text"
+        private const val STATE_UPPERCASE = "uppercase"
     }
 }

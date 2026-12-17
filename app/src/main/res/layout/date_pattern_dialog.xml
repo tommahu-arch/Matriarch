@@ -37,11 +37,19 @@
             android:inputType="text|textNoSuggestions"
             android:minHeight="48dp" />
 
+        <CheckBox
+            android:id="@+id/uppercase"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-4dp"
+            android:minHeight="48dp"
+            android:text="@string/settings_date_uppercase_checkbox" />
+
         <TextView
             android:id="@+id/preview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="4dp"
             android:layout_marginBottom="8dp"
             android:textAppearance="?textAppearanceBodyLarge" />
     </LinearLayout>

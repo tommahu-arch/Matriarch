@@ -19,13 +19,6 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.settings)
 
-        val datePatternPreference =
-            preferenceScreen.findPreference<DatePatternPreference>(
-                getString(R.string.pref_key_date_format)
-            )!!
-        // The example in the summary depends on the capitals switch.
-        Settings.DATE_UPPERCASE.observe(this) { datePatternPreference.refreshSummary() }
-
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             localePreference.setApplicationLocalesPre33 = { locales ->
