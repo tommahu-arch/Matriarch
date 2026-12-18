@@ -39,6 +39,9 @@ object CustomColors {
                 "surface_container_highest", "surface_bright"
             )
         ),
+        // Not a generated colour: the file list's app bar, scrolled or not, which has no resource
+        // to override, so it is applied by the app bar itself.
+        APP_BAR("app_bar", emptyList()),
         HIGHLIGHT(
             "highlight",
             listOf("secondary_container", "primary_container"),

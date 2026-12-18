@@ -95,6 +95,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.theme.custom.CustomColors
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
@@ -264,6 +265,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             )
         }
         binding.appBarLayout.syncBackgroundColorTo(binding.overlayToolbar)
+        CustomColors.get(CustomColors.Role.APP_BAR, CustomColors.isNight(requireContext()))
+            ?.let { binding.appBarLayout.setCustomColor(it) }
         binding.breadcrumbLayout.setListener(this)
         setUpTabs()
         if (!(activity.hasSw600Dp && activity.isOrientationLandscape)) {

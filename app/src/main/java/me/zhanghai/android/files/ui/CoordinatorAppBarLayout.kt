@@ -64,6 +64,14 @@ class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
         }
     }
 
+    /** Gives the bar one colour, whether the list under it is scrolled or not. */
+    fun setCustomColor(color: Int) {
+        val colorStateList = ColorStateList.valueOf(color)
+        isLiftOnScroll = false
+        (background as? MaterialShapeDrawable)?.fillColor = colorStateList
+        onBackgroundColorChanged(color)
+    }
+
     fun syncBackgroundColorTo(view: View) {
         syncBackgroundColorViews += view
     }

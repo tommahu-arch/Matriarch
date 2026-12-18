@@ -24,6 +24,12 @@
             android:dialogTitle="@string/settings_custom_color_panels_title" />
 
         <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_app_bar"
+            android:title="@string/settings_custom_color_app_bar_title"
+            android:defaultValue="#242C25"
+            android:dialogTitle="@string/settings_custom_color_app_bar_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
             android:key="key_custom_color_dark_highlight"
             android:title="@string/settings_custom_color_highlight_title"
             android:defaultValue="#3B4B3D"
@@ -61,6 +67,12 @@
             android:title="@string/settings_custom_color_panels_title"
             android:defaultValue="#E4EAE0"
             android:dialogTitle="@string/settings_custom_color_panels_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_app_bar"
+            android:title="@string/settings_custom_color_app_bar_title"
+            android:defaultValue="#E4EAE0"
+            android:dialogTitle="@string/settings_custom_color_app_bar_title" />
 
         <me.zhanghai.android.files.theme.custom.CustomColorPreference
             android:key="key_custom_color_light_highlight"
