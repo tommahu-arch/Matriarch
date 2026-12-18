@@ -7,6 +7,8 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 `git fetch upstream && git merge upstream/master`.
 
 ## Licence rules
+- Authorship of Matriarch's own code and files: "tommahu and Claude" (file headers `Copyright (c) 2026 tommahu and
+  Claude`, README licence section). Upstream headers stay as they are.
 - Stays GPL-3.0. Keep upstream copyright headers and LICENSE; keep the "Changes from Material Files" list in
   README.md up to date.
 - `applicationId` is `io.matriarch.files`. The namespace and packages stay `me.zhanghai.android.files`, and class,
@@ -80,6 +82,13 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   (`swapTabsWith` trades the panes' tabs) / equal size. Touches on the permanent drawer (wide landscape) do not make the
   first pane active. Tried on the SM-X946B in
   landscape and portrait (2026-12-18).
+- File list layout (owner request 2026-12-18, modelled on MiXplorer's use of the screen): the toolbar no longer scrolls
+  (`file_list_toolbar_scroll_flags` is `noScroll` everywhere); toolbar 52 dp (`file_list_toolbar_height`), tab row and
+  breadcrumb 36 dp (`tab_layout_height`), file list rows 56 dp (`file_list_item_height`, only `file_item_list.xml`).
+  Custom colour role `APP_BAR` ("Top bar", `CoordinatorAppBarLayout.setCustomColor`, no resources to override, so it is
+  applied by `FileListFragment`): one colour for toolbar, tabs and breadcrumb, lift-on-scroll switched off for it. Without
+  it, the lifted bar takes Material's `colorSurfaceContainer`, the same family as the drawer panel. Text on the bar is not
+  adjusted to the colour.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed
@@ -88,7 +97,8 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 ## Build
 - Arch Linux, Android SDK at `~/android/sdk` (`local.properties`), JDK 17
   (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk`).
-- `./gradlew assembleDebug`, `./gradlew assembleRelease`.
+- `./gradlew assembleRelease` only (owner: no debug builds; the phone has the release-signed app, a debug build cannot
+  update it).
 - Release certificate SHA-256: `b54970c9...856d3` (check with `apksigner verify --print-certs`).
 - Release key: `~/.android/matriarch-release.jks`, passwords in `~/.android/matriarch-release.properties`, copied to the
   gitignored `signing.properties`. Never commit either. Every release must use this key or installs can't update.

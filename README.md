@@ -38,6 +38,9 @@ Modified since December 2026:
 - Split view (a button in the drawer): two file lists side by side in landscape and one above the other in portrait,
   with a divider that has a handle you can drag; pressing and holding it offers closing the split view, swapping the panes and
   equal sizes. The drawer acts on the pane you touched last.
+- Phone layout: the toolbar stays in place when scrolling, file rows are 56 dp and the tab row, path bar and toolbar are
+  lower, so more files fit on the screen.
+- A "Top bar" custom colour for the toolbar, tabs and path bar, the same whether the list is scrolled or not.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 
@@ -48,12 +51,12 @@ Get the APK from [Releases](https://github.com/tommahu-arch/Matriarch/releases),
 
 ## Building
 
-    ./gradlew assembleDebug
     ./gradlew assembleRelease   # needs signing.properties, see signing.properties.example
 
 ## License
 
     Copyright (C) 2018 Hai Zhang
+    Copyright (C) 2026 tommahu and Claude (Matriarch changes)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by

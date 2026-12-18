@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Matriarch contributors
+ * Copyright (c) 2026 tommahu and Claude
  * All Rights Reserved.
  */
 
