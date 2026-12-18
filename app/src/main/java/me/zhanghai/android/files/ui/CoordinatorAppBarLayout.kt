@@ -8,6 +8,7 @@ package me.zhanghai.android.files.ui
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.Rect
 import android.os.Build
 import android.util.AttributeSet
@@ -66,9 +67,10 @@ class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
 
     /** Gives the bar one colour, whether the list under it is scrolled or not. */
     fun setCustomColor(color: Int) {
-        val colorStateList = ColorStateList.valueOf(color)
         isLiftOnScroll = false
-        (background as? MaterialShapeDrawable)?.fillColor = colorStateList
+        // A plain colour: Material's lift code only repaints a MaterialShapeDrawable background,
+        // and it did so at rest, so that the colour showed only after scrolling.
+        background = ColorDrawable(color)
         onBackgroundColorChanged(color)
     }
 
