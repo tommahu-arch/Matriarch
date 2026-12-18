@@ -37,6 +37,9 @@ class AboutFragment : Fragment() {
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         binding.gitHubLayout.setOnClickListener { startActivitySafe(GITHUB_URI.createViewIntent()) }
         binding.licensesLayout.setOnClickListener { LicensesDialogFragment.show(this) }
+        binding.arcticonsLayout.setOnClickListener {
+            startActivitySafe(ARCTICONS_URI.createViewIntent())
+        }
         binding.originalGitHubLayout.setOnClickListener {
             startActivitySafe(ORIGINAL_GITHUB_URI.createViewIntent())
         }
@@ -53,6 +56,7 @@ class AboutFragment : Fragment() {
 
     companion object {
         private val GITHUB_URI = Uri.parse("https://github.com/tommahu-arch/Matriarch")
+        private val ARCTICONS_URI = Uri.parse("https://github.com/Arcticons-Team/Arcticons")
         private val ORIGINAL_GITHUB_URI = Uri.parse("https://github.com/zhanghai/MaterialFiles")
         private val AUTHOR_RESUME_URI = Uri.parse("https://resume.zhanghai.me/")
         private val AUTHOR_GITHUB_URI = Uri.parse("https://github.com/zhanghai")
