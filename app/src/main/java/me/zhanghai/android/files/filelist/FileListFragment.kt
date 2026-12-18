@@ -10,6 +10,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -23,6 +24,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.widget.PopupMenu
 import com.google.android.material.color.MaterialColors
@@ -244,7 +246,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             activity.setTitle(R.string.file_list_title)
             activity.setSupportActionBar(binding.toolbar)
         }
-        binding.persistentBarLayout.onTouchStartedListener = { markActive() }
+        binding.persistentBarLayout.onTouchStartedListener = {
+            // The drawer acts on the pane used last, so touching it must not change that.
+            if (!isInNavigationDrawer(it)) {
+                markActive()
+            }
+        }
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
         bottomActionMode = PersistentBarLayoutToolbarActionMode(
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
@@ -434,6 +441,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val root = rootFragment
             return !root.hasSecondaryPane || root.viewModel.isSecondaryPaneActive == isSecondary
         }
+
+    private fun isInNavigationDrawer(event: MotionEvent): Boolean {
+        // Only the permanent drawer of wide landscape screens is inside the pane.
+        val drawer = binding.root.findViewById<View>(R.id.navigationFragment) ?: return false
+        val bounds = Rect()
+        return drawer.getGlobalVisibleRect(bounds) &&
+            bounds.contains(event.rawX.toInt(), event.rawY.toInt())
+    }
 
     private fun markActive() {
         val root = rootFragment
