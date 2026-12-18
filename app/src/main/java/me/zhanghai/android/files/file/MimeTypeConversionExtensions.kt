@@ -58,7 +58,20 @@ private val extensionToMimeTypeOverrideMap = mapOf(
     "log" to "text/plain",
     "prop" to "text/plain",
     "properties" to "text/plain",
-    "rc" to "text/plain"
+    "rc" to "text/plain",
+    // Matriarch additions, for the file type icons
+    "srt" to "application/x-subrip",
+    "vtt" to "text/vtt",
+    "ass" to "text/x-ssa",
+    "ssa" to "text/x-ssa",
+    "torrent" to "application/x-bittorrent",
+    "db" to "application/vnd.sqlite3",
+    "db3" to "application/vnd.sqlite3",
+    "sqlite" to "application/vnd.sqlite3",
+    "sqlite3" to "application/vnd.sqlite3",
+    "iso" to "application/x-iso9660-image",
+    "img" to "application/x-raw-disk-image",
+    "toml" to "application/toml"
 ).mapValues { it.value.asMimeType() }
 
 fun MimeType.Companion.forSpecialPosixFileType(type: PosixFileType): MimeType? =

@@ -13,8 +13,11 @@
     <string name="file_type_name_calendar">%1$s calendar</string>
     <string name="file_type_name_certificate">%1$s certificate</string>
     <string name="file_type_name_code">%1$s document</string>
+    <string name="file_type_name_config">%1$s configuration or data file</string>
     <string name="file_type_name_contact">Electronic business card</string>
+    <string name="file_type_name_database">%1$s database</string>
     <string name="file_type_name_directory">Folder</string>
+    <string name="file_type_name_disk_image">%1$s disk image</string>
     <string name="file_type_name_document">%1$s document</string>
     <string name="file_type_name_ebook">%1$s e-book</string>
     <string name="file_type_name_email">%1$s email message</string>
@@ -24,8 +27,10 @@
     <string name="file_type_name_pdf">PDF document</string>
     <string name="file_type_name_presentation">%1$s presentation</string>
     <string name="file_type_name_spreadsheet">%1$s spreadsheet</string>
+    <string name="file_type_name_subtitle">%1$s subtitles</string>
     <string name="file_type_name_text">%1$s document</string>
     <string name="file_type_name_text_plain">Plain text document</string>
+    <string name="file_type_name_torrent">Torrent file</string>
     <string name="file_type_name_video">%1$s video</string>
     <string name="file_type_name_word">Word document</string>
     <string name="file_type_name_powerpoint">PowerPoint presentation</string>

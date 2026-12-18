@@ -47,6 +47,9 @@ Modified since December 2026:
 - The About screen credits tommahu and Claude as the makers of Matriarch and Arcticons for the icons.
 - The file and folder icons in the list are outline icons from [Arcticons](https://github.com/Arcticons-Team/Arcticons)
   (CC BY-SA 4.0), converted to vector drawables (`res/drawable/file_*_icon.xml`, the source icon is named in each file).
+- Five more file type icons: disk image (`.iso`, `.img`, `.dmg`), configuration or data (`.json`, `.xml`, `.yaml`,
+  `.toml`), database (`.db`, `.sqlite`), torrent and subtitles (`.srt`, `.vtt`, `.ass`). Disk images moved out of the
+  archive icon and JSON/XML/YAML out of the code icon.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

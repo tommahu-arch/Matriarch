@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  ~
+  ~ Drawn from the Arcticons "iso_extractor_and_archiver" icon (https://github.com/Arcticons-Team/Arcticons),
+  ~ CC BY-SA 4.0, converted to a vector drawable.
+  -->
+
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <path
+        android:pathData="M9.5,5.5h29a4,4 0 0,1 4,4v29a4,4 0 0,1 -4,4h-29a4,4 0 0,1 -4,-4v-29a4,4 0 0,1 4,-4z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.4515,16.4153L9.4515,31.5873"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.2478,29.9259c.9304,1.2112,2.097,1.6624,3.72,1.6624h2.2462c2.0903,0,3.7848-1.6945,3.7848-3.7848v-.0163c0-2.0903-1.6945-3.7848-3.7848-3.7848h-2.4778c-2.0926,0-3.7888-1.6964-3.7888-3.7888h0c0-2.0972,1.7-3.7972,3.7972-3.7972h2.2339c1.623,0,2.7896.4511,3.72,1.6624"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M33.5162,31.5873c-2.7757,0-5.0257-2.25-5.0257-5.0257v-5.1206c0-2.7757,2.25-5.0257,5.0257-5.0257s5.0257,2.25,5.0257,5.0257v5.1206c0,2.7757-2.25,5.0257-5.0257,5.0257Z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  ~
+  ~ Drawn for Matriarch in the style of the Arcticons icons.
+  -->
+
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <path
+        android:pathData="M8,14h5.5M20.5,14H40M8,24h19.5M34.5,24H40M8,34h8.5M23.5,34H40"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M13.5,14a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M27.5,24a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M16.5,34a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

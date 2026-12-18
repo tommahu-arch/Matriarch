@@ -33,8 +33,11 @@ private fun MimeTypeIcon.getNameRes(mimeType: MimeType, hasExtension: Boolean): 
         MimeTypeIcon.CALENDAR -> R.string.file_type_name_calendar
         MimeTypeIcon.CERTIFICATE -> R.string.file_type_name_certificate
         MimeTypeIcon.CODE -> R.string.file_type_name_code
+        MimeTypeIcon.CONFIG -> R.string.file_type_name_config
         MimeTypeIcon.CONTACT -> R.string.file_type_name_contact
+        MimeTypeIcon.DATABASE -> R.string.file_type_name_database
         MimeTypeIcon.DIRECTORY -> R.string.file_type_name_directory
+        MimeTypeIcon.DISK_IMAGE -> R.string.file_type_name_disk_image
         MimeTypeIcon.DOCUMENT -> R.string.file_type_name_document
         MimeTypeIcon.EBOOK -> R.string.file_type_name_ebook
         MimeTypeIcon.EMAIL -> R.string.file_type_name_email
@@ -46,12 +49,14 @@ private fun MimeTypeIcon.getNameRes(mimeType: MimeType, hasExtension: Boolean): 
         MimeTypeIcon.PDF -> R.string.file_type_name_pdf
         MimeTypeIcon.PRESENTATION -> R.string.file_type_name_presentation
         MimeTypeIcon.SPREADSHEET -> R.string.file_type_name_spreadsheet
+        MimeTypeIcon.SUBTITLE -> R.string.file_type_name_subtitle
         MimeTypeIcon.TEXT ->
             if (mimeType == MimeType.TEXT_PLAIN) {
                 R.string.file_type_name_text_plain
             } else {
                 R.string.file_type_name_text
             }
+        MimeTypeIcon.TORRENT -> R.string.file_type_name_torrent
         MimeTypeIcon.VIDEO -> R.string.file_type_name_video
         MimeTypeIcon.WORD -> R.string.file_type_name_word
         MimeTypeIcon.EXCEL -> R.string.file_type_name_excel
