@@ -346,6 +346,7 @@
     <string name="file_item_action_add_bookmark" translatable="false">@string/file_list_action_add_bookmark</string>
     <string name="file_item_action_create_shortcut" translatable="false">@string/file_list_action_create_shortcut</string>
     <string name="file_item_action_properties">Properties</string>
+    <string name="file_item_action_open_parent_folder">Open parent folder</string>
 
     <string name="file_properties_title_format">“%1$s” properties</string>
     <string name="file_properties_basic">Basic</string>

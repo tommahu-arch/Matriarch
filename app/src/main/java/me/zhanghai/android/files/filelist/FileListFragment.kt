@@ -1594,6 +1594,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         navigateTo(file.listablePath)
     }
 
+    override fun openParentFolder(file: FileItem) {
+        // Leaves the search, then goes to the folder the result is in.
+        navigateTo(file.path.parent ?: return)
+    }
+
     override fun openFileWith(file: FileItem) {
         openFileWithIntent(file, true)
     }

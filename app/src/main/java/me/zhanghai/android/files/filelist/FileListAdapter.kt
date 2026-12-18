@@ -244,6 +244,10 @@ class FileListAdapter(
         }
         FontHelper.apply(holder.nameText)
         holder.descriptionText?.let { FontHelper.apply(it) }
+        holder.pathText?.let {
+            FontHelper.apply(it)
+            it.setTextSizePercent(Settings.FILE_DETAILS_TEXT_SIZE.valueCompat)
+        }
         holder.nameText.setTextSizePercent(Settings.FILE_NAME_TEXT_SIZE.valueCompat)
         holder.descriptionText?.setTextSizePercent(Settings.FILE_DETAILS_TEXT_SIZE.valueCompat)
         if (payloads.isNotEmpty()) {
@@ -343,6 +347,10 @@ class FileListAdapter(
             val descriptionSeparator = context.getString(R.string.file_item_description_separator)
             listOf(lastModificationTime, size).joinToString(descriptionSeparator)
         }
+        // A search result says where it is, and can take you there.
+        val parentPath = path.parent
+        holder.pathText?.text = if (isSearching) parentPath?.toUserFriendlyString() else null
+        menu.findItem(R.id.action_open_parent_folder).isVisible = isSearching && parentPath != null
         val isArchivePath = path.isArchivePath
         menu.findItem(R.id.action_copy)
             .setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
@@ -361,6 +369,10 @@ class FileListAdapter(
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
         holder.popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
+                R.id.action_open_parent_folder -> {
+                    listener.openParentFolder(file)
+                    true
+                }
                 R.id.action_open_with -> {
                     listener.openFileWith(file)
                     true
@@ -457,7 +469,8 @@ class FileListAdapter(
         val badgeImage: ImageView,
         val nameText: TextView,
         val descriptionText: TextView?,
-        val menuButton: ImageButton
+        val menuButton: ImageButton,
+        val pathText: TextView? = null
     ) : RecyclerView.ViewHolder(root) {
         constructor(binding: FileItemListBinding) : this(
             binding.root,
@@ -472,7 +485,8 @@ class FileListAdapter(
             binding.badgeImage,
             binding.nameText,
             binding.descriptionText,
-            binding.menuButton
+            binding.menuButton,
+            binding.pathText
         )
 
         constructor(binding: FileItemGridBinding) : this(
@@ -500,6 +514,7 @@ class FileListAdapter(
         fun selectFiles(files: FileItemSet, selected: Boolean)
         fun openFile(file: FileItem)
         fun openFileWith(file: FileItem)
+        fun openParentFolder(file: FileItem)
         fun cutFile(file: FileItem)
         fun copyFile(file: FileItem)
         fun confirmDeleteFile(file: FileItem)

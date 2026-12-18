@@ -93,6 +93,17 @@
             android:maxLines="1"
             android:textAppearance="?textAppearanceListItemSecondary"
             android:textColor="?android:textColorSecondary" />
+
+        <!-- The folder a search result is in; empty (and gone) when not searching. -->
+        <me.zhanghai.android.files.ui.AutoGoneTextView
+            android:id="@+id/pathText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="start"
+            android:maxLines="1"
+            android:textAppearance="?textAppearanceListItemSecondary"
+            android:textColor="?android:textColorSecondary" />
     </LinearLayout>
 
     <!--
