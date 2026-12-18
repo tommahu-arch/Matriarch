@@ -10,18 +10,23 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.View.MeasureSpec.EXACTLY
+import android.view.ViewGroup
 import android.view.WindowInsets
-import android.widget.LinearLayout
 
 /**
  * Holds three children: the first pane, a divider and the second pane. Without the second pane the
  * first one fills the layout. The divider can be dragged to resize the panes.
+ *
+ * The panes have to be measured exactly, which is why this does not use a weighted LinearLayout.
  */
 class SplitLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : ViewGroup(context, attrs) {
     private var firstShare = 0.5f
+
+    private var isSideBySide = true
 
     private val first: View
         get() = getChildAt(0)
@@ -30,9 +35,11 @@ class SplitLayout @JvmOverloads constructor(
     private val second: View
         get() = getChildAt(2)
 
-    /** Whether the panes sit side by side, so that the divider is a vertical bar. */
-    private val isSideBySide: Boolean
-        get() = orientation == HORIZONTAL
+    private val isSplit: Boolean
+        get() = second.visibility != GONE
+
+    private val dividerThickness: Int
+        get() = (DIVIDER_DP * resources.displayMetrics.density).toInt()
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onFinishInflate() {
@@ -40,66 +47,84 @@ class SplitLayout @JvmOverloads constructor(
 
         divider.setOnTouchListener { _, event ->
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    parent.requestDisallowInterceptTouchEvent(true)
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    dragDividerTo(event)
-                    true
-                }
-                else -> true
+                MotionEvent.ACTION_DOWN -> parent.requestDisallowInterceptTouchEvent(true)
+                MotionEvent.ACTION_MOVE -> dragDividerTo(event)
             }
+            true
         }
     }
 
     private fun dragDividerTo(event: MotionEvent) {
         val location = IntArray(2)
         getLocationOnScreen(location)
-        val size = (if (isSideBySide) width else height) - dividerSize()
+        val size = (if (isSideBySide) width else height) - dividerThickness
         if (size <= 0) {
             return
         }
         val position = if (isSideBySide) event.rawX - location[0] else event.rawY - location[1]
-        firstShare = ((position - dividerSize() / 2f) / size).coerceIn(MIN_SHARE, 1f - MIN_SHARE)
-        applyWeights()
+        firstShare = ((position - dividerThickness / 2f) / size).coerceIn(MIN_SHARE, 1f - MIN_SHARE)
+        requestLayout()
     }
-
-    private fun dividerSize(): Int = if (isSideBySide) divider.width else divider.height
 
     /** Shows or hides the second pane, and lays the panes out side by side or one above the other. */
     fun update(isSplit: Boolean, sideBySide: Boolean) {
-        orientation = if (sideBySide) HORIZONTAL else VERTICAL
+        isSideBySide = sideBySide
         divider.visibility = if (isSplit) VISIBLE else GONE
         second.visibility = if (isSplit) VISIBLE else GONE
-        applyWeights()
+        requestLayout()
     }
 
-    private fun applyWeights() {
-        val isSplit = second.visibility != GONE
-        val side = isSideBySide
-        fun LayoutParams.setSize(main: Int, weight: Float) {
-            width = if (side) main else LayoutParams.MATCH_PARENT
-            height = if (side) LayoutParams.MATCH_PARENT else main
-            this.weight = weight
+    private fun firstSize(total: Int): Int = ((total - dividerThickness) * firstShare).toInt()
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        setMeasuredDimension(width, height)
+        if (!isSplit) {
+            first.measure(MeasureSpec.makeMeasureSpec(width, EXACTLY), exact(height))
+            return
         }
-        (first.layoutParams as LayoutParams).apply {
-            if (isSplit) setSize(0, firstShare) else setSize(LayoutParams.MATCH_PARENT, 0f)
+        val thickness = dividerThickness
+        if (isSideBySide) {
+            val firstWidth = firstSize(width)
+            first.measure(exact(firstWidth), exact(height))
+            divider.measure(exact(thickness), exact(height))
+            second.measure(exact(width - thickness - firstWidth), exact(height))
+        } else {
+            val firstHeight = firstSize(height)
+            first.measure(exact(width), exact(firstHeight))
+            divider.measure(exact(width), exact(thickness))
+            second.measure(exact(width), exact(height - thickness - firstHeight))
         }
-        (divider.layoutParams as LayoutParams).apply {
-            val thickness = (DIVIDER_DP * resources.displayMetrics.density).toInt()
-            setSize(thickness, 0f)
+    }
+
+    private fun exact(size: Int): Int = MeasureSpec.makeMeasureSpec(size, EXACTLY)
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val width = right - left
+        val height = bottom - top
+        if (!isSplit) {
+            first.layout(0, 0, width, height)
+            return
         }
-        (second.layoutParams as LayoutParams).apply {
-            if (isSplit) setSize(0, 1f - firstShare) else setSize(LayoutParams.MATCH_PARENT, 0f)
+        val thickness = dividerThickness
+        if (isSideBySide) {
+            val firstWidth = firstSize(width)
+            first.layout(0, 0, firstWidth, height)
+            divider.layout(firstWidth, 0, firstWidth + thickness, height)
+            second.layout(firstWidth + thickness, 0, width, height)
+        } else {
+            val firstHeight = firstSize(height)
+            first.layout(0, 0, width, firstHeight)
+            divider.layout(0, firstHeight, width, firstHeight + thickness)
+            second.layout(0, firstHeight + thickness, width, height)
         }
-        requestLayout()
     }
 
     // Each pane takes its share of the system bar insets: the first one the top or left edge, the
     // second one the bottom or right edge.
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        if (second.visibility == GONE) {
+        if (!isSplit) {
             return first.dispatchApplyWindowInsets(insets)
         }
         val left = insets.systemWindowInsetLeft

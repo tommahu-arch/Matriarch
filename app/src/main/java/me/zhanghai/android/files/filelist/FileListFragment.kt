@@ -933,6 +933,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (searchViewExpanded) {
             return
         }
+        // The second pane has its menu before the values load; each one updates the items again.
+        if (viewModel.viewTypeLiveData.value == null ||
+            viewModel.sortOptionsLiveData.value == null ||
+            viewModel.viewSortPathSpecificLiveData.value == null) {
+            return
+        }
         val viewType = viewModel.viewType
         val checkedViewTypeItem = when (viewType) {
             FileViewType.LIST -> menuBinding.viewListItem

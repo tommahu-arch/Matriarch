@@ -10,8 +10,7 @@
     <me.zhanghai.android.files.ui.SplitLayout
         android:id="@+id/splitLayout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal">
+        android:layout_height="match_parent">
 
     <me.zhanghai.android.files.ui.PersistentBarLayout
         android:id="@+id/persistentBarLayout"
