@@ -54,6 +54,10 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   "on" colours of highlight and accent are picked for readability, and secondary text defaults to the text colour
   faded 25% towards the background. Black night mode wins over a custom dark background. The drawer panel is a
   solid colour when "panels" is set (`NavigationFrameLayout`). Needs dynamic colours (Android 12+).
+- About screen (owner, 2026-12-18): must not present Hai Zhang as the author of Matriarch. "View Matriarch on GitHub" goes
+  to the fork; the author card is "Original author of Material Files" with a not-affiliated notice and a link to upstream.
+  After an upstream merge, check `about_fragment.xml`, `AboutFragment.kt` and the `about_*` strings (also in
+  `values-*`, where changed strings were deleted so that English shows) have not reverted.
 - Bookmarks (owner request 2026-12-18): the standard folders (DCIM, Downloads, ...) no longer have their own drawer group
   or settings screen; `mergeStandardDirectoriesIntoBookmarks` (`app/AppUpgraders.kt`, run once, own flag) put the
   enabled ones in front of the bookmarks. The bookmark list's [+] offers the missing standard folders

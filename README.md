@@ -26,6 +26,8 @@ Modified since December 2026:
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.
 - The navigation drawer panel has the same tint in portrait and landscape.
 - Search results show the folder they are in, and their menu has "Open parent folder".
+- The About screen links to this fork, credits Hai Zhang as the original author of Material Files (with a link to it)
+  and says that Matriarch is not affiliated with or endorsed by them.
 - The standard folders and the bookmarks are one list, "Bookmarks". The standard folders are offered as ready-made
   bookmarks and can be edited or removed. Each bookmark can have an icon: a built-in one, one from an installed icon
   pack (ADW/Nova/Apex/GO), or a PNG or SVG file.
