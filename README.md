@@ -40,6 +40,9 @@ Modified since December 2026:
   equal sizes. The drawer acts on the pane you touched last.
 - Phone layout: the toolbar stays in place when scrolling, file rows are 56 dp and the tab row, path bar and toolbar are
   lower, so more files fit on the screen.
+- Custom colors come set to the owner's dark theme (background `#081218`, panels and top bar `#242C25`, highlight and
+  primary `#6BA57E`, text `#FFFFFF`, secondary text `#ADAFAA`); the light theme is generated. "Auto" or "Reset all
+  colors" restores the generated colours or these defaults respectively.
 - A "Top bar" custom colour for the toolbar, tabs and path bar, the same whether the list is scrolled or not.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.

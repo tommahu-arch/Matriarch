@@ -89,6 +89,10 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   applied by `FileListFragment`): one colour for toolbar, tabs and breadcrumb, lift-on-scroll switched off for it. Without
   it, the lifted bar takes Material's `colorSurfaceContainer`, the same family as the drawer panel. Text on the bar is not
   adjusted to the colour.
+- Shipped colours (owner, 2026-12-19): `CustomColors.defaults` holds the owner's dark-theme colours, used while a key has
+  never been stored; "Auto" is stored as empty and stays generated; "Reset all colors" removes the keys, so it brings
+  these defaults back, not the generated colours. Light theme has none. The date format default
+  (`dd-MMM-yy HH:mm:ss`) was already the owner's.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

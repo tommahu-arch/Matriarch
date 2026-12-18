@@ -17,7 +17,7 @@ import com.takisoft.preferencex.PreferenceFragmentCompat
 class CustomColorPreference(context: Context, attrs: AttributeSet?) :
     AccentColorPreference(context, attrs) {
     override fun onSetInitialValue(defaultValue: Any?) {
-        value = getPersistedString("")
+        value = CustomColors.stringValue(key)
     }
 
     override fun getSummary(): CharSequence =

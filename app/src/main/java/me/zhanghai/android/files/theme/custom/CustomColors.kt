@@ -55,14 +55,32 @@ object CustomColors {
     fun key(role: Role, night: Boolean): String =
         "key_custom_color_${if (night) "dark" else "light"}_${role.id}"
 
+    /**
+     * The colours Matriarch ships with (the owner's own, dark theme only), used until the user
+     * changes a role. A role the user set to "Auto" is stored as empty and stays generated.
+     */
+    private val defaults = mapOf(
+        key(Role.BACKGROUND, true) to "#081218",
+        key(Role.PANELS, true) to "#242C25",
+        key(Role.APP_BAR, true) to "#242C25",
+        key(Role.HIGHLIGHT, true) to "#6BA57E",
+        key(Role.ACCENT, true) to "#6BA57E",
+        key(Role.TEXT, true) to "#FFFFFF",
+        key(Role.SECONDARY_TEXT, true) to "#ADAFAA"
+    )
+
+    /** The stored value, or the shipped default if the user never changed it; empty is "Auto". */
+    fun stringValue(key: String): String =
+        defaultSharedPreferences.getString(key, null) ?: defaults[key].orEmpty()
+
     fun get(role: Role, night: Boolean): Int? =
-        defaultSharedPreferences.getString(key(role, night), null)?.let { AccentColor.parse(it) }
+        AccentColor.parse(stringValue(key(role, night)))
 
     /** Changes whenever any custom colour does. */
     fun signature(): String =
         Role.entries.joinToString(",") { role ->
             listOf(false, true).joinToString("/") { night ->
-                defaultSharedPreferences.getString(key(role, night), "").orEmpty()
+                stringValue(key(role, night))
             }
         }
 
