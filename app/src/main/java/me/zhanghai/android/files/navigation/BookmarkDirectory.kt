@@ -34,6 +34,9 @@ data class BookmarkDirectory internal constructor(
     val name: String
         get() = customName?.takeIfNotEmpty() ?: defaultName
 
+    val isSeparator: Boolean
+        get() = icon == BookmarkIcons.SEPARATOR
+
     /** The icon spec chosen for this bookmark, see [BookmarkIcons], or null for the default. */
     val icon: String?
         get() = Settings.BOOKMARK_ICONS.valueCompat[id]

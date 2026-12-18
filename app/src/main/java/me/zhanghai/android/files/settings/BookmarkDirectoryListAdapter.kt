@@ -49,6 +49,13 @@ class BookmarkDirectoryListAdapter(
         )
         binding.iconImage.imageTintList =
             if (BookmarkIcons.isTinted(icon)) ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorControlNormal)) else null
+        if (bookmarkDirectory.isSeparator) {
+            binding.iconImage.setImageResource(R.drawable.drag_handle_icon_white_24dp)
+            binding.iconImage.imageTintList = ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorControlNormal))
+            binding.nameText.setText(R.string.settings_bookmark_directory_separator)
+            binding.pathText.setText(R.string.settings_bookmark_directory_separator_summary)
+            return
+        }
         binding.nameText.text = bookmarkDirectory.name
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }

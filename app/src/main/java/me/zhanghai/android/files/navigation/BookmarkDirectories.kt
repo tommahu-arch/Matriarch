@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.navigation
 
+import java8.nio.file.Paths
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.removeFirst
@@ -19,6 +20,10 @@ object BookmarkDirectories {
         val bookmarkDirectories = Settings.BOOKMARK_DIRECTORIES.valueCompat.toMutableList()
             .apply { add(bookmarkDirectory) }
         Settings.BOOKMARK_DIRECTORIES.putValue(bookmarkDirectories)
+    }
+
+    fun addSeparator() {
+        add(BookmarkDirectory(null, Paths.get("/")), BookmarkIcons.SEPARATOR)
     }
 
     fun setIcon(id: Long, icon: String?) {

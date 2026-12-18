@@ -69,6 +69,9 @@ object BookmarkIcons {
         Entry("wechat", R.drawable.wechat_icon_white_24dp)
     )
 
+    /** Marks a bookmark that is only a divider line in the drawer; its path is unused. */
+    const val SEPARATOR = "separator"
+
     fun builtInSpec(@DrawableRes iconRes: Int): String? =
         builtIn.firstOrNull { it.iconRes == iconRes }?.let { "res:${it.key}" }
 

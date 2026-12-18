@@ -52,9 +52,16 @@ val navigationItems: List<NavigationItem?>
             val bookmarkDirectoryItems = bookmarkDirectoryItems
             if (bookmarkDirectoryItems.isNotEmpty()) {
                 add(null)
-                addAll(bookmarkDirectoryItems)
+                // A separator is a null item, a divider; never two in a row.
+                for (item in bookmarkDirectoryItems) {
+                    if (item != null || lastOrNull() != null) {
+                        add(item)
+                    }
+                }
             }
-            add(null)
+            if (lastOrNull() != null) {
+                add(null)
+            }
             addAll(menuItems)
         }
 
@@ -297,10 +304,11 @@ internal fun getExternalStorageDirectory(relativePath: String): String =
     @Suppress("DEPRECATION")
     Environment.getExternalStoragePublicDirectory(relativePath).path
 
-private val bookmarkDirectoryItems: List<NavigationItem>
+private val bookmarkDirectoryItems: List<NavigationItem?>
     @Size(min = 0)
     get() = Settings.BOOKMARK_DIRECTORIES.valueCompat.map {
-        BookmarkDirectoryItem(it.copy(path = ScreenshotDirectory.resolve(it.path)))
+        if (it.isSeparator) null
+        else BookmarkDirectoryItem(it.copy(path = ScreenshotDirectory.resolve(it.path)))
     }
 
 private class BookmarkDirectoryItem(

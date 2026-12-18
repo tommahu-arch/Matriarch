@@ -7,6 +7,7 @@
 
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingTop="@dimen/abc_dialog_title_divider_material">
@@ -42,17 +43,24 @@
                 </com.google.android.material.textfield.TextInputEditText>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <me.zhanghai.android.files.ui.ReadOnlyTextInputLayout
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/pathLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/navigation_edit_bookmark_directory_path">
+                android:hint="@string/navigation_edit_bookmark_directory_path"
+                app:endIconContentDescription="@string/navigation_edit_bookmark_directory_browse"
+                app:endIconDrawable="@drawable/directory_icon_white_24dp"
+                app:endIconMode="custom"
+                app:endIconTint="?colorControlNormal">
 
-                <me.zhanghai.android.files.ui.ReadOnlyTextInputEditText
-                    android:id="@+id/pathText"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/pathEdit"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-            </me.zhanghai.android.files.ui.ReadOnlyTextInputLayout>
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textUri" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
                 android:id="@+id/iconLayout"

@@ -717,8 +717,13 @@
     <string name="bookmark_icon_picker_source_file">Image file (PNG, SVG)…</string>
     <string name="bookmark_icon_picker_source_format">%1$s ▾</string>
     <string name="bookmark_icon_picker_file_failed">Couldn\'t read that image</string>
+    <string name="navigation_edit_bookmark_directory_browse">Browse</string>
     <string name="navigation_edit_bookmark_directory_icon">Icon</string>
     <string name="navigation_edit_bookmark_directory_icon_default">Default</string>
+    <string name="settings_bookmark_directory_separator">Separator</string>
+    <string name="settings_bookmark_directory_separator_summary">A line between bookmarks in the drawer</string>
+    <string name="settings_bookmark_directory_add_separator">Add separator</string>
+    <string name="settings_bookmark_directory_remove_separator">Remove this separator?</string>
     <string name="settings_bookmark_directory_add_folder">Choose folder…</string>
     <string name="settings_bookmark_directory_add_standard">Standard bookmarks</string>
     <string name="navigation_edit_bookmark_directory_name">Name</string>

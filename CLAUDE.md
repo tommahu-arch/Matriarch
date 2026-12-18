@@ -63,6 +63,9 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   break), `pack:<package>/<drawable>` (icon packs found by their launcher intent actions, hence `<queries>` in the
   manifest; drawables from `drawable.xml`/`appfilter.xml`), `file:<name>` (PNG/SVG copied to `filesDir/bookmark_icons`,
   deleted when unused). Only built-in icons take the drawer's icon colour. Picker: `BookmarkIconPickerActivity`.
+  A separator is a bookmark whose icon spec is `separator` (path unused); the drawer draws it as a divider, never two in
+  a row. The edit dialog's path field is free text parsed by `toPathOrNull` (shared with `PathDialogFragment`), with a
+  browse button as the end icon.
 - Tabs and split view (`filelist/FileListFragment.kt`, `FileListViewModel.kt`, `ui/SplitLayout.kt`, owner request
   2026-12-18): a tab is a saved `TrailData` in the view model (kept in memory only, so tabs are lost when the app
   process dies); the `TabLayout` and [+] sit above the breadcrumb. Split view adds a second `FileListFragment`

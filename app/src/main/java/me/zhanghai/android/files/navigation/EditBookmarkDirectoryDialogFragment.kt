@@ -11,17 +11,17 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatDialogFragment
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
-import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.databinding.EditBookmarkDirectoryDialogBinding
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.toPathOrNull
 import me.zhanghai.android.files.filelist.toUserFriendlyString
 import me.zhanghai.android.files.util.ParcelableArgs
-import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.finish
@@ -41,8 +41,6 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
 
     private val args by args<Args>()
 
-    private lateinit var path: Path
-
     private var icon: String? = null
 
     private lateinit var binding: EditBookmarkDirectoryDialogBinding
@@ -51,7 +49,6 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
         super.onCreate(savedInstanceState)
 
         val state = savedInstanceState?.getState<State>()
-        path = state?.path ?: args.bookmarkDirectory.path
         icon = if (state != null) state.icon else args.bookmarkDirectory.icon
     }
 
@@ -65,34 +62,42 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
                 if (savedInstanceState == null) {
                     binding.nameEdit.setTextWithSelection(bookmarkDirectory.name)
                 }
-                updatePathText()
-                binding.pathText.setOnClickListener { onEditPath() }
+                if (savedInstanceState == null) {
+                    binding.pathEdit.setTextWithSelection(bookmarkDirectory.path.toUserFriendlyString())
+                }
+                binding.pathLayout.setEndIconOnClickListener { onEditPath() }
+                binding.pathEdit.doAfterTextChanged { binding.pathLayout.error = null }
                 updateIcon()
                 binding.iconLayout.setOnClickListener { pickIconLauncher.launchSafe(Unit, this@EditBookmarkDirectoryDialogFragment) }
                 setView(binding.root)
             }
-            .setPositiveButton(android.R.string.ok) { _, _ -> save() }
+            .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.cancel() }
             .setNeutralButton(R.string.remove) { _, _ -> remove() }
             .create()
             .apply {
                 window!!.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+                // Not through setPositiveButton(), which would close the dialog on an invalid path.
+                setOnShowListener {
+                    getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener { save() }
+                }
             }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putState(State(path, icon))
+        outState.putState(State(icon))
     }
 
     private fun onEditPath() {
-        openPathLauncher.launchSafe(path, this)
+        openPathLauncher.launchSafe(
+            binding.pathEdit.text.toString().trim().toPathOrNull() ?: args.bookmarkDirectory.path, this
+        )
     }
 
     private fun onOpenPathResult(result: Path?) {
         result ?: return
-        path = result
-        updatePathText()
+        binding.pathEdit.setTextWithSelection(result.toUserFriendlyString())
     }
 
     private fun onPickIconResult(result: String?) {
@@ -121,13 +126,17 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
         }
     }
 
-    private fun updatePathText() {
-        binding.pathText.setText(path.toUserFriendlyString())
-    }
-
     private fun save() {
         val customName = binding.nameEdit.text.toString()
             .takeIf { it.isNotEmpty() && it != binding.nameLayout.placeholderText }
+        val text = binding.pathEdit.text.toString().trim()
+        val path = text.toPathOrNull()
+        if (text.isEmpty() || path == null) {
+            binding.pathLayout.error = getString(
+                if (text.isEmpty()) R.string.file_list_path_error_empty else R.string.file_list_path_error_invalid
+            )
+            return
+        }
         val bookmarkDirectory = args.bookmarkDirectory.copy(customName = customName, path = path)
         BookmarkDirectories.replace(bookmarkDirectory)
         if (icon != args.bookmarkDirectory.icon) {
@@ -152,8 +161,5 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
     class Args(val bookmarkDirectory: BookmarkDirectory) : ParcelableArgs
 
     @Parcelize
-    private class State(
-        var path: @WriteWith<ParcelableParceler> Path,
-        var icon: String?
-    ) : ParcelableState
+    private class State(var icon: String?) : ParcelableState
 }

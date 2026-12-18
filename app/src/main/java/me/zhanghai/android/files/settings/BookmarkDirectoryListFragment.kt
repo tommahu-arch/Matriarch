@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.recyclerview.widget.RecyclerView
 import com.h6ah4i.android.widget.advrecyclerview.animator.DraggableItemAnimator
 import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager
@@ -109,24 +110,24 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
 
     private fun onAddBookmarkDirectory() {
         // The standard folders are offered as ready-made bookmarks, apart from those already there.
-        val existingPaths = Settings.BOOKMARK_DIRECTORIES.valueCompat.map { it.path }.toSet()
+        val existingPaths = Settings.BOOKMARK_DIRECTORIES.valueCompat
+            .filterNot { it.isSeparator }.map { it.path }.toSet()
         val presets = standardDirectories
             .map { it to Paths.get(getExternalStorageDirectory(it.relativePath)) }
             .filter { (_, path) -> path !in existingPaths }
-        if (presets.isEmpty()) {
-            openPathLauncher.launchSafe(null, this)
-            return
-        }
         val popup = PopupMenu(requireContext(), binding.fab)
         popup.menu.add(0, 0, 0, R.string.settings_bookmark_directory_add_folder)
+        popup.menu.add(0, SEPARATOR_ITEM_ID, 1, R.string.settings_bookmark_directory_add_separator)
         presets.forEachIndexed { index, (standardDirectory, _) ->
-            popup.menu.add(1, index + 1, index + 1, standardDirectory.getTitle(requireContext()))
+            popup.menu.add(1, index + 1, index + 2, standardDirectory.getTitle(requireContext()))
                 .setIcon(standardDirectory.iconRes)
         }
         popup.menu.setGroupDividerEnabled(true)
         popup.setOnMenuItemClickListener {
             if (it.itemId == 0) {
                 openPathLauncher.launchSafe(null, this)
+            } else if (it.itemId == SEPARATOR_ITEM_ID) {
+                BookmarkDirectories.addSeparator()
             } else {
                 val (standardDirectory, path) = presets[it.itemId - 1]
                 BookmarkDirectories.add(
@@ -145,6 +146,14 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
     }
 
     override fun editBookmarkDirectory(bookmarkDirectory: BookmarkDirectory) {
+        if (bookmarkDirectory.isSeparator) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setMessage(R.string.settings_bookmark_directory_remove_separator)
+                .setPositiveButton(R.string.remove) { _, _ -> BookmarkDirectories.remove(bookmarkDirectory) }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
         startActivitySafe(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
                 .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))
@@ -153,5 +162,9 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
 
     override fun moveBookmarkDirectory(fromPosition: Int, toPosition: Int) {
         BookmarkDirectories.move(fromPosition, toPosition)
+    }
+
+    companion object {
+        private const val SEPARATOR_ITEM_ID = 10000
     }
 }
