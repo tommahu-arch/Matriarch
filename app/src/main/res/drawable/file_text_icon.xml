@@ -18,43 +18,43 @@
     <path
         android:pathData="M39.5,15.5h-9a2,2,0,0,1-2-2v-9h-18a2,2,0,0,0-2,2v35a2,2,0,0,0,2,2h27a2,2,0,0,0,2-2Z"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M28.5,4.5L39.5,15.5"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M13.96,15L22.66,15"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M13.96,37.02L19.59,37.02"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M13.96,20.5L31.33,20.5"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M13.96,26.01L31.33,26.01"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M13.96,31.52L31.33,31.52"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

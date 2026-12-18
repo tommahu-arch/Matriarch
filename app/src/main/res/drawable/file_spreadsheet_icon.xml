@@ -18,19 +18,19 @@
     <path
         android:pathData="M12.4773,9.8182h26.5909a4.4318,4.4318 0 0,1 4.4318,4.4318v19.5a4.4318,4.4318 0 0,1 -4.4318,4.4318h-26.5909a4.4318,4.4318 0 0,1 -4.4318,-4.4318v-19.5a4.4318,4.4318 0 0,1 4.4318,-4.4318z"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M8.2116,34.9532c-2.1672-.7977-3.7116-2.8807-3.7116-5.3248v-11.2568c0-2.4441,1.5445-4.5271,3.7116-5.3248"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M20.4545,29.5398h18.6136M34.6364,33.75v-14.1818"
         android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="2"
+        android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>
