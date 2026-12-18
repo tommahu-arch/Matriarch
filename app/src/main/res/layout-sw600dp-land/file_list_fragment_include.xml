@@ -7,6 +7,12 @@
 
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <me.zhanghai.android.files.ui.SplitLayout
+        android:id="@+id/splitLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
     <me.zhanghai.android.files.ui.PersistentBarLayout
         android:id="@+id/persistentBarLayout"
         android:layout_height="match_parent"
@@ -42,4 +48,18 @@
 
         <include layout="@layout/file_list_fragment_speed_dial_include" />
     </me.zhanghai.android.files.ui.PersistentBarLayout>
+
+        <View
+            android:id="@+id/splitDivider"
+            android:layout_width="8dp"
+            android:layout_height="match_parent"
+            android:background="?colorOutlineVariant"
+            android:visibility="gone" />
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/splitPaneContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </me.zhanghai.android.files.ui.SplitLayout>
 </merge>

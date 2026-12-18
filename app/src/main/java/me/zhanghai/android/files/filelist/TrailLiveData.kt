@@ -30,6 +30,10 @@ class TrailLiveData : LiveData<TrailData>() {
         return true
     }
 
+    fun set(trailData: TrailData) {
+        value = trailData
+    }
+
     fun reload() {
         value = value
     }

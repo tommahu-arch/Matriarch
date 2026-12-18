@@ -36,6 +36,86 @@ class FileListViewModel : ViewModel() {
 
     fun navigateUp(): Boolean = trailLiveData.navigateUp()
 
+    /** What the tab strip shows: the current path of every tab, and which tab is selected. */
+    class TabsData(val paths: List<Path>, val selectedIndex: Int)
+
+    // The trail of the selected tab is the live one; the entry for it here is kept up to date.
+    private val tabTrails = mutableListOf<TrailData>()
+    private var selectedTabIndex = 0
+
+    private val _tabsLiveData = MediatorLiveData<TabsData>().apply {
+        addSource(trailLiveData) { trailData ->
+            if (tabTrails.isEmpty()) {
+                tabTrails.add(trailData)
+            } else {
+                tabTrails[selectedTabIndex] = trailData
+            }
+            value = TabsData(tabTrails.map { it.currentPath }, selectedTabIndex)
+        }
+    }
+    val tabsLiveData: LiveData<TabsData>
+        get() = _tabsLiveData
+
+    fun selectTab(index: Int, lastState: Parcelable?) {
+        if (index == selectedTabIndex || index !in tabTrails.indices) {
+            return
+        }
+        tabTrails[selectedTabIndex].saveState(lastState)
+        selectedTabIndex = index
+        trailLiveData.set(tabTrails[index])
+    }
+
+    fun addTab(path: Path, lastState: Parcelable?) {
+        tabTrails[selectedTabIndex].saveState(lastState)
+        tabTrails.add(TrailData.of(path))
+        selectedTabIndex = tabTrails.lastIndex
+        trailLiveData.set(tabTrails[selectedTabIndex])
+    }
+
+    fun closeTab(index: Int) {
+        if (tabTrails.size <= 1 || index !in tabTrails.indices) {
+            return
+        }
+        tabTrails.removeAt(index)
+        when {
+            index == selectedTabIndex -> {
+                selectedTabIndex = index.coerceAtMost(tabTrails.lastIndex)
+                trailLiveData.set(tabTrails[selectedTabIndex])
+            }
+            index < selectedTabIndex -> {
+                selectedTabIndex--
+                _tabsLiveData.value = TabsData(tabTrails.map { it.currentPath }, selectedTabIndex)
+            }
+            else -> _tabsLiveData.value =
+                TabsData(tabTrails.map { it.currentPath }, selectedTabIndex)
+        }
+    }
+
+    fun closeOtherTabs(index: Int) {
+        if (tabTrails.size <= 1 || index !in tabTrails.indices) {
+            return
+        }
+        val keep = tabTrails[index]
+        val changesSelection = index != selectedTabIndex
+        tabTrails.clear()
+        tabTrails.add(keep)
+        selectedTabIndex = 0
+        if (changesSelection) {
+            trailLiveData.set(keep)
+        } else {
+            _tabsLiveData.value = TabsData(tabTrails.map { it.currentPath }, 0)
+        }
+    }
+
+    /** Only meaningful for the first pane: whether the drawer works on the second pane. */
+    val secondaryPaneActiveLiveData = MutableLiveData(false)
+    var isSecondaryPaneActive: Boolean
+        get() = secondaryPaneActiveLiveData.valueCompat
+        set(value) {
+            // Setting it again lets the drawer refresh what it shows as checked.
+            secondaryPaneActiveLiveData.value = value
+        }
+
     val currentPathLiveData = trailLiveData.map { it.currentPath }
     val currentPath: Path
         get() = currentPathLiveData.valueCompat

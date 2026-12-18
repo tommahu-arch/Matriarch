@@ -24,6 +24,9 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import android.widget.PopupMenu
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.tabs.TabLayout
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ProgressBar
@@ -44,6 +47,7 @@ import androidx.core.view.updatePaddingRelative
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
 import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -61,6 +65,7 @@ import me.zhanghai.android.files.compat.setGroupDividerEnabledCompat
 import me.zhanghai.android.files.compat.setOptionalIconsVisibleCompat
 import me.zhanghai.android.files.databinding.FileListFragmentAppBarIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentBinding
+import me.zhanghai.android.files.databinding.FileListPaneFragmentBinding
 import me.zhanghai.android.files.databinding.FileListFragmentBottomBarIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentContentIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentIncludeBinding
@@ -96,6 +101,7 @@ import me.zhanghai.android.files.ui.OverlayToolbarActionMode
 import me.zhanghai.android.files.ui.PersistentBarLayout
 import me.zhanghai.android.files.ui.PersistentBarLayoutToolbarActionMode
 import me.zhanghai.android.files.ui.PersistentDrawerLayout
+import me.zhanghai.android.files.ui.SplitLayout
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.ToolbarActionMode
@@ -170,6 +176,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private val args by args<Args>()
     private val argsPath by lazy { args.intent.extraPath }
 
+    /** Whether this is the second pane of the split view, hosted by the first one. */
+    private val isSecondary: Boolean
+        get() = args.isSecondary
+
+    private val rootFragment: FileListFragment
+        get() = if (isSecondary) requireParentFragment() as FileListFragment else this
+
     private val viewModel by viewModels { { FileListViewModel() } }
 
     private lateinit var binding: Binding
@@ -200,7 +213,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setHasOptionsMenu(true)
+        // The second pane has no action bar of its own to put the menu in, so it uses its toolbar.
+        setHasOptionsMenu(!isSecondary)
     }
 
     override fun onCreateView(
@@ -208,24 +222,29 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View =
-        Binding.inflate(inflater, container, false)
+        Binding.inflate(inflater, container, false, isSecondary)
             .also { binding = it }
             .root
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        if (savedInstanceState == null) {
-            navigationFragment = NavigationFragment()
-            childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
-        } else {
-            navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
-                as NavigationFragment
-        }
-        navigationFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
-        activity.setTitle(R.string.file_list_title)
-        activity.setSupportActionBar(binding.toolbar)
+        if (isSecondary) {
+            setUpSecondaryToolbar()
+        } else {
+            if (savedInstanceState == null) {
+                navigationFragment = NavigationFragment()
+                childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
+            } else {
+                navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
+                    as NavigationFragment
+            }
+            navigationFragment.listener = PaneRouter()
+            activity.setTitle(R.string.file_list_title)
+            activity.setSupportActionBar(binding.toolbar)
+        }
+        binding.persistentBarLayout.onTouchStartedListener = { markActive() }
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
         bottomActionMode = PersistentBarLayoutToolbarActionMode(
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
@@ -239,6 +258,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         binding.appBarLayout.syncBackgroundColorTo(binding.overlayToolbar)
         binding.breadcrumbLayout.setListener(this)
+        setUpTabs()
         if (!(activity.hasSw600Dp && activity.isOrientationLandscape)) {
             binding.swipeRefreshLayout.setProgressViewEndTarget(
                 true, binding.swipeRefreshLayout.progressViewEndOffset
@@ -273,9 +293,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
             }
                 .also { callback ->
-                    viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
-                        callback.isEnabled = viewModel.canNavigateUpBreadcrumb
+                    // Only the pane that was used last goes up, when there are two.
+                    val update = {
+                        callback.isEnabled = viewModel.canNavigateUpBreadcrumb && isActivePane
                     }
+                    viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) { update() }
+                    rootFragment.viewModel.secondaryPaneActiveLiveData.observe(
+                        viewLifecycleOwner
+                    ) { update() }
                 }
         )
         addOnBackPressedCallback(overlayActionMode.onBackPressedCallback)
@@ -351,6 +376,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
             binding.breadcrumbLayout.setData(it)
         }
+        viewModel.tabsLiveData.observe(viewLifecycleOwner) { onTabsChanged(it) }
+        rootFragment.viewModel.secondaryPaneActiveLiveData.observe(viewLifecycleOwner) {
+            updateActivePaneStyle()
+        }
         viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }
         // Live data only calls observeForever() on its sources when it is active, so we have to
         // make view type live data active first (so that it can load its initial value) before we
@@ -378,11 +407,213 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
         }
+        if (!isSecondary) {
+            updateSplitLayout()
+        }
+    }
+
+    private fun setUpSecondaryToolbar() {
+        val toolbar = binding.toolbar
+        toolbar.setTitle(R.string.file_list_title)
+        toolbar.setNavigationIcon(R.drawable.close_icon_control_normal_24dp)
+        toolbar.setNavigationContentDescription(R.string.file_list_close_split_view)
+        toolbar.setNavigationOnClickListener { rootFragment.switchSplitView() }
+        toolbar.setOnMenuItemClickListener {
+            markActive()
+            onOptionsItemSelected(it)
+        }
+        onCreateOptionsMenu(toolbar.menu, requireActivity().menuInflater)
+    }
+
+    private val hasSecondaryPane: Boolean
+        get() = childFragmentManager.findFragmentById(R.id.splitPaneContainer) != null
+
+    /** Whether the drawer and the back button act on this pane. */
+    private val isActivePane: Boolean
+        get() {
+            val root = rootFragment
+            return !root.hasSecondaryPane || root.viewModel.isSecondaryPaneActive == isSecondary
+        }
+
+    private fun markActive() {
+        val root = rootFragment
+        if (root.hasSecondaryPane && root.viewModel.isSecondaryPaneActive != isSecondary) {
+            root.viewModel.isSecondaryPaneActive = isSecondary
+        }
+    }
+
+    private fun switchSplitView() {
+        if (isSecondary) {
+            rootFragment.switchSplitView()
+            return
+        }
+        val pane = childFragmentManager.findFragmentById(R.id.splitPaneContainer)
+        if (pane != null) {
+            childFragmentManager.commitNow { remove(pane) }
+            viewModel.isSecondaryPaneActive = false
+        } else {
+            // A picker returns its result from this one pane.
+            if (viewModel.pickOptions != null) {
+                return
+            }
+            val newPane = FileListFragment().putArgs(
+                Args(FileListActivity.createViewIntent(viewModel.currentPath), true)
+            )
+            childFragmentManager.commitNow { add(R.id.splitPaneContainer, newPane) }
+            viewModel.isSecondaryPaneActive = true
+        }
+        updateSplitLayout()
+    }
+
+    private fun updateSplitLayout() {
+        // Side by side in landscape, one above the other in portrait.
+        binding.splitLayout?.update(hasSecondaryPane, requireContext().isOrientationLandscape)
+    }
+
+    private fun updateActivePaneStyle() {
+        val highlight = isActivePane && rootFragment.hasSecondaryPane
+        val attr = if (highlight) {
+            androidx.appcompat.R.attr.colorPrimary
+        } else {
+            com.google.android.material.R.attr.colorOutline
+        }
+        binding.tabLayout.setSelectedTabIndicatorColor(
+            MaterialColors.getColor(binding.tabLayout, attr)
+        )
+    }
+
+    private var isUpdatingTabs = false
+
+    private fun setUpTabs() {
+        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (isUpdatingTabs) {
+                    return
+                }
+                markActive()
+                collapseSearchView()
+                viewModel.clearSelectedFiles()
+                viewModel.selectTab(tab.position, layoutManager.onSaveInstanceState())
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+
+            // Tapping the current tab offers to close it.
+            override fun onTabReselected(tab: TabLayout.Tab) {
+                markActive()
+                showTabMenu(tab.view, tab.position)
+            }
+        })
+        binding.addTabButton.setOnClickListener {
+            markActive()
+            collapseSearchView()
+            viewModel.clearSelectedFiles()
+            viewModel.addTab(viewModel.currentPath, layoutManager.onSaveInstanceState())
+        }
+    }
+
+    private fun onTabsChanged(data: FileListViewModel.TabsData) {
+        isUpdatingTabs = true
+        val tabLayout = binding.tabLayout
+        while (tabLayout.tabCount > data.paths.size) {
+            tabLayout.removeTabAt(tabLayout.tabCount - 1)
+        }
+        for ((index, path) in data.paths.withIndex()) {
+            val tab = if (index < tabLayout.tabCount) {
+                tabLayout.getTabAt(index)!!
+            } else {
+                tabLayout.newTab().also { tabLayout.addTab(it, false) }
+            }
+            val name = getTabName(path)
+            if (tab.text != name) {
+                tab.text = name
+            }
+            tab.view.setOnLongClickListener {
+                showTabMenu(tab.view, index)
+                true
+            }
+        }
+        val selectedTab = tabLayout.getTabAt(data.selectedIndex)
+        if (selectedTab != null && !selectedTab.isSelected) {
+            selectedTab.select()
+        }
+        isUpdatingTabs = false
+    }
+
+    private fun getTabName(path: Path): String =
+        NavigationRootMapLiveData.value?.get(path)?.getName(requireContext()) ?: path.name
+
+    private fun showTabMenu(anchor: View, index: Int) {
+        val popupMenu = PopupMenu(requireContext(), anchor)
+        popupMenu.menu.add(0, CLOSE_TAB_ID, 0, R.string.file_list_close_tab)
+        popupMenu.menu.add(0, CLOSE_OTHER_TABS_ID, 1, R.string.file_list_close_other_tabs)
+        popupMenu.setOnMenuItemClickListener { item ->
+            collapseSearchView()
+            viewModel.clearSelectedFiles()
+            when (item.itemId) {
+                CLOSE_TAB_ID -> viewModel.closeTab(index)
+                CLOSE_OTHER_TABS_ID -> viewModel.closeOtherTabs(index)
+            }
+            true
+        }
+        popupMenu.show()
+    }
+
+    /**
+     * Sends what the navigation drawer does to the pane that was used last, and keeps the drawer
+     * itself with the first pane.
+     */
+    private inner class PaneRouter : NavigationFragment.Listener {
+        private val target: FileListFragment
+            get() {
+                val secondary = if (viewModel.isSecondaryPaneActive) {
+                    childFragmentManager.findFragmentById(R.id.splitPaneContainer)
+                        as? FileListFragment
+                } else {
+                    null
+                }
+                return secondary ?: this@FileListFragment
+            }
+
+        override val currentPath: Path
+            get() = target.currentPath
+
+        override fun navigateTo(path: Path) {
+            target.navigateTo(path)
+        }
+
+        override fun navigateToRoot(path: Path) {
+            target.navigateToRoot(path)
+        }
+
+        override fun navigateToDefaultRoot() {
+            target.navigateToDefaultRoot()
+        }
+
+        override fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit) {
+            // The second pane pokes the active flag when its path changes.
+            viewModel.currentPathLiveData.observe(owner) { observer(currentPath) }
+            viewModel.secondaryPaneActiveLiveData.observe(owner) { observer(currentPath) }
+        }
+
+        override fun closeNavigationDrawer() {
+            this@FileListFragment.closeNavigationDrawer()
+        }
+
+        override val isSplitView: Boolean
+            get() = hasSecondaryPane
+
+        override fun toggleSplitView() {
+            switchSplitView()
+        }
     }
 
     override fun onResume() {
         super.onResume()
 
+        if (isSecondary) {
+            return
+        }
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()
         }
@@ -589,6 +820,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onCurrentPathChanged(path: Path) {
+        if (isSecondary) {
+            // Lets the drawer refresh which item it shows as checked.
+            val root = rootFragment
+            root.viewModel.isSecondaryPaneActive = root.viewModel.isSecondaryPaneActive
+        }
         updateOverlayToolbar()
         updateBottomToolbar()
     }
@@ -776,6 +1012,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun navigateTo(path: Path) {
+        markActive()
         collapseSearchView()
         val state = layoutManager.onSaveInstanceState()
         viewModel.navigateTo(state!!, path)
@@ -804,7 +1041,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     getQuantityString(R.plurals.file_list_title_open_directory, count)
             }
         }
-        requireActivity().title = title
+        if (isSecondary) {
+            binding.toolbar.title = title
+        } else {
+            requireActivity().title = title
+        }
         updateSelectAllMenuItem()
         updateOverlayToolbar()
         updateBottomToolbar()
@@ -1657,6 +1898,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     companion object {
+        private const val CLOSE_TAB_ID = 1
+        private const val CLOSE_OTHER_TABS_ID = 2
+
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
@@ -1687,7 +1931,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     @Parcelize
-    class Args(val intent: Intent) : ParcelableArgs
+    class Args(val intent: Intent, val isSecondary: Boolean = false) : ParcelableArgs
 
     private class Binding private constructor(
         val root: View,
@@ -1707,30 +1951,52 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val bottomBarLayout: ViewGroup,
         val bottomToolbar: Toolbar,
         val bottomCreateFileNameEdit: EditText,
-        val speedDialView: SpeedDialView
+        val speedDialView: SpeedDialView,
+        val tabLayout: TabLayout,
+        val addTabButton: View,
+        val splitLayout: SplitLayout? = null
     ) {
         companion object {
             fun inflate(
                 inflater: LayoutInflater,
                 root: ViewGroup?,
-                attachToRoot: Boolean
+                attachToRoot: Boolean,
+                isSecondary: Boolean
             ): Binding {
-                val binding = FileListFragmentBinding.inflate(inflater, root, attachToRoot)
-                val bindingRoot = binding.root
-                val includeBinding = FileListFragmentIncludeBinding.bind(bindingRoot)
+                val bindingRoot: View
+                var drawerLayout: DrawerLayout? = null
+                var persistentDrawerLayout: PersistentDrawerLayout? = null
+                var splitLayout: SplitLayout? = null
+                val persistentBarLayout: PersistentBarLayout
+                if (isSecondary) {
+                    val paneBinding = FileListPaneFragmentBinding.inflate(
+                        inflater, root, attachToRoot
+                    )
+                    bindingRoot = paneBinding.root
+                    persistentBarLayout = paneBinding.persistentBarLayout
+                } else {
+                    val binding = FileListFragmentBinding.inflate(inflater, root, attachToRoot)
+                    bindingRoot = binding.root
+                    val includeBinding = FileListFragmentIncludeBinding.bind(bindingRoot)
+                    drawerLayout = includeBinding.drawerLayout
+                    persistentDrawerLayout = includeBinding.persistentDrawerLayout
+                    persistentBarLayout = includeBinding.persistentBarLayout
+                    splitLayout = includeBinding.splitLayout
+                }
                 val appBarBinding = FileListFragmentAppBarIncludeBinding.bind(bindingRoot)
                 val contentBinding = FileListFragmentContentIncludeBinding.bind(bindingRoot)
                 val bottomBarBinding = FileListFragmentBottomBarIncludeBinding.bind(bindingRoot)
                 val speedDialBinding = FileListFragmentSpeedDialIncludeBinding.bind(bindingRoot)
                 return Binding(
-                    bindingRoot, includeBinding.drawerLayout, includeBinding.persistentDrawerLayout,
-                    includeBinding.persistentBarLayout, appBarBinding.appBarLayout,
+                    bindingRoot, drawerLayout, persistentDrawerLayout,
+                    persistentBarLayout, appBarBinding.appBarLayout,
                     appBarBinding.toolbar, appBarBinding.overlayToolbar,
                     appBarBinding.breadcrumbLayout, contentBinding.contentLayout,
                     contentBinding.progress, contentBinding.errorText, contentBinding.emptyView,
                     contentBinding.swipeRefreshLayout, contentBinding.recyclerView,
                     bottomBarBinding.bottomBarLayout, bottomBarBinding.bottomToolbar,
-                    bottomBarBinding.bottomCreateFileNameEdit, speedDialBinding.speedDialView
+                    bottomBarBinding.bottomCreateFileNameEdit, speedDialBinding.speedDialView,
+                    appBarBinding.tabLayout, appBarBinding.addTabButton, splitLayout
                 )
             }
         }

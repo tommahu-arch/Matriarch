@@ -36,5 +36,7 @@ abstract class NavigationItem {
         fun navigateToRoot(path: Path)
         fun launchIntent(intent: Intent)
         fun closeNavigationDrawer()
+        val isSplitView: Boolean
+        fun toggleSplitView()
     }
 }

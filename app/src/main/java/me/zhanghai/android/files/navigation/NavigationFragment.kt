@@ -80,6 +80,13 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         listener.closeNavigationDrawer()
     }
 
+    override val isSplitView: Boolean
+        get() = listener.isSplitView
+
+    override fun toggleSplitView() {
+        listener.toggleSplitView()
+    }
+
     interface Listener {
         val currentPath: Path
         fun navigateTo(path: Path)
@@ -87,5 +94,8 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         fun navigateToDefaultRoot()
         fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit)
         fun closeNavigationDrawer()
+        val isSplitView: Boolean
+            get() = false
+        fun toggleSplitView() {}
     }
 }

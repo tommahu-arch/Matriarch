@@ -364,8 +364,9 @@ private class BookmarkDirectoryItem(
 }
 
 private val menuItems: List<NavigationItem>
-    @Size(3)
+    @Size(4)
     get() = listOf(
+        SplitViewMenuItem(),
         IntentMenuItem(
             R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
             FtpServerActivity::class.createIntent()
@@ -379,6 +380,20 @@ private val menuItems: List<NavigationItem>
             AboutActivity::class.createIntent()
         )
     )
+
+private class SplitViewMenuItem : MenuItem(
+    R.drawable.split_view_icon_white_24dp, R.string.navigation_split_view
+) {
+    override val id: Long
+        get() = R.string.navigation_split_view.toLong()
+
+    override fun isChecked(listener: Listener): Boolean = listener.isSplitView
+
+    override fun onClick(listener: Listener) {
+        listener.toggleSplitView()
+        listener.closeNavigationDrawer()
+    }
+}
 
 private abstract class MenuItem(
     @DrawableRes override val iconRes: Int,

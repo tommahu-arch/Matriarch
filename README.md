@@ -25,6 +25,10 @@ Modified since December 2026:
 - Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.
 - The navigation drawer panel has the same tint in portrait and landscape.
+- Tabs above the path bar, each with its own history and named after its folder; [+] opens another one, tapping the
+  current tab or long-pressing any tab closes it.
+- Split view (a button in the drawer): two file lists side by side in landscape and one above the other in portrait,
+  with a draggable divider. The drawer acts on the pane you touched last.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

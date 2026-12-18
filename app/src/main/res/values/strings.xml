@@ -715,6 +715,7 @@
     <string name="navigation_ftp_server" translatable="false">@string/ftp_server_title</string>
     <string name="navigation_settings" translatable="false">@string/settings_title</string>
     <string name="navigation_about" translatable="false">@string/about_title</string>
+    <string name="navigation_split_view">Split view</string>
 
     <string name="archive_viewer_title">Archive viewer</string>
     <string name="image_viewer_title">Image viewer</string>
@@ -754,6 +755,11 @@
     <string name="ftp_server_writable_title">Allow writing</string>
     <string name="ftp_server_notification_title" translatable="false">@string/ftp_server_title</string>
     <string name="ftp_server_notification_text_no_local_inet_address" translatable="false">@string/ftp_server_url_summary_no_local_inet_address</string>
+
+    <string name="file_list_new_tab">New tab</string>
+    <string name="file_list_close_tab">Close tab</string>
+    <string name="file_list_close_other_tabs">Close other tabs</string>
+    <string name="file_list_close_split_view">Close split view</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>

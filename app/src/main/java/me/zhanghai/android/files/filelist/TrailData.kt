@@ -52,6 +52,11 @@ class TrailData private constructor(
     val pendingState: Parcelable?
         get() = states.set(currentIndex, null)
 
+    /** Remembers the scroll position of the current directory, for when the tab is shown again. */
+    fun saveState(state: Parcelable?) {
+        states[currentIndex] = state
+    }
+
     val currentPath: Path
         get() = trail[currentIndex]
 

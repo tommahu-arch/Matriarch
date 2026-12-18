@@ -33,6 +33,16 @@ class PersistentBarLayout @JvmOverloads constructor(
 
     private var lastInsets: WindowInsets? = null
 
+    /** Called when a touch starts anywhere inside, without affecting how it is handled. */
+    var onTouchStartedListener: (() -> Unit)? = null
+
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            onTouchStartedListener?.invoke()
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     init {
         if (fitsSystemWindows) {
             layoutInStatusBar = true

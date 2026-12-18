@@ -54,6 +54,14 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   "on" colours of highlight and accent are picked for readability, and secondary text defaults to the text colour
   faded 25% towards the background. Black night mode wins over a custom dark background. The drawer panel is a
   solid colour when "panels" is set (`NavigationFrameLayout`). Needs dynamic colours (Android 12+).
+- Tabs and split view (`filelist/FileListFragment.kt`, `FileListViewModel.kt`, `ui/SplitLayout.kt`, owner request
+  2026-12-18): a tab is a saved `TrailData` in the view model (kept in memory only, so tabs are lost when the app
+  process dies); the `TabLayout` and [+] sit above the breadcrumb. Split view adds a second `FileListFragment`
+  (`Args.isSecondary`, layout `file_list_pane_fragment.xml`) as a child of the first, inside `SplitLayout`, which also
+  splits the window insets. The second pane has no drawer and no action bar: it uses its own toolbar menu. Only the
+  first pane's `PaneRouter` talks to the drawer and sends it to the pane touched last (`secondaryPaneActiveLiveData`).
+  Split view is refused in a picker (`pickOptions`). Each pane has its own tabs. Not tested on a device yet when
+  written.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed
