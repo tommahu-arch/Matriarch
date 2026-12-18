@@ -8,6 +8,8 @@ package me.zhanghai.android.files.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
+import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec.EXACTLY
@@ -28,6 +30,19 @@ class SplitLayout @JvmOverloads constructor(
 
     private var isSideBySide = true
 
+    /** Called when the divider is pressed and held, with the divider as the anchor for a menu. */
+    var onDividerLongPress: ((View) -> Unit)? = null
+
+    private val gestureDetector = GestureDetector(
+        context,
+        object : GestureDetector.SimpleOnGestureListener() {
+            override fun onLongPress(event: MotionEvent) {
+                divider.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                onDividerLongPress?.invoke(divider)
+            }
+        }
+    )
+
     private val first: View
         get() = getChildAt(0)
     private val divider: View
@@ -46,6 +61,7 @@ class SplitLayout @JvmOverloads constructor(
         super.onFinishInflate()
 
         divider.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> parent.requestDisallowInterceptTouchEvent(true)
                 MotionEvent.ACTION_MOVE -> dragDividerTo(event)
@@ -69,8 +85,21 @@ class SplitLayout @JvmOverloads constructor(
     /** Shows or hides the second pane, and lays the panes out side by side or one above the other. */
     fun update(isSplit: Boolean, sideBySide: Boolean) {
         isSideBySide = sideBySide
+        // The handle is a short bar along the divider.
+        (divider as ViewGroup).getChildAt(0).layoutParams.apply {
+            val length = (HANDLE_LENGTH_DP * resources.displayMetrics.density).toInt()
+            val thickness = (HANDLE_THICKNESS_DP * resources.displayMetrics.density).toInt()
+            width = if (sideBySide) thickness else length
+            height = if (sideBySide) length else thickness
+        }
         divider.visibility = if (isSplit) VISIBLE else GONE
         second.visibility = if (isSplit) VISIBLE else GONE
+        requestLayout()
+    }
+
+    /** Gives both panes the same size. */
+    fun resetShare() {
+        firstShare = 0.5f
         requestLayout()
     }
 
@@ -145,6 +174,8 @@ class SplitLayout @JvmOverloads constructor(
 
     companion object {
         private const val MIN_SHARE = 0.2f
-        private const val DIVIDER_DP = 8
+        private const val DIVIDER_DP = 16
+        private const val HANDLE_LENGTH_DP = 48
+        private const val HANDLE_THICKNESS_DP = 4
     }
 }

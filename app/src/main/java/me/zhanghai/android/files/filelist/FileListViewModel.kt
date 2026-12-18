@@ -91,6 +91,24 @@ class FileListViewModel : ViewModel() {
         }
     }
 
+    fun saveScrollState(lastState: Parcelable?) {
+        tabTrails.getOrNull(selectedTabIndex)?.saveState(lastState)
+    }
+
+    /** Exchanges all tabs with the other pane's, so that the panes trade places. */
+    fun swapTabsWith(other: FileListViewModel) {
+        val trails = tabTrails.toList()
+        val index = selectedTabIndex
+        tabTrails.clear()
+        tabTrails.addAll(other.tabTrails)
+        selectedTabIndex = other.selectedTabIndex
+        other.tabTrails.clear()
+        other.tabTrails.addAll(trails)
+        other.selectedTabIndex = index
+        trailLiveData.set(tabTrails[selectedTabIndex])
+        other.trailLiveData.set(other.tabTrails[other.selectedTabIndex])
+    }
+
     fun closeOtherTabs(index: Int) {
         if (tabTrails.size <= 1 || index !in tabTrails.indices) {
             return

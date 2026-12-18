@@ -760,6 +760,8 @@
     <string name="file_list_close_tab">Close tab</string>
     <string name="file_list_close_other_tabs">Close other tabs</string>
     <string name="file_list_close_split_view">Close split view</string>
+    <string name="file_list_swap_panes">Swap panes</string>
+    <string name="file_list_equal_size">Equal size</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>

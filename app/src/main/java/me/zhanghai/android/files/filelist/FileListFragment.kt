@@ -482,7 +482,54 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun updateSplitLayout() {
         // Side by side in landscape, one above the other in portrait.
-        binding.splitLayout?.update(hasSecondaryPane, requireContext().isOrientationLandscape)
+        binding.splitLayout?.apply {
+            update(hasSecondaryPane, requireContext().isOrientationLandscape)
+            onDividerLongPress = { showSplitMenu(it) }
+        }
+    }
+
+    private fun showSplitMenu(anchor: View) {
+        val sideBySide = requireContext().isOrientationLandscape
+        val popupMenu = androidx.appcompat.widget.PopupMenu(requireContext(), anchor)
+        popupMenu.menu.add(0, CLOSE_SPLIT_ID, 0, R.string.file_list_close_split_view)
+            .setIcon(R.drawable.close_icon_control_normal_24dp)
+        popupMenu.menu.add(0, SWAP_PANES_ID, 1, R.string.file_list_swap_panes)
+            .setIcon(
+                if (sideBySide) {
+                    R.drawable.split_swap_horizontal_icon_control_normal_24dp
+                } else {
+                    R.drawable.split_swap_vertical_icon_control_normal_24dp
+                }
+            )
+        popupMenu.menu.add(0, EQUAL_SIZE_ID, 2, R.string.file_list_equal_size)
+            .setIcon(
+                if (sideBySide) {
+                    R.drawable.split_equal_horizontal_icon_control_normal_24dp
+                } else {
+                    R.drawable.split_equal_vertical_icon_control_normal_24dp
+                }
+            )
+        popupMenu.setForceShowIcon(true)
+        popupMenu.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                CLOSE_SPLIT_ID -> switchSplitView()
+                SWAP_PANES_ID -> swapPanes()
+                EQUAL_SIZE_ID -> binding.splitLayout?.resetShare()
+            }
+            true
+        }
+        popupMenu.show()
+    }
+
+    private fun swapPanes() {
+        val other = childFragmentManager.findFragmentById(R.id.splitPaneContainer)
+            as? FileListFragment ?: return
+        for (pane in listOf(this, other)) {
+            pane.collapseSearchView()
+            pane.viewModel.clearSelectedFiles()
+            pane.viewModel.saveScrollState(pane.layoutManager.onSaveInstanceState())
+        }
+        viewModel.swapTabsWith(other.viewModel)
     }
 
     private fun updateActivePaneStyle() {
@@ -1921,6 +1968,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     companion object {
         private const val CLOSE_TAB_ID = 1
         private const val CLOSE_OTHER_TABS_ID = 2
+        private const val CLOSE_SPLIT_ID = 3
+        private const val SWAP_PANES_ID = 4
+        private const val EQUAL_SIZE_ID = 5
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"

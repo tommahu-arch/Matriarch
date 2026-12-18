@@ -60,7 +60,9 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   (`Args.isSecondary`, layout `file_list_pane_fragment.xml`) as a child of the first, inside `SplitLayout`, which also
   splits the window insets. The second pane has no drawer and no action bar: it uses its own toolbar menu. Only the
   first pane's `PaneRouter` talks to the drawer and sends it to the pane touched last (`secondaryPaneActiveLiveData`).
-  Split view is refused in a picker (`pickOptions`). Each pane has its own tabs. Tried on the SM-X946B in
+  Split view is refused in a picker (`pickOptions`). Each pane has its own tabs. The divider (16 dp, handle in its middle) drags; a long press shows close / swap panes
+  (`swapTabsWith` trades the panes' tabs) / equal size. Touches on the permanent drawer (wide landscape) do not make the
+  first pane active. Tried on the SM-X946B in
   landscape and portrait (2026-12-18).
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,

@@ -28,7 +28,8 @@ Modified since December 2026:
 - Tabs above the path bar, each with its own history and named after its folder; [+] opens another one, tapping the
   current tab or long-pressing any tab closes it.
 - Split view (a button in the drawer): two file lists side by side in landscape and one above the other in portrait,
-  with a draggable divider. The drawer acts on the pane you touched last.
+  with a divider that has a handle you can drag; pressing and holding it offers closing the split view, swapping the panes and
+  equal sizes. The drawer acts on the pane you touched last.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

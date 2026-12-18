@@ -45,12 +45,20 @@
                 <include layout="@layout/file_list_fragment_speed_dial_include" />
             </me.zhanghai.android.files.ui.PersistentBarLayout>
 
-                <View
+                <FrameLayout
                     android:id="@+id/splitDivider"
-                    android:layout_width="8dp"
+                    android:layout_width="16dp"
                     android:layout_height="match_parent"
                     android:background="?colorOutlineVariant"
-                    android:visibility="gone" />
+                    android:visibility="gone">
+
+                    <View
+                        android:id="@+id/splitHandle"
+                        android:layout_width="4dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/split_handle_background" />
+                </FrameLayout>
 
                 <androidx.fragment.app.FragmentContainerView
                     android:id="@+id/splitPaneContainer"
