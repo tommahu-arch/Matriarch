@@ -1,18 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
+  ~
+  ~ Drawn from the Arcticons "zip_file" icon (https://github.com/Arcticons-Team/Arcticons),
+  ~ CC BY-SA 4.0, converted to a vector drawable.
   -->
 
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="48"
+    android:viewportHeight="48">
 
     <path
-        android:fillColor="@color/file_icon_grey"
-        android:pathData="M19 3H5c-1.1 0,-2 0.9,-2 2v14c0 1.1 0.9 2 2 2h14c1.1 0 2,-0.9 2,-2V5c0,-1.1,-0.9,-2,-2,-2zm-5 6h-2v2h2v2h-2v-2h-2V9h2V7h-2V5h2v2h2v2zm0 8h-2v-2h-2v-2h2v2h2v2z" />
+        android:pathData="M39.5,15.5h-9c-1.104599,0-2-.89540005-2-2V4.5H10.5c-1.10459995,0-2,.89540005-2,2v35c0,1.104599.89540005,2,2,2h27c1.104599,0,2-.895401,2-2V15.5Z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M28.5,4.5L39.5,15.5"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.315,4.5h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.6578,7.3215h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.315,10.143h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.6578,12.9646h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.315,15.7861h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.6578,18.6076h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.315,21.4291h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.6578,24.2507h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.315,27.0722h3.6572v2.8215h-3.6572z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

@@ -1,18 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
+  ~
+  ~ Drawn from the Arcticons "video" icon (https://github.com/Arcticons-Team/Arcticons),
+  ~ CC BY-SA 4.0, converted to a vector drawable.
   -->
 
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="48"
+    android:viewportHeight="48">
 
     <path
-        android:fillColor="@color/file_icon_light_green"
-        android:pathData="M4,6.47L5.76,10H20v8L4,18V6.47M22,4h-4l2,4h-3l-2,-4h-2l2,4h-3l-2,-4H8l2,4H7L5,4H4C2.9,4 2.01,4.9 2.01,6L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V4L22,4z" />
+        android:pathData="M43.5,9L43.5,39"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M37.76,12.04L43.5,12.04"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M37.76,18.02L43.5,18.02"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M37.76,24L43.5,24"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M37.76,29.98L43.5,29.98"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M37.76,35.96L43.5,35.96"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,12.04h27.53v23.91h-27.53z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4.5,39L4.5,9"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,39L10.24,9"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M37.76,39L37.76,9"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,35.96L4.5,35.96"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,29.98L4.5,29.98"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,24L4.5,24"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,18.02L4.5,18.02"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M10.24,12.04L4.5,12.04"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

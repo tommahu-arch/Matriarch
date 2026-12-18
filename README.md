@@ -44,6 +44,8 @@ Modified since December 2026:
   primary `#6BA57E`, text `#FFFFFF`, secondary text `#ADAFAA`); the light theme is generated. "Auto" or "Reset all
   colors" restores the generated colours or these defaults respectively.
 - A "Top bar" custom colour for the toolbar, tabs and path bar, the same whether the list is scrolled or not.
+- The file and folder icons in the list are outline icons from [Arcticons](https://github.com/Arcticons-Team/Arcticons)
+  (CC BY-SA 4.0), converted to vector drawables (`res/drawable/file_*_icon.xml`, the source icon is named in each file).
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

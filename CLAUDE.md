@@ -93,6 +93,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   never been stored; "Auto" is stored as empty and stays generated; "Reset all colors" removes the keys, so it brings
   these defaults back, not the generated colours. Light theme has none. The date format default
   (`dd-MMM-yy HH:mm:ss`) was already the owner's.
+- File type icons (owner, 2026-12-19): the 22 `res/drawable/file_*_icon.xml` are converted Arcticons (CC BY-SA 4.0; the
+  header of each file names the source icon). 48x48 viewport, stroke 2, round caps, stroke colour `@color/file_icon_grey`.
+  They are strokes, not fills, so anything that tints them must tint the stroke. Slots without a fitting Arcticon use
+  the closest app icon (apk = `android`, certificate = `key`; word/excel/powerpoint, docs, sheets and slides are the
+  look-alikes of those apps' logos). `file_directory_thumbnail` and the 24 dp toolbar icons are unchanged. Keep the
+  credit in README.md; an About-screen credit is not done yet.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

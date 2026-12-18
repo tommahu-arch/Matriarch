@@ -1,18 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
+  ~
+  ~ Drawn from the Arcticons "file_code" icon (https://github.com/Arcticons-Team/Arcticons),
+  ~ CC BY-SA 4.0, converted to a vector drawable.
   -->
 
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="48"
+    android:viewportHeight="48">
 
     <path
-        android:fillColor="@color/file_icon_grey"
-        android:pathData="M9.4 16.6L4.8 12l4.6,-4.6L8 6l-6 6 6 6 1.4,-1.4zm5.2 0l4.6,-4.6,-4.6,-4.6L16 6l6 6,-6 6,-1.4,-1.4z" />
+        android:pathData="M39.5,15.5h-9c-1.1046,0-2-.8954-2-2V4.5H10.5c-1.1046,0-2,.8954-2,2v35c0,1.1046.8954,2,2,2h27c1.1046,0,2-.8954,2-2V15.5Z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M28.5,4.5L39.5,15.5"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18.2598,34.2598L13.5,29.5L18.2598,24.7402"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M29.7402,24.7402L34.5,29.5L29.7402,34.2598"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M21.8131,36.5L25.8131,22.5"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>
