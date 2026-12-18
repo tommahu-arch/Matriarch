@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Adfærd</string>
     <string name="settings_default_directory_title">Standardmappe</string>
-    <string name="settings_standard_directories_title">Standardmapper</string>
-    <string name="settings_standard_directories_summary_empty">Ingen standardmapper aktiveret</string>
     <string name="settings_bookmark_directory_screenshots">Skærmbilleder</string>
     <string name="settings_bookmark_directories_title">Bogmærkemapper</string>
     <string name="settings_bookmark_directories_summary_empty">Ingen bogmærkemapper</string>

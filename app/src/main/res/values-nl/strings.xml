@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Gedrag</string>
     <string name="settings_default_directory_title">Standaardmap</string>
-    <string name="settings_standard_directories_title">Standaardmappen</string>
-    <string name="settings_standard_directories_summary_empty">Geen standaardmappen ingesteld</string>
     <string name="settings_bookmark_directory_screenshots">Schermfoto\'s</string>
     <string name="settings_bookmark_directories_title">Bladwijzermappen</string>
     <string name="settings_bookmark_directories_summary_empty">Geen bladwijzermappen</string>

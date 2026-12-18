@@ -696,8 +696,6 @@
     </string-array>
     <string name="settings_behavior_title">Поведение</string>
     <string name="settings_default_directory_title">Папка по умолчанию</string>
-    <string name="settings_standard_directories_title">Стандартные папки</string>
-    <string name="settings_standard_directories_summary_empty">Стандартные папки не включены</string>
     <string name="settings_bookmark_directory_screenshots">Скриншоты</string>
     <string name="settings_bookmark_directories_title">Закладки папок</string>
     <string name="settings_bookmark_directories_summary_empty">Нет закладок папок</string>

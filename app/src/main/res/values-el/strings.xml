@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Συμπεριφορά</string>
     <string name="settings_default_directory_title">Προεπιλεγμένος φάκελος</string>
-    <string name="settings_standard_directories_title">Τυπικοί φάκελοι</string>
-    <string name="settings_standard_directories_summary_empty">Χωρίς ενεργούς τυπικούς φακέλους</string>
     <string name="settings_bookmark_directory_screenshots">Στιγμιότυπα οθόνης</string>
     <string name="settings_bookmark_directories_title">Φάκελοι σελιδοδείκτες</string>
     <string name="settings_bookmark_directories_summary_empty">Χωρίς φακέλους σελιδοδείκτες</string>

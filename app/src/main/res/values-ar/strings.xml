@@ -754,8 +754,6 @@
     </string-array>
     <string name="settings_behavior_title">السلوك</string>
     <string name="settings_default_directory_title">المجلد الإفتراضى</string>
-    <string name="settings_standard_directories_title">المجلدات الأساسية</string>
-    <string name="settings_standard_directories_summary_empty">لم يتم تفعيل المجلدات الأساسية</string>
     <string name="settings_bookmark_directory_screenshots">لقطات الشاشة</string>
     <string name="settings_bookmark_directories_title">مجلدات الإشارات المرجعية</string>
     <string name="settings_bookmark_directories_summary_empty">لا توجد مجلدات الإشارات المرجعية</string>

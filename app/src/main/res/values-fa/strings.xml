@@ -529,8 +529,6 @@
     </string-array>
     <string name="settings_behavior_title">رفتار</string>
     <string name="settings_default_directory_title">شاخهٔ پیش‌گزیده</string>
-    <string name="settings_standard_directories_title">شاخه‌های استاندارد</string>
-    <string name="settings_standard_directories_summary_empty">هیچ شاخهٔ استانداردی به کار انداخته نشده است</string>
     <string name="settings_bookmark_directory_screenshots">نماگرفت‌ها</string>
     <string name="settings_bookmark_directories_title">شاخه‌های نشان شده</string>
     <string name="settings_bookmark_directories_summary_empty">بدون شاخهٔ نشان شده</string>

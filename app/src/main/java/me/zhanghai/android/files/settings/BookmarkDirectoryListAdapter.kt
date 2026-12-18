@@ -5,7 +5,12 @@
 
 package me.zhanghai.android.files.settings
 
+import android.content.res.ColorStateList
 import android.view.ViewGroup
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.compat.getDrawableCompat
+import me.zhanghai.android.files.navigation.BookmarkIcons
+import me.zhanghai.android.files.util.getColorByAttr
 import com.h6ah4i.android.widget.advrecyclerview.draggable.DraggableItemAdapter
 import com.h6ah4i.android.widget.advrecyclerview.draggable.ItemDraggableRange
 import com.h6ah4i.android.widget.advrecyclerview.utils.AbstractDraggableItemViewHolder
@@ -37,6 +42,13 @@ class BookmarkDirectoryListAdapter(
         // Need to remove the ripple before it's drawn onto the bitmap for dragging.
         binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
         binding.root.setOnClickListener { listener.editBookmarkDirectory(bookmarkDirectory) }
+        val context = binding.root.context
+        val icon = bookmarkDirectory.icon
+        binding.iconImage.setImageDrawable(
+            BookmarkIcons.load(context, icon) ?: context.getDrawableCompat(R.drawable.directory_icon_white_24dp)
+        )
+        binding.iconImage.imageTintList =
+            if (BookmarkIcons.isTinted(icon)) ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorControlNormal)) else null
         binding.nameText.text = bookmarkDirectory.name
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }

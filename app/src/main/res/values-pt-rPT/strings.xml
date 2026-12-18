@@ -659,8 +659,6 @@
     </string-array>
     <string name="settings_behavior_title">Comportamento</string>
     <string name="settings_default_directory_title">Pasta padrão</string>
-    <string name="settings_standard_directories_title">Pastas padrão</string>
-    <string name="settings_standard_directories_summary_empty">Não existem pastas padrão</string>
     <string name="settings_bookmark_directory_screenshots">Capturas de ecrã</string>
     <string name="settings_bookmark_directories_title">Pastas de marcadores</string>
     <string name="settings_bookmark_directories_summary_empty">Não existem pastas de marcadores</string>

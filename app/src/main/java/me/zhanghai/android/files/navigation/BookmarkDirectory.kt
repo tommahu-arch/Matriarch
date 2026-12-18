@@ -10,8 +10,10 @@ import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.filelist.name
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.takeIfNotEmpty
+import me.zhanghai.android.files.util.valueCompat
 import java.util.Random
 
 @Parcelize
@@ -31,4 +33,8 @@ data class BookmarkDirectory internal constructor(
 
     val name: String
         get() = customName?.takeIfNotEmpty() ?: defaultName
+
+    /** The icon spec chosen for this bookmark, see [BookmarkIcons], or null for the default. */
+    val icon: String?
+        get() = Settings.BOOKMARK_ICONS.valueCompat[id]
 }

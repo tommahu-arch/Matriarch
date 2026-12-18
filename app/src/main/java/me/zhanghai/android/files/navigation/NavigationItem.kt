@@ -15,7 +15,11 @@ import me.zhanghai.android.files.compat.getDrawableCompat
 abstract class NavigationItem {
     abstract val id: Long
 
-    fun getIcon(context: Context): Drawable = context.getDrawableCompat(iconRes!!)
+    open fun getIcon(context: Context): Drawable = context.getDrawableCompat(iconRes!!)
+
+    /** Whether the icon takes the colour of the drawer's icons. */
+    open val isIconTinted: Boolean
+        get() = true
 
     @get:DrawableRes
     protected abstract val iconRes: Int?

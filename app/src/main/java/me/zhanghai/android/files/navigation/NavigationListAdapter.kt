@@ -243,6 +243,8 @@ class NavigationListAdapter(
                 }
                 binding.itemLayout.setOnClickListener { item.onClick(listener) }
                 binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
+                binding.iconImage.imageTintList =
+                    if (item.isIconTinted) viewAttributes.itemIconTint else null
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
                 binding.titleText.text = item.getTitle(binding.titleText.context)
                 binding.subtitleText.text = item.getSubtitle(binding.subtitleText.context)

@@ -696,8 +696,6 @@
     </string-array>
     <string name="settings_behavior_title">Поведінка</string>
     <string name="settings_default_directory_title">Типова тека</string>
-    <string name="settings_standard_directories_title">Стандартні теки</string>
-    <string name="settings_standard_directories_summary_empty">Нема ввімкнених стандартних тек</string>
     <string name="settings_bookmark_directory_screenshots">Знімки екрана</string>
     <string name="settings_bookmark_directories_title">Теки закладок</string>
     <string name="settings_bookmark_directories_summary_empty">Нема тек закладок</string>

@@ -341,8 +341,6 @@
     <string name="settings_file_list_animation_title">Fitxategien zerrendaren animazioa</string>
     <string name="settings_behavior_title">Portaera</string>
     <string name="settings_default_directory_title">Lehenetsitako karpeta</string>
-    <string name="settings_standard_directories_title">Karpeta estandarrak</string>
-    <string name="settings_standard_directories_summary_empty">Ez da karpeta estandarrik gaitu</string>
     <string name="settings_bookmark_directory_screenshots">Pantaila-argazkiak</string>
     <string name="settings_bookmark_directories_title">Karpeten laster-markak</string>
     <string name="settings_bookmark_directories_summary_empty">Karpeten laster-markarik ez</string>

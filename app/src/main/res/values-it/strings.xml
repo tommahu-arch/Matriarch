@@ -664,8 +664,6 @@
     </string-array>
     <string name="settings_behavior_title">Comportamento</string>
     <string name="settings_default_directory_title">Cartella predefinita</string>
-    <string name="settings_standard_directories_title">Cartelle standard</string>
-    <string name="settings_standard_directories_summary_empty">Nessuna cartella standard attivata</string>
     <string name="settings_bookmark_directory_screenshots">Screenshot</string>
     <string name="settings_bookmark_directories_title">Cartelle segnalibri</string>
     <string name="settings_bookmark_directories_summary_empty">Nessuna cartella per segnalibri</string>

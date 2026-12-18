@@ -508,8 +508,6 @@
     </string-array>
     <string name="settings_behavior_title">Davranış</string>
     <string name="settings_default_directory_title">Varsayılan klasör</string>
-    <string name="settings_standard_directories_title">Standart klasörler</string>
-    <string name="settings_standard_directories_summary_empty">Hiçbir standart klasör etkinleştirilmedi</string>
     <string name="settings_bookmark_directory_screenshots">Ekran görüntüleri</string>
     <string name="settings_bookmark_directories_title">Yer işareti klasörleri</string>
     <string name="settings_bookmark_directories_summary_empty">Yer işareti klasörü yok</string>

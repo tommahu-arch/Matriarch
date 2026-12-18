@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Atferd</string>
     <string name="settings_default_directory_title">Startmappe</string>
-    <string name="settings_standard_directories_title">Standardmapper</string>
-    <string name="settings_standard_directories_summary_empty">Ingen standardmapper er aktivert</string>
     <string name="settings_bookmark_directory_screenshots">Skjermdumper</string>
     <string name="settings_bookmark_directories_title">Bokmerkede mapper</string>
     <string name="settings_bookmark_directories_summary_empty">Ingen bokmerkede mapper</string>

@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Verhalten</string>
     <string name="settings_default_directory_title">Startordner</string>
-    <string name="settings_standard_directories_title">Standardordner</string>
-    <string name="settings_standard_directories_summary_empty">Keine Standardordner aktiviert</string>
     <string name="settings_bookmark_directory_screenshots">Screenshots</string>
     <string name="settings_bookmark_directories_title">Lesezeichenordner</string>
     <string name="settings_bookmark_directories_summary_empty">Keine Lesezeichenordner</string>

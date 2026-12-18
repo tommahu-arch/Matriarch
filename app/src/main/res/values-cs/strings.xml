@@ -688,8 +688,6 @@
     </string-array>
     <string name="settings_behavior_title">Chování</string>
     <string name="settings_default_directory_title">Výchozí složka</string>
-    <string name="settings_standard_directories_title">Standardní složky</string>
-    <string name="settings_standard_directories_summary_empty">Nejsou povoleny žádné standartní složky</string>
     <string name="settings_bookmark_directory_screenshots">Snímky obrazovky</string>
     <string name="settings_bookmark_directories_title">Založené složky</string>
     <string name="settings_bookmark_directories_summary_empty">Žádné založené složky</string>

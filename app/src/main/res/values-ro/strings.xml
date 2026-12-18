@@ -573,8 +573,6 @@
     </string-array>
     <string name="settings_behavior_title">Comportament</string>
     <string name="settings_default_directory_title">Dosar implicit</string>
-    <string name="settings_standard_directories_title">Dosare standard</string>
-    <string name="settings_standard_directories_summary_empty">Dosarele standard nu sunt pornite</string>
     <string name="settings_bookmark_directory_screenshots">Captură de ecran</string>
     <string name="settings_bookmark_directories_title">Dosare cu marcaje</string>
     <string name="settings_bookmark_directories_summary_empty">Nu există dosare cu marcaje</string>

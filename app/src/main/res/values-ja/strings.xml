@@ -604,8 +604,6 @@
     </string-array>
     <string name="settings_behavior_title">動作</string>
     <string name="settings_default_directory_title">デフォルトのフォルダ</string>
-    <string name="settings_standard_directories_title">標準フォルダ</string>
-    <string name="settings_standard_directories_summary_empty">標準フォルダが有効化されていません</string>
     <string name="settings_bookmark_directory_screenshots">スクリーンショット</string>
     <string name="settings_bookmark_directories_title">ブックマークフォルダ</string>
     <string name="settings_bookmark_directories_summary_empty">ブックマークフォルダがありません</string>

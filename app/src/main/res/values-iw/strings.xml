@@ -666,8 +666,6 @@
     </string-array>
     <string name="settings_behavior_title">התנהגות</string>
     <string name="settings_default_directory_title">תיקיית ברירת מחדל</string>
-    <string name="settings_standard_directories_title">תיקיות סטנדרטיות</string>
-    <string name="settings_standard_directories_summary_empty">תיקיות סטנדרטיות לא מופעל</string>
     <string name="settings_bookmark_directory_screenshots">צילומי מסך</string>
     <string name="settings_bookmark_directories_title">תיקיות סימניות</string>
     <string name="settings_bookmark_directories_summary_empty">אין תיקיות סימניות</string>
