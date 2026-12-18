@@ -519,8 +519,6 @@
     </string-array>
     <string name="settings_behavior_title">Toiminta</string>
     <string name="settings_default_directory_title">Oletuskansio</string>
-    <string name="settings_standard_directories_title">Standardihakemistot</string>
-    <string name="settings_standard_directories_summary_empty">Standardihakemistoja ei ole otettu käyttöön</string>
     <string name="settings_bookmark_directory_screenshots">Kuvakaappaukset</string>
     <string name="settings_bookmark_directories_title">Kirjanmerkkikansiot</string>
     <string name="settings_bookmark_directories_summary_empty">Ei kirjanmerkkikansioita</string>

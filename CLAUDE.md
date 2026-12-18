@@ -54,6 +54,18 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   "on" colours of highlight and accent are picked for readability, and secondary text defaults to the text colour
   faded 25% towards the background. Black night mode wins over a custom dark background. The drawer panel is a
   solid colour when "panels" is set (`NavigationFrameLayout`). Needs dynamic colours (Android 12+).
+- Bookmarks (owner request 2026-12-18): the standard folders (DCIM, Downloads, ...) no longer have their own drawer group
+  or settings screen; `mergeStandardDirectoriesIntoBookmarks` (`app/AppUpgraders.kt`, run once, own flag) put the
+  enabled ones in front of the bookmarks. The bookmark list's [+] offers the missing standard folders
+  (`standardDirectories` in `NavigationItems.kt`, kept for that). Icons are specs in `Settings.BOOKMARK_ICONS`
+  (bookmark id to spec), not a field of `BookmarkDirectory`, because adding a field would break the stored parcels:
+  `res:<key>` (explicit map in `navigation/BookmarkIcons.kt`, not `getIdentifier`, which resource shrinking would
+  break), `pack:<package>/<drawable>` (icon packs found by their launcher intent actions, hence `<queries>` in the
+  manifest; drawables from `drawable.xml`/`appfilter.xml`), `file:<name>` (PNG/SVG copied to `filesDir/bookmark_icons`,
+  deleted when unused). Only built-in icons take the drawer's icon colour. Picker: `BookmarkIconPickerActivity`.
+  A separator is a bookmark whose icon spec is `separator` (path unused); the drawer draws it as a divider, never two in
+  a row. The edit dialog's path field is free text parsed by `toPathOrNull` (shared with `PathDialogFragment`), with a
+  browse button as the end icon.
 - Tabs and split view (`filelist/FileListFragment.kt`, `FileListViewModel.kt`, `ui/SplitLayout.kt`, owner request
   2026-12-18): a tab is a saved `TrailData` in the view model (kept in memory only, so tabs are lost when the app
   process dies); the `TabLayout` and [+] sit above the breadcrumb. Split view adds a second `FileListFragment`

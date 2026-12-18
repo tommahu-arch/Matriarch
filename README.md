@@ -26,6 +26,11 @@ Modified since December 2026:
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.
 - The navigation drawer panel has the same tint in portrait and landscape.
 - Search results show the folder they are in, and their menu has "Open parent folder".
+- The standard folders and the bookmarks are one list, "Bookmarks". The standard folders are offered as ready-made
+  bookmarks and can be edited or removed. Each bookmark can have an icon: a built-in one, one from an installed icon
+  pack (ADW/Nova/Apex/GO), or a PNG or SVG file.
+  The path of a bookmark can be typed or pasted as well as browsed, and separators (lines in the drawer) can be added
+  between bookmarks and reordered like them.
 - Tabs above the path bar, each with its own history and named after its folder; [+] opens another one, tapping the
   current tab or long-pressing any tab closes it.
 - Split view (a button in the drawer): two file lists side by side in landscape and one above the other in portrait,

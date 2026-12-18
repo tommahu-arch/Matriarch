@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Viselkedés</string>
     <string name="settings_default_directory_title">Alapértelmezett mappa</string>
-    <string name="settings_standard_directories_title">Szokásos mappák</string>
-    <string name="settings_standard_directories_summary_empty">A szokásos mappák nem engedélyezettek</string>
     <string name="settings_bookmark_directory_screenshots">Képernyőképek</string>
     <string name="settings_bookmark_directories_title">Mappák könyvjelzőzése</string>
     <string name="settings_bookmark_directories_summary_empty">Nincsenek könyvjelzőzött mappák</string>

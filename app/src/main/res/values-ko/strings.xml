@@ -604,8 +604,6 @@
     </string-array>
     <string name="settings_behavior_title">세부 기능</string>
     <string name="settings_default_directory_title">기본 폴더</string>
-    <string name="settings_standard_directories_title">주요 폴더</string>
-    <string name="settings_standard_directories_summary_empty">설정된 주요 폴더 없음</string>
     <string name="settings_bookmark_directory_screenshots">스크린샷</string>
     <string name="settings_bookmark_directories_title">즐겨찾기 폴더</string>
     <string name="settings_bookmark_directories_summary_empty">즐겨찾기된 폴더 없음</string>

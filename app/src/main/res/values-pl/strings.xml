@@ -694,8 +694,6 @@
     </string-array>
     <string name="settings_behavior_title">Zachowanie</string>
     <string name="settings_default_directory_title">Domyślny katalog</string>
-    <string name="settings_standard_directories_title">Standardowe katalogi</string>
-    <string name="settings_standard_directories_summary_empty">Nie włączono żadnych standardowych katalogów</string>
     <string name="settings_bookmark_directory_screenshots">Zrzuty ekranu</string>
     <string name="settings_bookmark_directories_title">Katalogi dodane do zakładek</string>
     <string name="settings_bookmark_directories_summary_empty">Brak katalogów dodanych do zakładek</string>

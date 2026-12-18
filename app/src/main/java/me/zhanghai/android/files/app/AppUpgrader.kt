@@ -36,6 +36,8 @@ private var lastVersionCode: Int
 fun upgradeApp() {
     upgradeAppFrom(lastVersionCode)
     lastVersionCode = VERSION_CODE_LATEST
+    // Matriarch: runs once on new and existing installs, so it has its own flag and not a version.
+    mergeStandardDirectoriesIntoBookmarks()
 }
 
 private fun upgradeAppFrom(lastVersionCode: Int) {

@@ -602,8 +602,6 @@
     </string-array>
     <string name="settings_behavior_title">Perilaku</string>
     <string name="settings_default_directory_title">Folder default</string>
-    <string name="settings_standard_directories_title">Folder standar</string>
-    <string name="settings_standard_directories_summary_empty">Tidak ada folder standar yang diaktifkan</string>
     <string name="settings_bookmark_directory_screenshots">Screenshot</string>
     <string name="settings_bookmark_directories_title">Folder bookmark</string>
     <string name="settings_bookmark_directories_summary_empty">Tidak ada folder bookmark</string>

@@ -594,8 +594,6 @@
     </string-array>
     <string name="settings_behavior_title">Elgsena</string>
     <string name="settings_default_directory_title">Numatytas aplankas</string>
-    <string name="settings_standard_directories_title">Standartiniai aplankai</string>
-    <string name="settings_standard_directories_summary_empty">Neįjungti jokie standartiniai aplankai</string>
     <string name="settings_bookmark_directory_screenshots">Ekrano nuotraukos</string>
     <string name="settings_bookmark_directories_title">Pažymėti aplankai</string>
     <string name="settings_bookmark_directories_summary_empty">Nėra pažymėtų aplankų</string>

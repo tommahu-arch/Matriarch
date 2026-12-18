@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Поведение</string>
     <string name="settings_default_directory_title">Папка по подразбиране</string>
-    <string name="settings_standard_directories_title">Стандартни папки</string>
-    <string name="settings_standard_directories_summary_empty">Няма стандартни папки</string>
     <string name="settings_bookmark_directory_screenshots">Екранни снимки</string>
     <string name="settings_bookmark_directories_title">Отметнати папки</string>
     <string name="settings_bookmark_directories_summary_empty">Няма отметнати папки</string>

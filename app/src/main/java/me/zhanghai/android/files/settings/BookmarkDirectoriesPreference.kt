@@ -56,7 +56,7 @@ class BookmarkDirectoriesPreference : Preference {
     }
 
     private fun onBookmarkDirectoryListChanged(bookmarkDirectories: List<BookmarkDirectory>) {
-        val names = bookmarkDirectories.map { it.name }
+        val names = bookmarkDirectories.filterNot { it.isSeparator }.map { it.name }
         val summary = if (names.isNotEmpty()) ListFormatterCompat.format(names) else emptySummary
         setSummary(summary)
     }

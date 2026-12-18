@@ -634,8 +634,6 @@
     </string-array>
     <string name="settings_behavior_title">Comportamento</string>
     <string name="settings_default_directory_title">Cartafol predeterminado</string>
-    <string name="settings_standard_directories_title">Cartafoles estándar</string>
-    <string name="settings_standard_directories_summary_empty">Non hai cartafoles estándar activados</string>
     <string name="settings_bookmark_directory_screenshots">Capturas de pantalla</string>
     <string name="settings_bookmark_directories_title">Cartafoles de marcadores</string>
     <string name="settings_bookmark_directories_summary_empty">Sen cartafoles de marcadores</string>

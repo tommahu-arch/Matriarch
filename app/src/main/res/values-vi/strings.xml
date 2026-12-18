@@ -508,8 +508,6 @@
     </string-array>
     <string name="settings_behavior_title">Hành vi</string>
     <string name="settings_default_directory_title">Thư mục mặc định</string>
-    <string name="settings_standard_directories_title">Các thư mục tiêu chuẩn</string>
-    <string name="settings_standard_directories_summary_empty">Không bật thư mục tiêu chuẩn nào</string>
     <string name="settings_bookmark_directory_screenshots">Ảnh chụp màn hình</string>
     <string name="settings_bookmark_directories_title">Đánh dấu thư mục</string>
     <string name="settings_bookmark_directories_summary_empty">Không có thư mục nào được đánh dấu</string>

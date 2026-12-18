@@ -636,8 +636,6 @@
     </string-array>
     <string name="settings_behavior_title">Hegðun</string>
     <string name="settings_default_directory_title">Sjálfgefin mappa</string>
-    <string name="settings_standard_directories_title">Staðlaðar möppur</string>
-    <string name="settings_standard_directories_summary_empty">Engar staðlaðar möppur virkjaðar</string>
     <string name="settings_bookmark_directory_screenshots">Skjámyndir</string>
     <string name="settings_bookmark_directories_title">Bókamerkjamöppur</string>
     <string name="settings_bookmark_directories_summary_empty">Engar bókamerkjamöppur</string>

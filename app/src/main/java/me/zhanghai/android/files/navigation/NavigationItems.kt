@@ -7,6 +7,7 @@ package me.zhanghai.android.files.navigation
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageVolume
@@ -17,6 +18,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
@@ -25,7 +27,6 @@ import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
-import me.zhanghai.android.files.settings.StandardDirectoryListActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
@@ -48,17 +49,19 @@ val navigationItems: List<NavigationItem?>
                 addAll(storageVolumeItems)
             }
             add(AddStorageItem())
-            val standardDirectoryItems = standardDirectoryItems
-            if (standardDirectoryItems.isNotEmpty()) {
-                add(null)
-                addAll(standardDirectoryItems)
-            }
             val bookmarkDirectoryItems = bookmarkDirectoryItems
             if (bookmarkDirectoryItems.isNotEmpty()) {
                 add(null)
-                addAll(bookmarkDirectoryItems)
+                // A separator is a null item, a divider; never two in a row.
+                for (item in bookmarkDirectoryItems) {
+                    if (item != null || lastOrNull() != null) {
+                        add(item)
+                    }
+                }
             }
-            add(null)
+            if (lastOrNull() != null) {
+                add(null)
+            }
             addAll(menuItems)
         }
 
@@ -203,35 +206,6 @@ private class AddStorageItem : NavigationItem() {
     }
 }
 
-private val standardDirectoryItems: List<NavigationItem>
-    @Size(min = 0)
-    get() =
-        StandardDirectoriesLiveData.valueCompat
-            .filter { it.isEnabled }
-            .map { StandardDirectoryItem(it) }
-
-private class StandardDirectoryItem(
-    private val standardDirectory: StandardDirectory
-) : PathItem(Paths.get(getExternalStorageDirectory(standardDirectory.relativePath))) {
-    init {
-        require(standardDirectory.isEnabled)
-    }
-
-    override val id: Long
-        get() = standardDirectory.id
-
-    override val iconRes: Int
-        @DrawableRes
-        get() = standardDirectory.iconRes
-
-    override fun getTitle(context: Context): String = standardDirectory.getTitle(context)
-
-    override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(StandardDirectoryListActivity::class.createIntent())
-        return true
-    }
-}
-
 val standardDirectories: List<StandardDirectory>
     get() {
         val settingsMap = Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.associateBy { it.id }
@@ -330,10 +304,11 @@ internal fun getExternalStorageDirectory(relativePath: String): String =
     @Suppress("DEPRECATION")
     Environment.getExternalStoragePublicDirectory(relativePath).path
 
-private val bookmarkDirectoryItems: List<NavigationItem>
+private val bookmarkDirectoryItems: List<NavigationItem?>
     @Size(min = 0)
     get() = Settings.BOOKMARK_DIRECTORIES.valueCompat.map {
-        BookmarkDirectoryItem(it.copy(path = ScreenshotDirectory.resolve(it.path)))
+        if (it.isSeparator) null
+        else BookmarkDirectoryItem(it.copy(path = ScreenshotDirectory.resolve(it.path)))
     }
 
 private class BookmarkDirectoryItem(
@@ -351,6 +326,13 @@ private class BookmarkDirectoryItem(
         } else {
             R.drawable.directory_icon_white_24dp
         }
+
+    override fun getIcon(context: Context): Drawable =
+        BookmarkIcons.load(context, bookmarkDirectory.icon) ?: super.getIcon(context)
+
+    override val isIconTinted: Boolean
+        get() = BookmarkIcons.load(application, bookmarkDirectory.icon) == null ||
+            BookmarkIcons.isTinted(bookmarkDirectory.icon)
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 

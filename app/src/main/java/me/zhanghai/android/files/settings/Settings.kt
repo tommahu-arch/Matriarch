@@ -164,6 +164,11 @@ object Settings {
             )
         )
 
+    // Bookmark ID to icon spec, see BookmarkIcons. Kept apart so that the stored bookmark list keeps
+    // its format.
+    val BOOKMARK_ICONS: SettingLiveData<Map<Long, String>> =
+        ParcelValueSettingLiveData(R.string.pref_key_bookmark_icons, emptyMap())
+
     val ROOT_STRATEGY: SettingLiveData<RootStrategy> =
         EnumSettingLiveData(
             R.string.pref_key_root_strategy, R.string.pref_default_value_root_strategy,

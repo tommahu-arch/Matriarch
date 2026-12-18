@@ -23,7 +23,13 @@ import me.zhanghai.android.files.file.asExternalStorageUriOrNull
 import me.zhanghai.android.files.file.displayName
 import me.zhanghai.android.files.file.storageVolume
 import me.zhanghai.android.files.filelist.FileSortOptions
+import java8.nio.file.Paths
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.BookmarkIcons
+import me.zhanghai.android.files.navigation.getExternalStorageDirectory
+import me.zhanghai.android.files.navigation.standardDirectories
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.provider.archive.ArchiveFileSystem
 import me.zhanghai.android.files.provider.common.ByteString
@@ -629,4 +635,31 @@ private fun readWriteLengthPrefixedValue(oldParcel: Parcel, newParcel: Parcel, b
         newParcel.writeInt(endPosition - startPosition)
         newParcel.setDataPosition(endPosition)
     }
+}
+
+/**
+ * Matriarch: the standard folders (DCIM, Downloads, ...) became ordinary bookmarks with an icon. The
+ * ones that were shown in the drawer are put in front of the existing bookmarks, unless a
+ * bookmark already points at the same folder.
+ */
+internal fun mergeStandardDirectoriesIntoBookmarks() {
+    val key = application.getString(R.string.pref_key_standard_directories_merged)
+    if (defaultSharedPreferences.getBoolean(key, false)) {
+        return
+    }
+    val existing = Settings.BOOKMARK_DIRECTORIES.valueCompat
+    val existingPaths = existing.map { it.path }.toSet()
+    val icons = Settings.BOOKMARK_ICONS.valueCompat.toMutableMap()
+    val merged = standardDirectories.filter { it.isEnabled }.mapNotNull { standardDirectory ->
+        val path = Paths.get(getExternalStorageDirectory(standardDirectory.relativePath))
+        if (path in existingPaths) {
+            return@mapNotNull null
+        }
+        BookmarkDirectory(standardDirectory.getTitle(application), path).also { bookmark ->
+            BookmarkIcons.builtInSpec(standardDirectory.iconRes)?.let { icons[bookmark.id] = it }
+        }
+    }
+    Settings.BOOKMARK_ICONS.putValue(icons)
+    Settings.BOOKMARK_DIRECTORIES.putValue(merged + existing)
+    defaultSharedPreferences.edit { putBoolean(key, true) }
 }

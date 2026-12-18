@@ -33,26 +33,26 @@ abstract class PathDialogFragment : NameDialogFragment() {
         onOk(name.toPathOrNull()!!)
     }
 
-    private fun String.toPathOrNull(): Path? {
-        val uri = URI::class.createOrLog(toString())
-            // Also try to accept decoded path.
-            ?: Uri.parse(this).let {
-                URI::class.createOrLog(
-                    it.scheme, it.userInfo, it.host, it.port, it.path, it.query, it.fragment
-                )
-            }
-        if (uri != null) {
-            try {
-                return Paths.get(uri)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-        if (startsWith('/')) {
-            return Paths.get(this)
-        }
-        return null
-    }
-
     abstract fun onOk(path: Path)
+}
+
+internal fun String.toPathOrNull(): Path? {
+    val uri = URI::class.createOrLog(toString())
+        // Also try to accept decoded path.
+        ?: Uri.parse(this).let {
+            URI::class.createOrLog(
+                it.scheme, it.userInfo, it.host, it.port, it.path, it.query, it.fragment
+            )
+        }
+    if (uri != null) {
+        try {
+            return Paths.get(uri)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    if (startsWith('/')) {
+        return Paths.get(this)
+    }
+    return null
 }
