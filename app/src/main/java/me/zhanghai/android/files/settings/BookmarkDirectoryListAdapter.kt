@@ -7,15 +7,12 @@ package me.zhanghai.android.files.settings
 
 import android.content.res.ColorStateList
 import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import me.zhanghai.android.files.ui.ReorderTouchCallback
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.navigation.BookmarkIcons
 import me.zhanghai.android.files.util.getColorByAttr
-import com.h6ah4i.android.widget.advrecyclerview.draggable.DraggableItemAdapter
-import com.h6ah4i.android.widget.advrecyclerview.draggable.ItemDraggableRange
-import com.h6ah4i.android.widget.advrecyclerview.utils.AbstractDraggableItemViewHolder
-import me.zhanghai.android.files.compat.foregroundCompat
-import me.zhanghai.android.files.compat.isTransformedTouchPointInViewCompat
 import me.zhanghai.android.files.databinding.BookmarkDirectoryItemBinding
 import me.zhanghai.android.files.filelist.toUserFriendlyString
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -24,8 +21,7 @@ import me.zhanghai.android.files.util.layoutInflater
 
 class BookmarkDirectoryListAdapter(
     private val listener: Listener
-) : SimpleAdapter<BookmarkDirectory, BookmarkDirectoryListAdapter.ViewHolder>(),
-    DraggableItemAdapter<BookmarkDirectoryListAdapter.ViewHolder> {
+) : SimpleAdapter<BookmarkDirectory, BookmarkDirectoryListAdapter.ViewHolder>() {
     override val hasStableIds: Boolean
         get() = true
 
@@ -39,8 +35,7 @@ class BookmarkDirectoryListAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val bookmarkDirectory = getItem(position)
         val binding = holder.binding
-        // Need to remove the ripple before it's drawn onto the bitmap for dragging.
-        binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
+        ReorderTouchCallback.startDragOnTouch(binding.dragHandleView, holder) { listener.touchHelper }
         binding.root.setOnClickListener { listener.editBookmarkDirectory(bookmarkDirectory) }
         val context = binding.root.context
         val icon = bookmarkDirectory.icon
@@ -60,36 +55,12 @@ class BookmarkDirectoryListAdapter(
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }
 
-    override fun onCheckCanStartDrag(holder: ViewHolder, position: Int, x: Int, y: Int): Boolean =
-        (holder.binding.root as ViewGroup).isTransformedTouchPointInViewCompat(
-            x.toFloat(), y.toFloat(), holder.binding.dragHandleView, null
-        )
-
-    override fun onGetItemDraggableRange(holder: ViewHolder, position: Int): ItemDraggableRange? =
-        null
-
-    override fun onCheckCanDrop(draggingPosition: Int, dropPosition: Int): Boolean = true
-
-    override fun onItemDragStarted(position: Int) {
-        notifyDataSetChanged()
-    }
-
-    override fun onItemDragFinished(fromPosition: Int, toPosition: Int, result: Boolean) {
-        notifyDataSetChanged()
-    }
-
-    override fun onMoveItem(fromPosition: Int, toPosition: Int) {
-        if (fromPosition == toPosition) {
-            return
-        }
-        listener.moveBookmarkDirectory(fromPosition, toPosition)
-    }
-
-    class ViewHolder(val binding: BookmarkDirectoryItemBinding) : AbstractDraggableItemViewHolder(
-        binding.root
-    )
+    class ViewHolder(val binding: BookmarkDirectoryItemBinding) : RecyclerView.ViewHolder(binding.root)
 
     interface Listener {
+        /** The helper that drags the rows; it exists once the list is set up. */
+        val touchHelper: androidx.recyclerview.widget.ItemTouchHelper
+
         fun editBookmarkDirectory(bookmarkDirectory: BookmarkDirectory)
         fun moveBookmarkDirectory(fromPosition: Int, toPosition: Int)
     }

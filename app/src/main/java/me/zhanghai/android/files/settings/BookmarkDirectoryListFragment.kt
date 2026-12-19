@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.settings
 
-import android.graphics.drawable.NinePatchDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,12 +12,10 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.recyclerview.widget.RecyclerView
-import com.h6ah4i.android.widget.advrecyclerview.animator.DraggableItemAnimator
-import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager
-import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
@@ -31,10 +28,10 @@ import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity
 import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.navigation.getExternalStorageDirectory
 import me.zhanghai.android.files.navigation.standardDirectories
+import me.zhanghai.android.files.ui.ReorderTouchCallback
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
-import me.zhanghai.android.files.util.getDrawable
 import me.zhanghai.android.files.util.launchSafe
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
@@ -47,8 +44,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
     private lateinit var binding: BookmarkDirectoryListFragmentBinding
 
     private lateinit var adapter: BookmarkDirectoryListAdapter
-    private lateinit var dragDropManager: RecyclerViewDragDropManager
-    private lateinit var wrappedAdapter: RecyclerView.Adapter<*>
+    override lateinit var touchHelper: ItemTouchHelper
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,17 +65,13 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
             activity, RecyclerView.VERTICAL, false
         )
         adapter = BookmarkDirectoryListAdapter(this)
-        dragDropManager = RecyclerViewDragDropManager().apply {
-            setDraggingItemShadowDrawable(
-                getDrawable(
-                    R.drawable.drag_item_shadow
-                ) as NinePatchDrawable
+        binding.recyclerView.adapter = adapter
+        touchHelper = ItemTouchHelper(
+            ReorderTouchCallback(
+                { from, to -> adapter.move(from, to) },
+                { from, to -> moveBookmarkDirectory(from, to) }
             )
-        }
-        wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
-        binding.recyclerView.adapter = wrappedAdapter
-        binding.recyclerView.itemAnimator = DraggableItemAnimator()
-        dragDropManager.attachRecyclerView(binding.recyclerView)
+        ).also { it.attachToRecyclerView(binding.recyclerView) }
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView)
         )
@@ -88,19 +80,6 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         Settings.BOOKMARK_DIRECTORIES.observe(viewLifecycleOwner) {
             onBookmarkDirectoryListChanged(it)
         }
-    }
-
-    override fun onPause() {
-        super.onPause()
-
-        dragDropManager.cancelDrag()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-
-        dragDropManager.release()
-        WrapperAdapterUtils.releaseAll(wrappedAdapter)
     }
 
     private fun onBookmarkDirectoryListChanged(bookmarkDirectories: List<BookmarkDirectory>) {

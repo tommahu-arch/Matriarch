@@ -35,6 +35,11 @@ abstract class SimpleAdapter<T, VH : RecyclerView.ViewHolder> : RecyclerView.Ada
         notifyItemInserted(position)
     }
 
+    fun move(fromPosition: Int, toPosition: Int) {
+        _list.add(toPosition, _list.removeAt(fromPosition))
+        notifyItemMoved(fromPosition, toPosition)
+    }
+
     fun add(item: T) {
         add(_list.size, item)
     }
