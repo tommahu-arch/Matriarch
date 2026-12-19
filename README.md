@@ -50,6 +50,13 @@ Modified since December 2026:
 - Five more file type icons: disk image (`.iso`, `.img`, `.dmg`), configuration or data (`.json`, `.xml`, `.yaml`,
   `.toml`), database (`.db`, `.sqlite`), torrent and subtitles (`.srt`, `.vtt`, `.ass`). Disk images moved out of the
   archive icon and JSON/XML/YAML out of the code icon.
+- Settings > File associations: rules per file extension with an icon (a built-in file type icon, an icon from an
+  installed icon pack, or a PNG/SVG file), an optional type to treat the files as, and a default app ("Ask" leaves it
+  to Android). A read-only list shows what Matriarch already knows, grouped by icon.
+- The sort button offers eight sort orders with icons, as MiXplorer does (name A-Z/Z-A, size smaller/larger, date
+  older/newer, type ascending/descending), then "Keep folders first" and "Only for this folder". The list/grid view
+  buttons are gone: the file list is a list only for now.
+- The path bar's long-press menu offers copy path, open in new tab, open in new split view tab and add to bookmarks.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

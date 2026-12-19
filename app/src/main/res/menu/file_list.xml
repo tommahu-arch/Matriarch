@@ -27,43 +27,51 @@
         app:showAsAction="always">
         <menu>
             <group
-                android:id="@+id/group_view"
-                android:checkableBehavior="single">
-                <item
-                    android:id="@+id/action_view_list"
-                    android:title="@string/file_list_action_view_list" />
-                <item
-                    android:id="@+id/action_view_grid"
-                    android:title="@string/file_list_action_view_grid" />
-            </group>
-            <group
                 android:id="@+id/group_sort"
                 android:checkableBehavior="single">
                 <item
-                    android:id="@+id/action_sort_by_name"
-                    android:title="@string/file_list_action_sort_by_name" />
+                    android:id="@+id/action_sort_name_asc"
+                    android:icon="@drawable/sort_name_asc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_name_asc" />
                 <item
-                    android:id="@+id/action_sort_by_type"
-                    android:title="@string/file_list_action_sort_by_type" />
+                    android:id="@+id/action_sort_name_desc"
+                    android:icon="@drawable/sort_name_desc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_name_desc" />
                 <item
-                    android:id="@+id/action_sort_by_size"
-                    android:title="@string/file_list_action_sort_by_size" />
+                    android:id="@+id/action_sort_size_asc"
+                    android:icon="@drawable/sort_size_asc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_size_asc" />
                 <item
-                    android:id="@+id/action_sort_by_last_modified"
-                    android:title="@string/file_list_action_sort_by_last_modified" />
+                    android:id="@+id/action_sort_size_desc"
+                    android:icon="@drawable/sort_size_desc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_size_desc" />
                 <item
-                    android:id="@+id/action_sort_order_ascending"
-                    android:checkable="true"
-                    android:title="@string/file_list_action_sort_order_ascending" />
+                    android:id="@+id/action_sort_last_modified_asc"
+                    android:icon="@drawable/sort_date_asc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_last_modified_asc" />
+                <item
+                    android:id="@+id/action_sort_last_modified_desc"
+                    android:icon="@drawable/sort_date_desc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_last_modified_desc" />
+                <item
+                    android:id="@+id/action_sort_type_asc"
+                    android:icon="@drawable/sort_type_asc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_type_asc" />
+                <item
+                    android:id="@+id/action_sort_type_desc"
+                    android:icon="@drawable/sort_type_desc_icon_control_normal_24dp"
+                    android:title="@string/file_list_action_sort_type_desc" />
+            </group>
+            <group android:id="@+id/group_sort_options">
                 <item
                     android:id="@+id/action_sort_directories_first"
                     android:checkable="true"
                     android:title="@string/file_list_action_sort_directories_first" />
+                <item
+                    android:id="@+id/action_view_sort_path_specific"
+                    android:checkable="true"
+                    android:title="@string/file_list_action_view_sort_path_specific" />
             </group>
-            <item
-                android:id="@+id/action_view_sort_path_specific"
-                android:checkable="true"
-                android:title="@string/file_list_action_view_sort_path_specific" />
         </menu>
     </item>
 

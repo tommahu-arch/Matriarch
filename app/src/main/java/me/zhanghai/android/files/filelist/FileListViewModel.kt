@@ -215,6 +215,8 @@ class FileListViewModel : ViewModel() {
 
     fun setSortOrder(order: Order) = _sortOptionsLiveData.putOrder(order)
 
+    fun setSortByAndOrder(by: By, order: Order) = _sortOptionsLiveData.putByAndOrder(by, order)
+
     fun setSortDirectoriesFirst(isDirectoriesFirst: Boolean) =
         _sortOptionsLiveData.putIsDirectoriesFirst(isDirectoriesFirst)
 

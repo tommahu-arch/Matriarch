@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.file
 
 import android.webkit.MimeTypeMap
+import me.zhanghai.android.files.associations.FileAssociations
 import me.zhanghai.android.files.compat.getMimeTypeFromExtensionCompat
 import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.util.asFileName
@@ -16,7 +17,11 @@ fun MimeType.Companion.guessFromPath(path: String): MimeType {
     return guessFromExtension(fileName.asFileName().singleExtension)
 }
 
-fun MimeType.Companion.guessFromExtension(extension: String): MimeType {
+fun MimeType.Companion.guessFromExtension(extension: String): MimeType =
+    FileAssociations.mimeTypeFor(extension) ?: guessFromExtensionBuiltIn(extension)
+
+/** What Matriarch knows without the rules of Settings > File associations. */
+fun MimeType.Companion.guessFromExtensionBuiltIn(extension: String): MimeType {
     val extension = extension.lowercase()
     return extensionToMimeTypeOverrideMap[extension]
         ?: MimeTypeMap.getSingleton().getMimeTypeFromExtensionCompat(extension)?.asMimeTypeOrNull()
@@ -126,3 +131,7 @@ val Collection<MimeType>.intentType: String
         }
         return MimeType.ANY.value
     }
+
+/** The extensions of the built-in overrides, for listing what Matriarch knows. */
+val builtInOverrideExtensions: Set<String>
+    get() = extensionToMimeTypeOverrideMap.keys

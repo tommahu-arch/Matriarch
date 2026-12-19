@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.file
 
+import android.webkit.MimeTypeMap
 import me.zhanghai.android.files.R
 
 enum class MimeTypeIcon(val resourceId: Int) {
@@ -254,3 +255,36 @@ private val suffixToIconMap = mapOf(
 
 val MimeType.iconRes: Int
     get() = icon.resourceId
+
+// Extensions that are common enough to list on the file associations screen, in addition to the ones
+// that Android reports for the known types (Android reports only one extension per type).
+private val commonExtensions = listOf(
+    "zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst", "jar", "deb", "rpm", "iso", "img",
+    "dmg", "apk", "apks", "aab", "json", "xml", "yaml", "yml", "toml", "html", "htm", "css", "js",
+    "ts", "py", "java", "kt", "c", "cpp", "h", "sh", "php", "rb", "go", "rs", "sql", "md", "txt",
+    "log", "csv", "conf", "ini", "cfg", "srt", "vtt", "ass", "ssa", "db", "sqlite", "torrent", "pem",
+    "crt", "cer", "key", "p12", "pfx", "mp3", "flac", "wav", "ogg", "m4a", "aac", "opus", "mid",
+    "mp4", "mkv", "avi", "mov", "webm", "jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "heic",
+    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "pdf", "epub", "mobi", "azw3",
+    "eml", "msg", "vcf", "ics", "ttf", "otf", "woff", "woff2"
+)
+
+/** The extensions known for each icon, for the file associations screen. */
+fun builtInExtensionsByIcon(): Map<MimeTypeIcon, List<String>> {
+    val mimeTypeMap = MimeTypeMap.getSingleton()
+    val candidates = sortedSetOf<String>()
+    candidates += commonExtensions
+    candidates += builtInOverrideExtensions
+    candidates += suffixToIconMap.keys
+    for (mimeType in mimeTypeToIconMap.keys) {
+        mimeTypeMap.getExtensionFromMimeType(mimeType.value)?.let { candidates += it }
+    }
+    return candidates
+        .groupBy { MimeType.guessFromExtensionBuiltIn(it).icon }
+        .filterKeys { it != MimeTypeIcon.GENERIC && it != MimeTypeIcon.DIRECTORY }
+        .toSortedMap(compareBy { it.ordinal })
+}
+
+/** The type (such as audio) whose files all get this icon, if any. */
+val MimeTypeIcon.wholeType: String?
+    get() = typeToIconMap.entries.firstOrNull { it.value == this }?.key

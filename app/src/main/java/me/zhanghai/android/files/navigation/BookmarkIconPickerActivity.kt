@@ -28,6 +28,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.BookmarkIconPickerActivityBinding
+import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.util.showToast
 
 /**
@@ -38,6 +39,15 @@ class BookmarkIconPickerActivity : AppActivity() {
     class Contract : ActivityResultContract<Unit, String?>() {
         override fun createIntent(context: Context, input: Unit): Intent =
             Intent(context, BookmarkIconPickerActivity::class.java)
+
+        override fun parseResult(resultCode: Int, intent: Intent?): String? =
+            if (resultCode == RESULT_OK) intent?.getStringExtra(EXTRA_SPEC) else null
+    }
+
+    /** The same picker, offering the file type icons as its built-in icons (for file associations). */
+    class FileTypesContract : ActivityResultContract<Unit, String?>() {
+        override fun createIntent(context: Context, input: Unit): Intent =
+            Intent(context, BookmarkIconPickerActivity::class.java).putExtra(EXTRA_FILE_TYPES, true)
 
         override fun parseResult(resultCode: Int, intent: Intent?): String? =
             if (resultCode == RESULT_OK) intent?.getStringExtra(EXTRA_SPEC) else null
@@ -54,6 +64,8 @@ class BookmarkIconPickerActivity : AppActivity() {
     private var currentSource: Source? = null
     private var allItems: List<Item> = emptyList()
     private var query = ""
+
+    private val fileTypes by lazy { intent.getBooleanExtra(EXTRA_FILE_TYPES, false) }
 
     private val openFileLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -105,7 +117,12 @@ class BookmarkIconPickerActivity : AppActivity() {
         lifecycleScope.launch {
             val items = withContext(Dispatchers.IO) {
                 if (source.packageName == null) {
-                    BookmarkIcons.builtIn.map { Item("res:${it.key}") }
+                    if (fileTypes) {
+                        MimeTypeIcon.entries
+                            .map { Item(BookmarkIcons.fileTypeSpec(it)) }
+                    } else {
+                        BookmarkIcons.builtIn.map { Item("res:${it.key}") }
+                    }
                 } else {
                     BookmarkIcons.listPackDrawables(applicationContext, source.packageName)
                         .map { Item("pack:${source.packageName}/$it") }
@@ -195,6 +212,7 @@ class BookmarkIconPickerActivity : AppActivity() {
 
     companion object {
         private const val EXTRA_SPEC = "spec"
+        private const val EXTRA_FILE_TYPES = "file_types"
         private const val FILE_ITEM_ID = 10000
     }
 }

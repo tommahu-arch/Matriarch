@@ -194,8 +194,16 @@ class BreadcrumbLayout : HorizontalScrollView {
                         listener.copyPath(path)
                         true
                     }
-                    R.id.action_open_in_new_task -> {
-                        listener.openInNewTask(path)
+                    R.id.action_open_in_new_tab -> {
+                        listener.openInNewTab(path)
+                        true
+                    }
+                    R.id.action_open_in_new_split_tab -> {
+                        listener.openInNewSplitTab(path)
+                        true
+                    }
+                    R.id.action_add_bookmark -> {
+                        listener.addBookmark(path)
                         true
                     }
                     else -> false
@@ -207,6 +215,8 @@ class BreadcrumbLayout : HorizontalScrollView {
     interface Listener {
         fun navigateTo(path: Path)
         fun copyPath(path: Path)
-        fun openInNewTask(path: Path)
+        fun openInNewTab(path: Path)
+        fun openInNewSplitTab(path: Path)
+        fun addBookmark(path: Path)
     }
 }

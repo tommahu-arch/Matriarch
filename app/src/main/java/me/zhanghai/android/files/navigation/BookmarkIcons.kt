@@ -19,6 +19,8 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.res.ResourcesCompat
 import com.caverock.androidsvg.SVG
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.associations.FileAssociations
+import me.zhanghai.android.files.file.MimeTypeIcon
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 import org.xmlpull.v1.XmlPullParser
@@ -31,6 +33,7 @@ import java.util.Random
  * - `res:<key>`: one of the icons built into the app ([builtIn]).
  * - `pack:<package>/<drawable>`: a drawable of an installed icon pack (ADW, Nova, Apex, GO).
  * - `file:<name>`: a PNG or SVG file copied into the app's private storage.
+ * - `type:<name>`: the built-in icon of a file type ([MimeTypeIcon]), only for file associations.
  *
  * Only built-in icons take the theme's icon colour; the others are drawn as they are.
  */
@@ -77,6 +80,8 @@ object BookmarkIcons {
 
     fun isTinted(spec: String?): Boolean = spec == null || spec.startsWith("res:")
 
+    fun fileTypeSpec(icon: MimeTypeIcon): String = "type:${icon.name}"
+
     private val fileCache = LruCache<String, Bitmap>(64)
 
     /** Loads the icon, or returns null if it cannot be read (the caller then uses a default). */
@@ -88,6 +93,10 @@ object BookmarkIcons {
                     val key = spec.removePrefix("res:")
                     builtIn.firstOrNull { it.key == key }
                         ?.let { ResourcesCompat.getDrawable(context.resources, it.iconRes, context.theme) }
+                }
+                spec.startsWith("type:") -> {
+                    val icon = MimeTypeIcon.valueOf(spec.removePrefix("type:"))
+                    ResourcesCompat.getDrawable(context.resources, icon.resourceId, context.theme)
                 }
                 spec.startsWith("pack:") -> {
                     val (packageName, name) = spec.removePrefix("pack:").split('/', limit = 2)
@@ -221,12 +230,13 @@ object BookmarkIcons {
         return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    /** Deletes the copied file of a spec once no bookmark uses it. */
+    /** Deletes the copied file of a spec once no bookmark or file association uses it. */
     fun release(context: Context, spec: String?, exceptId: Long) {
         if (spec == null || !spec.startsWith("file:")) {
             return
         }
-        val stillUsed = Settings.BOOKMARK_ICONS.valueCompat.any { (id, other) -> id != exceptId && other == spec }
+        val stillUsed = Settings.BOOKMARK_ICONS.valueCompat.any { (id, other) -> id != exceptId && other == spec } ||
+            FileAssociations.usesIcon(spec)
         if (!stillUsed) {
             val name = spec.removePrefix("file:")
             File(iconDirectory(context), name).delete()

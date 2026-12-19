@@ -105,6 +105,25 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   know (`srt`, `torrent`, `db`, `iso`, `img`, `toml`...) are in `extensionToMimeTypeOverrideMap`. The subtitle
   icon is drawn by hand (no Arcticons credit needed); the config icon is the same Arcticons `file_code` as the code icon
   (owner's choice, the type keeps its own name); the other three are converted Arcticons. Folders use `folder_alt_3`.
+- File associations (owner request 2026-12-19; `associations/`, Settings > File associations): rules stored as JSON in
+  `Settings.FILE_ASSOCIATIONS` (`FileAssociations`, cached by the raw string): extensions, optional icon spec (the
+  bookmark icon specs plus `type:<MimeTypeIcon>`; `BookmarkIcons.release` also checks the rules before deleting an
+  imported file), optional MIME override (checked first in `MimeType.guessFromExtension`; the original logic is
+  `guessFromExtensionBuiltIn`), optional app package (`applyApp`, only for a plain open: the chooser, archive paths and
+  the APK/folder/checksum special cases in `FileListFragment.openFile` come first). The icon is applied in
+  `FileListAdapter` for files, not folders. The picker is `BookmarkIconPickerActivity` with `FileTypesContract`. The
+  read-only built-in list is derived at runtime (`builtInExtensionsByIcon`: a hand-written list of common extensions
+  plus what Android reports, grouped through `guessFromExtensionBuiltIn`), so it is approximate. The manifest
+  `<queries>` has a VIEW `*/*` intent so that the app chooser can list apps. Not applied to the grid's corner icon,
+  the file job conflict dialog or the properties screen.
+- Sort menu (owner request 2026-12-19, after MiXplorer): `action_view_sort` holds eight single-choice items (by + order,
+  `sort_*_icon_control_normal_24dp` drawn by hand) and two checkables, folders first and only for this folder. List/grid
+  items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so that
+  grid can come back); the grid layout is untested since.
+- Breadcrumb long-press menu (owner request 2026-12-19): copy path, open in new tab, open in new split view tab
+  (`openInNewSplitTab`: opens the split view with that folder if closed, else adds a tab to the other pane), add to
+  bookmarks. "Open in new window" is gone from it (still in the overflow menu). The entry for File associations is in
+  Settings > Behavior, last.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

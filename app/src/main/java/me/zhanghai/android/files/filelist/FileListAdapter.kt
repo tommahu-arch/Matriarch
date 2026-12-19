@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.filelist
 
 import android.text.TextUtils
+import android.graphics.drawable.Drawable
+import androidx.annotation.DrawableRes
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
@@ -29,6 +31,7 @@ import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
+import me.zhanghai.android.files.associations.FileAssociations
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -273,9 +276,15 @@ class FileListAdapter(
         }
         holder.iconLayout.setOnClickListener { selectFile(file) }
         val iconRes = file.mimeType.iconRes
+        // A rule of Settings > File associations can give the files its own icon.
+        val customIcon = if (isDirectory) {
+            null
+        } else {
+            FileAssociations.iconFor(holder.itemView.context, file.name)
+        }
         holder.iconImage.apply {
             isVisible = true
-            setImageResource(iconRes)
+            setIcon(customIcon, iconRes)
         }
         holder.directoryThumbnailImage?.isVisible = isDirectory
         holder.thumbnailOutlineView?.isVisible = !isDirectory
@@ -286,7 +295,7 @@ class FileListAdapter(
         holder.thumbnailIconImage?.apply {
             dispose()
             isVisible = !isDirectory
-            setImageResource(iconRes)
+            setIcon(customIcon, iconRes)
             if (shouldLoadThumbnailIcon) {
                 load(path to attributes)
             }
@@ -527,5 +536,15 @@ class FileListAdapter(
         fun addBookmark(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
+    }
+}
+
+private fun ImageView.setIcon(customIcon: Drawable?, @DrawableRes iconRes: Int) {
+    if (customIcon != null) {
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        setImageDrawable(customIcon)
+    } else {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        setImageResource(iconRes)
     }
 }

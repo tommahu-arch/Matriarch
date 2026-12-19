@@ -62,6 +62,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
+import me.zhanghai.android.files.associations.FileAssociations
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
 import me.zhanghai.android.files.compat.setGroupDividerEnabledCompat
 import me.zhanghai.android.files.compat.setOptionalIconsVisibleCompat
@@ -390,7 +391,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         rootFragment.viewModel.secondaryPaneActiveLiveData.observe(viewLifecycleOwner) {
             updateActivePaneStyle()
         }
-        viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }
+        // List only for the time being, whatever view type was saved.
+        viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(FileViewType.LIST) }
         // Live data only calls observeForever() on its sources when it is active, so we have to
         // make view type live data active first (so that it can load its initial value) before we
         // register another observer that needs to get the view type.
@@ -460,7 +462,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
-    private fun switchSplitView() {
+    private fun switchSplitView(initialPath: Path? = null) {
         if (isSecondary) {
             rootFragment.switchSplitView()
             return
@@ -475,7 +477,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 return
             }
             val newPane = FileListFragment().putArgs(
-                Args(FileListActivity.createViewIntent(viewModel.currentPath), true)
+                Args(FileListActivity.createViewIntent(initialPath ?: viewModel.currentPath), true)
             )
             childFragmentManager.commitNow { add(R.id.splitPaneContainer, newPane) }
             viewModel.isSecondaryPaneActive = true
@@ -761,38 +763,36 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
                 true
             }
-            R.id.action_view_list -> {
-                viewModel.viewType = FileViewType.LIST
+            R.id.action_sort_name_asc -> {
+                viewModel.setSortByAndOrder(By.NAME, Order.ASCENDING)
                 true
             }
-            R.id.action_view_grid -> {
-                viewModel.viewType = FileViewType.GRID
+            R.id.action_sort_name_desc -> {
+                viewModel.setSortByAndOrder(By.NAME, Order.DESCENDING)
                 true
             }
-            R.id.action_sort_by_name -> {
-                viewModel.setSortBy(By.NAME)
+            R.id.action_sort_size_asc -> {
+                viewModel.setSortByAndOrder(By.SIZE, Order.ASCENDING)
                 true
             }
-            R.id.action_sort_by_type -> {
-                viewModel.setSortBy(By.TYPE)
+            R.id.action_sort_size_desc -> {
+                viewModel.setSortByAndOrder(By.SIZE, Order.DESCENDING)
                 true
             }
-            R.id.action_sort_by_size -> {
-                viewModel.setSortBy(By.SIZE)
+            R.id.action_sort_last_modified_asc -> {
+                viewModel.setSortByAndOrder(By.LAST_MODIFIED, Order.ASCENDING)
                 true
             }
-            R.id.action_sort_by_last_modified -> {
-                viewModel.setSortBy(By.LAST_MODIFIED)
+            R.id.action_sort_last_modified_desc -> {
+                viewModel.setSortByAndOrder(By.LAST_MODIFIED, Order.DESCENDING)
                 true
             }
-            R.id.action_sort_order_ascending -> {
-                viewModel.setSortOrder(
-                    if (!menuBinding.sortOrderAscendingItem.isChecked) {
-                        Order.ASCENDING
-                    } else {
-                        Order.DESCENDING
-                    }
-                )
+            R.id.action_sort_type_asc -> {
+                viewModel.setSortByAndOrder(By.TYPE, Order.ASCENDING)
+                true
+            }
+            R.id.action_sort_type_desc -> {
+                viewModel.setSortByAndOrder(By.TYPE, Order.DESCENDING)
                 true
             }
             R.id.action_sort_directories_first -> {
@@ -966,7 +966,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun updateSpanCount() {
-        layoutManager.spanCount = when (viewModel.viewType) {
+        layoutManager.spanCount = when (FileViewType.LIST) {
             FileViewType.LIST -> 1
             FileViewType.GRID -> {
                 var widthDp = resources.configuration.screenWidthDp
@@ -1004,21 +1004,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             viewModel.viewSortPathSpecificLiveData.value == null) {
             return
         }
-        val viewType = viewModel.viewType
-        val checkedViewTypeItem = when (viewType) {
-            FileViewType.LIST -> menuBinding.viewListItem
-            FileViewType.GRID -> menuBinding.viewGridItem
-        }
-        checkedViewTypeItem.isChecked = true
         val sortOptions = viewModel.sortOptions
-        val checkedSortByItem = when (sortOptions.by) {
-            By.NAME -> menuBinding.sortByNameItem
-            By.TYPE -> menuBinding.sortByTypeItem
-            By.SIZE -> menuBinding.sortBySizeItem
-            By.LAST_MODIFIED -> menuBinding.sortByLastModifiedItem
+        val ascending = sortOptions.order == Order.ASCENDING
+        val checkedSortItem = when (sortOptions.by) {
+            By.NAME -> if (ascending) menuBinding.sortNameAscItem else menuBinding.sortNameDescItem
+            By.TYPE -> if (ascending) menuBinding.sortTypeAscItem else menuBinding.sortTypeDescItem
+            By.SIZE -> if (ascending) menuBinding.sortSizeAscItem else menuBinding.sortSizeDescItem
+            By.LAST_MODIFIED ->
+                if (ascending) menuBinding.sortLastModifiedAscItem else menuBinding.sortLastModifiedDescItem
         }
-        checkedSortByItem.isChecked = true
-        menuBinding.sortOrderAscendingItem.isChecked = sortOptions.order == Order.ASCENDING
+        checkedSortItem.isChecked = true
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
         menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
     }
@@ -1093,7 +1088,37 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         clipboardManager.copyText(path.toUserFriendlyString(), requireContext())
     }
 
-    override fun openInNewTask(path: Path) {
+    override fun openInNewTab(path: Path) {
+        markActive()
+        collapseSearchView()
+        viewModel.clearSelectedFiles()
+        viewModel.addTab(path, layoutManager.onSaveInstanceState())
+    }
+
+    // Opens the split view if needed, with the folder as the only tab of the new pane; otherwise adds
+    // a tab to the pane that is not this one.
+    override fun openInNewSplitTab(path: Path) {
+        val root = rootFragment
+        if (root.viewModel.pickOptions != null) {
+            return
+        }
+        if (!root.hasSecondaryPane) {
+            root.switchSplitView(path)
+            return
+        }
+        val target = if (isSecondary) {
+            root
+        } else {
+            root.childFragmentManager.findFragmentById(R.id.splitPaneContainer) as? FileListFragment
+                ?: return
+        }
+        target.collapseSearchView()
+        target.viewModel.clearSelectedFiles()
+        target.viewModel.addTab(path, target.layoutManager.onSaveInstanceState())
+        root.viewModel.isSecondaryPaneActive = target.isSecondary
+    }
+
+    private fun openInNewTask(path: Path) {
         val intent = FileListActivity.createViewIntent(path)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         startActivitySafe(intent)
@@ -1618,6 +1643,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     extraPath = path
                     maybeAddImageViewerActivityExtras(this, path, mimeType)
                 }
+                .also {
+                    // The app a file association rule names; "Ask" leaves it to Android.
+                    if (!withChooser) {
+                        FileAssociations.applyApp(
+                            requireContext(), it, file.name.asFileName().singleExtension
+                        )
+                    }
+                }
                 .let {
                     if (withChooser) {
                         it.withChooser(
@@ -1731,7 +1764,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addBookmark(currentPath)
     }
 
-    private fun addBookmark(path: Path) {
+    override fun addBookmark(path: Path) {
         BookmarkDirectories.add(BookmarkDirectory(null, path))
         showToast(R.string.file_add_bookmark_success)
     }
@@ -2085,13 +2118,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val menu: Menu,
         val searchItem: MenuItem,
         val viewSortItem: MenuItem,
-        val viewListItem: MenuItem,
-        val viewGridItem: MenuItem,
-        val sortByNameItem: MenuItem,
-        val sortByTypeItem: MenuItem,
-        val sortBySizeItem: MenuItem,
-        val sortByLastModifiedItem: MenuItem,
-        val sortOrderAscendingItem: MenuItem,
+        val sortNameAscItem: MenuItem,
+        val sortNameDescItem: MenuItem,
+        val sortSizeAscItem: MenuItem,
+        val sortSizeDescItem: MenuItem,
+        val sortLastModifiedAscItem: MenuItem,
+        val sortLastModifiedDescItem: MenuItem,
+        val sortTypeAscItem: MenuItem,
+        val sortTypeDescItem: MenuItem,
         val sortDirectoriesFirstItem: MenuItem,
         val viewSortPathSpecificItem: MenuItem,
         val selectAllItem: MenuItem,
@@ -2102,12 +2136,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 inflater.inflate(R.menu.file_list, menu)
                 return MenuBinding(
                     menu, menu.findItem(R.id.action_search), menu.findItem(R.id.action_view_sort),
-                    menu.findItem(R.id.action_view_list), menu.findItem(R.id.action_view_grid),
-                    menu.findItem(R.id.action_sort_by_name),
-                    menu.findItem(R.id.action_sort_by_type),
-                    menu.findItem(R.id.action_sort_by_size),
-                    menu.findItem(R.id.action_sort_by_last_modified),
-                    menu.findItem(R.id.action_sort_order_ascending),
+                    menu.findItem(R.id.action_sort_name_asc),
+                    menu.findItem(R.id.action_sort_name_desc),
+                    menu.findItem(R.id.action_sort_size_asc),
+                    menu.findItem(R.id.action_sort_size_desc),
+                    menu.findItem(R.id.action_sort_last_modified_asc),
+                    menu.findItem(R.id.action_sort_last_modified_desc),
+                    menu.findItem(R.id.action_sort_type_asc),
+                    menu.findItem(R.id.action_sort_type_desc),
                     menu.findItem(R.id.action_sort_directories_first),
                     menu.findItem(R.id.action_view_sort_path_specific),
                     menu.findItem(R.id.action_select_all),

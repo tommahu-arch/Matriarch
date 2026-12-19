@@ -12,6 +12,14 @@
         android:title="@string/file_list_breadcrumb_action_copy_path" />
 
     <item
-        android:id="@+id/action_open_in_new_task"
-        android:title="@string/file_list_breadcrumb_action_open_in_new_task" />
+        android:id="@+id/action_open_in_new_tab"
+        android:title="@string/file_list_breadcrumb_action_open_in_new_tab" />
+
+    <item
+        android:id="@+id/action_open_in_new_split_tab"
+        android:title="@string/file_list_breadcrumb_action_open_in_new_split_tab" />
+
+    <item
+        android:id="@+id/action_add_bookmark"
+        android:title="@string/file_list_breadcrumb_action_add_bookmark" />
 </menu>
