@@ -102,8 +102,9 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - More file types (owner, 2026-12-19): `MimeTypeIcon` has DISK_IMAGE, CONFIG, DATABASE, TORRENT and SUBTITLE on top of
   the 22. Adding a type needs the enum entry, a `when` branch in `MimeTypeNameExtensions.kt`, a `file_type_name_*` string
   in `values/mime_types.xml` (the `values-*` copies are not translated) and MIME mappings; extensions Android does not
-  know (`srt`, `torrent`, `db`, `iso`, `img`, `toml`...) are in `extensionToMimeTypeOverrideMap`. Config and subtitle
-  icons are drawn by hand (no Arcticons credit needed); the other three are converted Arcticons.
+  know (`srt`, `torrent`, `db`, `iso`, `img`, `toml`...) are in `extensionToMimeTypeOverrideMap`. The subtitle
+  icon is drawn by hand (no Arcticons credit needed); the config icon is the same Arcticons `file_code` as the code icon
+  (owner's choice, the type keeps its own name); the other three are converted Arcticons. Folders use `folder_alt_3`.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

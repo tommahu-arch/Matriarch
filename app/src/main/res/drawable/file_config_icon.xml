@@ -4,7 +4,8 @@
   ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
   ~
-  ~ Drawn for Matriarch in the style of the Arcticons icons.
+  ~ Drawn from the Arcticons "file_code" icon (https://github.com/Arcticons-Team/Arcticons),
+  ~ CC BY-SA 4.0, converted to a vector drawable.
   -->
 
 <vector
@@ -15,25 +16,31 @@
     android:viewportHeight="48">
 
     <path
-        android:pathData="M8,14h5.5M20.5,14H40M8,24h19.5M34.5,24H40M8,34h8.5M23.5,34H40"
+        android:pathData="M39.5,15.5h-9c-1.1046,0-2-.8954-2-2V4.5H10.5c-1.1046,0-2,.8954-2,2v35c0,1.1046.8954,2,2,2h27c1.1046,0,2-.8954,2-2V15.5Z"
         android:strokeColor="@color/file_icon_grey"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M13.5,14a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z"
+        android:pathData="M28.5,4.5L39.5,15.5"
         android:strokeColor="@color/file_icon_grey"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M27.5,24a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z"
+        android:pathData="M18.2598,34.2598L13.5,29.5L18.2598,24.7402"
         android:strokeColor="@color/file_icon_grey"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M16.5,34a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0z"
+        android:pathData="M29.7402,24.7402L34.5,29.5L29.7402,34.2598"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M21.8131,36.5L25.8131,22.5"
         android:strokeColor="@color/file_icon_grey"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"

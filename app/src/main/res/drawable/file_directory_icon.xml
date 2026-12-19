@@ -4,7 +4,7 @@
   ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
   ~
-  ~ Drawn from the Arcticons "folder" icon (https://github.com/Arcticons-Team/Arcticons),
+  ~ Drawn from the Arcticons "folder_alt_3" icon (https://github.com/Arcticons-Team/Arcticons),
   ~ CC BY-SA 4.0, converted to a vector drawable.
   -->
 
@@ -17,6 +17,12 @@
 
     <path
         android:pathData="m4.5,11.5c0-1.6569,1.3431-3,3-3h8.7181c.8337,0,1.6465.2605,2.325.7451l4.9138,3.5099c.6784.4846,1.4913.7451,2.325.7451h14.7181c1.6569,0,3,1.3431,3,3v20c0,1.6569-1.3431,3-3,3H7.5c-1.6569,0-3-1.3431-3-3V11.5Z"
+        android:strokeColor="@color/file_icon_grey"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="m10.5,39.5v-17c0-1.6569,1.3431-3,3-3h30"
         android:strokeColor="@color/file_icon_grey"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
