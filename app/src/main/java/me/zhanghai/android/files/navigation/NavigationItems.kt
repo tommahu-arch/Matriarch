@@ -18,6 +18,9 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.compat.getDrawableCompat
+import me.zhanghai.android.files.dependencies.DependenciesActivity
+import me.zhanghai.android.files.dependencies.DependencyCheck
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
@@ -355,7 +358,7 @@ private val trashItem: NavigationItem
     )
 
 private val menuItems: List<NavigationItem>
-    @Size(4)
+    @Size(5)
     get() = listOf(
         SplitViewMenuItem(),
         IntentMenuItem(
@@ -366,11 +369,36 @@ private val menuItems: List<NavigationItem>
             R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
             SettingsActivity::class.createIntent()
         ),
+        DependenciesMenuItem(),
         IntentMenuItem(
             R.drawable.about_icon_white_24dp, R.string.navigation_about,
             AboutActivity::class.createIntent()
         )
     )
+
+/** Becomes a warning triangle when the last online check found an update or a vulnerability. */
+private class DependenciesMenuItem : MenuItem(
+    R.drawable.dependencies_icon_white_24dp, R.string.navigation_dependencies
+) {
+    private val hasWarning: Boolean
+        get() = DependencyCheck.hasWarningLiveData.value == true
+
+    override val id: Long
+        get() = R.string.navigation_dependencies.toLong()
+
+    override fun getIcon(context: Context): Drawable =
+        context.getDrawableCompat(
+            if (hasWarning) R.drawable.warning_icon_amber_24dp else R.drawable.dependencies_icon_white_24dp
+        )
+
+    override val isIconTinted: Boolean
+        get() = !hasWarning
+
+    override fun onClick(listener: Listener) {
+        listener.launchIntent(DependenciesActivity::class.createIntent())
+        listener.closeNavigationDrawer()
+    }
+}
 
 private class SplitViewMenuItem : MenuItem(
     R.drawable.split_view_icon_white_24dp, R.string.navigation_split_view

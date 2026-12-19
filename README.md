@@ -23,6 +23,9 @@ Modified since December 2026:
 - The date format dialog previews the current date and time as you type.
 - Custom colors: replace the background, panels, highlight, accent, text and secondary text colours generated from the theme colour, separately for the dark and the light theme.
 - Font (system families) and text size settings: an overall size (80–150%) plus separate sizes (60–130%) for file names, the date and size line, and the drawer captions, on a "Text sizes" screen.
+- "Software dependencies" in the drawer: every library compiled in, with the built-in and the newest version online, and a
+  status (up to date, update, held back, vulnerable, obsolete); the drawer icon turns into a warning when something needs
+  action. The lookup (Maven repositories, osv.dev) can be switched off in the settings.
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
 - Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial.

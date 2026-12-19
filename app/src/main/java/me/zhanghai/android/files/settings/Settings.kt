@@ -224,6 +224,12 @@ object Settings {
             R.string.pref_key_checksum_algorithm, R.string.pref_default_value_checksum_algorithm
         )
 
+    /** Whether the libraries are looked up online in the background, at most once a day. */
+    val DEPENDENCY_CHECK: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_dependency_check, R.bool.pref_default_value_dependency_check
+        )
+
     /** Names of the algorithms shown in file properties and offered for generating. */
     val CHECKSUM_ALGORITHMS: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(

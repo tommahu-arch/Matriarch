@@ -765,6 +765,7 @@
     <string name="navigation_ftp_server" translatable="false">@string/ftp_server_title</string>
     <string name="navigation_settings" translatable="false">@string/settings_title</string>
     <string name="navigation_about" translatable="false">@string/about_title</string>
+    <string name="navigation_dependencies">Software dependencies</string>
     <string name="navigation_split_view">Split view</string>
 
     <string name="archive_viewer_title">Archive viewer</string>
@@ -1049,4 +1050,39 @@
     <string name="file_list_selection_by_extension_title">Select by extension</string>
     <string name="file_list_selection_by_extension_hint">Extensions, separated by commas</string>
     <string name="file_list_selection_by_extension_none">No file has these extensions</string>
+
+    <string name="dependencies_title">Software dependencies</string>
+    <string name="dependencies_column_name">Library</string>
+    <string name="dependencies_column_current">Built with</string>
+    <string name="dependencies_column_latest">Latest</string>
+    <string name="dependencies_column_status">Status</string>
+    <string name="dependencies_filter_hide_up_to_date">Hide up to date</string>
+    <string name="dependencies_filter_direct_only">Direct only</string>
+    <string name="dependencies_refresh">Check now</string>
+    <string name="dependencies_status_up_to_date">Up to date</string>
+    <string name="dependencies_status_update">Update</string>
+    <string name="dependencies_status_held_back">Held back</string>
+    <string name="dependencies_status_vulnerable">Vulnerable</string>
+    <string name="dependencies_status_obsolete">Obsolete</string>
+    <string name="dependencies_status_unknown">Unknown</string>
+    <string name="dependencies_never_checked">Not checked yet. Tap the refresh button to look the libraries up online.</string>
+    <string name="dependencies_checked_format">Checked %1$s</string>
+    <string name="dependencies_summary_format">%1$d libraries: %2$d vulnerable, %3$d with an update, %4$d obsolete</string>
+    <string name="dependencies_checking_format">Checking… %1$d of %2$d</string>
+    <string name="dependencies_check_failed_format">The check failed: %1$s</string>
+    <string name="dependencies_empty">Nothing to show with these filters.</string>
+    <string name="dependencies_detail_built_with_format">Built with: %1$s</string>
+    <string name="dependencies_detail_latest_format">Latest release: %1$s</string>
+    <string name="dependencies_detail_direct">Declared by the app</string>
+    <string name="dependencies_detail_transitive">Pulled in by another library</string>
+    <string name="dependencies_detail_held_back_format">Kept on this version on purpose: %1$s</string>
+    <string name="dependencies_detail_moved_format">Moved to %1$s</string>
+    <string name="dependencies_detail_stale_format">Nothing published since %1$s</string>
+    <string name="dependencies_detail_commit">Built from a commit, not a release</string>
+    <string name="dependencies_detail_lookup_failed_format">Not found online: %1$s</string>
+    <string name="dependencies_detail_vulnerabilities">Known vulnerabilities (osv.dev)</string>
+    <string name="dependencies_detail_fixed_in_format">fixed in %1$s</string>
+    <string name="dependencies_detail_open">Open on Maven Central</string>
+    <string name="settings_dependency_check_title">Check software dependencies online</string>
+    <string name="settings_dependency_check_summary">Looks up newer versions (Maven repositories) and known vulnerabilities (osv.dev) once a day. Only library names and versions are sent. The drawer entry shows a warning when something needs action.</string>
 </resources>

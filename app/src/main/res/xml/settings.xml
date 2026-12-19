@@ -105,6 +105,12 @@
             android:dialogMessage="@string/settings_date_format_message"
             android:defaultValue="@string/pref_default_value_date_format" />
 
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_dependency_check"
+            android:title="@string/settings_dependency_check_title"
+            android:summary="@string/settings_dependency_check_summary"
+            android:defaultValue="@bool/pref_default_value_dependency_check" />
+
         <MultiSelectListPreference
             android:key="@string/pref_key_checksum_algorithms"
             android:title="@string/settings_checksum_algorithms_title"

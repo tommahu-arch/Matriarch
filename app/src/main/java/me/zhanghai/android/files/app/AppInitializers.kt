@@ -11,6 +11,7 @@ import android.webkit.WebView
 import jcifs.context.SingletonContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
+import me.zhanghai.android.files.dependencies.DependencyCheck
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
@@ -44,7 +45,8 @@ val appInitializers = listOf(
     ::initializeCustomTheme,
     ::initializeNightMode,
     ::createNotificationChannels,
-    ::purgeExpiredTrash
+    ::purgeExpiredTrash,
+    ::checkDependencies
 )
 
 private fun disableHiddenApiChecks() {
@@ -80,6 +82,16 @@ private fun initializeLiveDataObjects() {
     // Force initialization of LiveData objects so that it won't happen on a background thread.
     StorageVolumeListLiveData.value
     Settings.FILE_LIST_DEFAULT_DIRECTORY.value
+}
+
+private fun checkDependencies() {
+    AsyncTask.THREAD_POOL_EXECUTOR.execute {
+        try {
+            DependencyCheck.checkIfStale()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 }
 
 private fun purgeExpiredTrash() {

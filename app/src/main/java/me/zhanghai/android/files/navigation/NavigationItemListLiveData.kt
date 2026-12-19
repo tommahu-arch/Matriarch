@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.navigation
 
 import androidx.lifecycle.MediatorLiveData
+import me.zhanghai.android.files.dependencies.DependencyCheck
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 
@@ -18,6 +19,7 @@ object NavigationItemListLiveData : MediatorLiveData<List<NavigationItem?>>() {
         addSource(StorageVolumeListLiveData) { loadValue() }
         addSource(Settings.BOOKMARK_DIRECTORIES) { loadValue() }
         addSource(Settings.BOOKMARK_ICONS) { loadValue() }
+        addSource(DependencyCheck.hasWarningLiveData) { loadValue() }
     }
 
     private fun loadValue() {

@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1026
-        versionName '0.0.26'
+        versionCode 1027
+        versionName '0.0.27'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -202,4 +202,62 @@ dependencies {
     // Also a dependency of jCIFS-NG.
     implementation 'org.slf4j:slf4j-android:1.7.36'
 
+}
+
+// The list of third-party libraries compiled into the app, read by the "Software dependencies" screen
+// (assets/dependencies.json). Versions held back on purpose are given a reason here; it is shown on the
+// screen and keeps them from raising the warning in the drawer.
+def pinnedDependencies = [
+        'com.hierynomus:smbj'                     : 'SMBJ 0.12.0 broke anonymous authentication (smbj issue 792)',
+        'org.apache.mina:mina-core'               : 'mina-core 2.1.4+ is incompatible before API 24 (DIRMINA-1123, DIRMINA-1130)',
+        'de.psdev.licensesdialog:licensesdialog'  : 'LicensesDialog 2.2.0 uses setForceDark() instead of setting colors',
+        'dev.chrisbanes:insetter-ktx'             : 'insetter 0.6.0 makes insets unstable when entering immersive mode',
+]
+def dependencyAssetsDir = layout.buildDirectory.dir('generated/dependencyAssets')
+def generateDependencyList = tasks.register('generateDependencyList') {
+    inputs.property('pinned', pinnedDependencies)
+    outputs.dir(dependencyAssetsDir)
+    doLast {
+        def root = project.configurations.getByName('releaseRuntimeClasspath')
+                .incoming.resolutionResult.rootComponent.get()
+        def direct = root.dependencies.findAll { it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult }
+                .collect { it.selected.moduleVersion }.findAll { it != null }
+                .collect { "${it.group}:${it.name}" } as Set
+        def seen = [] as Set
+        def queue = [root]
+        def found = new TreeMap<String, Map>()
+        while (!queue.isEmpty()) {
+            def component = queue.remove(0)
+            if (!seen.add(component.id.displayName)) {
+                continue
+            }
+            if (component.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                def id = component.moduleVersion
+                def key = "${id.group}:${id.name}"
+                // An empty placeholder to avoid a conflict, not software.
+                if (key == 'com.google.guava:listenablefuture') {
+                    component.dependencies.each { if (it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult) queue << it.selected }
+                    continue
+                }
+                found[key] = [group: id.group, name: id.name, version: id.version,
+                              direct: direct.contains(key), pin: pinnedDependencies[key]]
+            }
+            component.dependencies.each {
+                if (it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult) {
+                    queue << it.selected
+                }
+            }
+        }
+        def file = dependencyAssetsDir.get().file('dependencies.json').asFile
+        file.parentFile.mkdirs()
+        file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(found.values().toList()))
+    }
+}
+android.sourceSets.named('main') {
+    assets.srcDir(dependencyAssetsDir.get().asFile)
+}
+tasks.configureEach {
+    if (it.name ==~ /merge.*Assets/ || it.name ==~ /lintVitalAnalyze.*/ || it.name ==~ /generate.*LintVitalReportModel/) {
+        it.dependsOn(generateDependencyList)
+    }
 }
