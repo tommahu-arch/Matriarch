@@ -574,6 +574,14 @@
     <string name="storage_add_storage_sftp_server">SFTP server</string>
     <string name="storage_add_storage_smb_server">SMB server</string>
     <string name="storage_add_storage_webdav_server">WebDAV server</string>
+    <string name="storage_add_storage_pcloud">pCloud</string>
+    <string name="storage_pcloud_default_name">pCloud</string>
+    <string name="storage_pcloud_no_browser">No web browser found to sign in to pCloud</string>
+    <string name="storage_pcloud_signing_in">Signing in to pCloud…</string>
+    <string name="storage_pcloud_added_format">pCloud account added: %1$s</string>
+    <string name="storage_pcloud_sign_in_failed_format">pCloud sign-in failed: %1$s</string>
+    <string name="storage_pcloud_sign_in_state">the answer did not match the request, please try again</string>
+    <string name="storage_edit_pcloud_account_title">Edit pCloud account</string>
     <string name="storage_edit_device_storage_title">Edit device storage</string>
     <string name="storage_edit_device_storage_name">Name</string>
     <string name="storage_edit_device_storage_path">Path</string>

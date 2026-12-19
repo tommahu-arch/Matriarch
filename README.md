@@ -62,6 +62,8 @@ Modified since December 2026:
   than 45 days (setting) are removed. Remote storage and archives are still deleted for good.
 - In selection mode the number of selected files is circled; tapping it offers select all, select none, invert
   selection and select by extension.
+- pCloud as a native storage (Add storage > pCloud): sign in on pCloud's own page, browse, download, upload,
+  rename, copy and move on the server.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

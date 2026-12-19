@@ -8,7 +8,14 @@ package me.zhanghai.android.files.storage
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Build
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.R
@@ -19,14 +26,36 @@ import me.zhanghai.android.files.util.finish
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 
+private class StorageType(
+    @StringRes val title: Int,
+    @DrawableRes val icon: Int,
+    val intent: Intent
+) {
+    // The adapter shows the title itself.
+    override fun toString(): String = ""
+}
+
 class AddStorageDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
         MaterialAlertDialogBuilder(requireContext(), theme)
             .setTitle(R.string.storage_add_storage_title)
             .apply {
-                val items = STORAGE_TYPES.map { getString(it.first) }.toTypedArray<CharSequence>()
-                setItems(items) { _, which ->
-                    startActivitySafe(STORAGE_TYPES[which].second)
+                val adapter = object : ArrayAdapter<StorageType>(
+                    context, com.google.android.material.R.layout.mtrl_alert_select_dialog_item,
+                    android.R.id.text1, STORAGE_TYPES
+                ) {
+                    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                        val view = super.getView(position, convertView, parent) as TextView
+                        val type = getItem(position)!!
+                        view.text = context.getString(type.title)
+                        view.setCompoundDrawablesRelativeWithIntrinsicBounds(type.icon, 0, 0, 0)
+                        view.compoundDrawablePadding =
+                            (16 * context.resources.displayMetrics.density).toInt()
+                        return view
+                    }
+                }
+                setAdapter(adapter) { _, which ->
+                    startActivitySafe(STORAGE_TYPES[which].intent)
                     finish()
                 }
             }
@@ -41,36 +70,62 @@ class AddStorageDialogFragment : AppCompatDialogFragment() {
     companion object {
         private val STORAGE_TYPES = listOfNotNull(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                R.string.storage_add_storage_android_data to
-                    AddExternalStorageShortcutActivity ::class.createIntent().putArgs(
+                StorageType(
+                    R.string.storage_add_storage_android_data,
+                    R.drawable.add_storage_android_icon_control_normal_24dp,
+                    AddExternalStorageShortcutActivity::class.createIntent().putArgs(
                         AddExternalStorageShortcutFragment.Args(
                             R.string.storage_add_storage_android_data,
                             ExternalStorageProviderHacks.DOCUMENT_URI_ANDROID_DATA
                                 .asExternalStorageUri()
                         )
                     )
+                )
             } else null,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                R.string.storage_add_storage_android_obb to
-                    AddExternalStorageShortcutActivity ::class.createIntent().putArgs(
+                StorageType(
+                    R.string.storage_add_storage_android_obb,
+                    R.drawable.add_storage_android_icon_control_normal_24dp,
+                    AddExternalStorageShortcutActivity::class.createIntent().putArgs(
                         AddExternalStorageShortcutFragment.Args(
                             R.string.storage_add_storage_android_obb,
                             ExternalStorageProviderHacks.DOCUMENT_URI_ANDROID_OBB
                                 .asExternalStorageUri()
                         )
                     )
+                )
             } else null,
-            R.string.storage_add_storage_document_tree to
-                AddDocumentTreeActivity::class.createIntent(),
-            R.string.storage_add_storage_ftp_server to
-                EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args()),
-            R.string.storage_add_storage_sftp_server to
-                EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args()),
-            R.string.storage_add_storage_smb_server to
-                AddLanSmbServerActivity::class.createIntent(),
-            R.string.storage_add_storage_webdav_server to
+            StorageType(
+                R.string.storage_add_storage_document_tree,
+                R.drawable.add_storage_sd_storage_icon_control_normal_24dp,
+                AddDocumentTreeActivity::class.createIntent()
+            ),
+            StorageType(
+                R.string.storage_add_storage_pcloud,
+                R.drawable.add_storage_cloud_icon_control_normal_24dp,
+                PCloudSignInActivity::class.createIntent()
+            ),
+            StorageType(
+                R.string.storage_add_storage_ftp_server,
+                R.drawable.add_storage_folder_shared_icon_control_normal_24dp,
+                EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args())
+            ),
+            StorageType(
+                R.string.storage_add_storage_sftp_server,
+                R.drawable.add_storage_lock_icon_control_normal_24dp,
+                EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args())
+            ),
+            StorageType(
+                R.string.storage_add_storage_smb_server,
+                R.drawable.add_storage_lan_icon_control_normal_24dp,
+                AddLanSmbServerActivity::class.createIntent()
+            ),
+            StorageType(
+                R.string.storage_add_storage_webdav_server,
+                R.drawable.add_storage_language_icon_control_normal_24dp,
                 EditWebDavServerActivity::class.createIntent()
-                    .putArgs(EditWebDavServerFragment.Args()),
+                    .putArgs(EditWebDavServerFragment.Args())
+            ),
         )
     }
 }

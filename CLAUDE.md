@@ -136,6 +136,22 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   trash. Restore never overwrites (" (1)" is added), recreating the folder if needed. `Settings.TRASH_RETENTION_DAYS`
   (default 45, 0 = never) is applied at app start (`purgeExpiredTrash` in `AppInitializers.kt`). The image viewer's
   own delete is not covered. The app uses `java8.nio.file`, not `java.nio.file`.
+- pCloud (owner request 2026-12-19; `provider/pcloud/`, `storage/PCloudAccount.kt`, `PCloudSignIn*.kt`,
+  `PCloudRedirectActivity.kt`): native storage, scheme `pcloud://<userId>@<api host>/path`, "Add storage > pCloud". Sign-in
+  is pCloud's OAuth 2.0 "token" flow in the browser (client id `IAcczVD5D0Y` in `PCloudSignIn`, "Allow implicit grant").
+  Two redirect URIs must be registered in the owner's pCloud app: `http://localhost:38257/pcloud` (first choice: pCloud
+  answers a custom-scheme redirect with a plain link, which the owner's browser does not hand to apps, so for a few
+  minutes the app listens on 127.0.0.1:38257 and serves a page whose script posts the fragment back) and
+  `io.matriarch.files://pcloud` (fallback, `PCloudRedirectActivity`); the client secret is not
+  used and must never be put in the code. The token comes back in the URL fragment with `hostname` (only
+  api.pcloud.com or eapi.pcloud.com are accepted) and `uid`, is checked against a random `state`, and is kept in
+  `PCloudAccount` in `Settings.STORAGES` (no expiry). The client (`PCloudClient`) is path-based (`listfolder`, `stat`,
+  `getfilelink` + range GET, `uploadfile` multipart, `renamefile/folder`, `copyfile`, `createfolder`, `deletefile/folder`);
+  `PCloudAuthority` (host + user id) is what a path carries, not the token. Writes cannot be partial or streamed: output goes
+  to a temp file in the cache dir that is uploaded on close (so copy progress covers only the first half of an upload).
+  The "Add storage" list has an icon per entry (`add_storage_*_icon_control_normal_24dp`, `StorageType` in `AddStorageDialogFragment`).
+  Folder copy = create the folder (the job copies the children). `setTimes` is ignored (no API). Provider read via
+  `listfolder` fills `entryCache` so attribute reads do not call the server again. No trash, quota or file store yet.
 - Selection menu (owner request 2026-12-19): in selection mode the count is a circled number (`selectionCounter` in the
   overlay toolbar of `file_list_fragment_app_bar_include.xml`, no plain title) and tapping it opens select all / none /
   invert / by extension (`FileListFragment.showSelectionMenu`). Not tappable in a picker that takes one file. The
