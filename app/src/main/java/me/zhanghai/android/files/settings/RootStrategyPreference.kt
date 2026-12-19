@@ -10,7 +10,6 @@ import android.util.AttributeSet
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.preference.ListPreference
-import com.takisoft.preferencex.PreferenceFragmentCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.ui.MaterialPreferenceDialogFragmentCompat
@@ -51,19 +50,15 @@ class RootStrategyPreference : ListPreference {
         preferenceManager.showDialog(this)
     }
 
-    private fun superOnClick() {
+    internal fun superOnClick() {
         super.onClick()
     }
 
-    companion object {
-        init {
-            PreferenceFragmentCompat.registerPreferenceFragment(
-                RootStrategyPreference::class.java, DialogFragment::class.java
-            )
-        }
-    }
-
-    private class DialogFragment : MaterialPreferenceDialogFragmentCompat() {
+    /**
+     * The "jobs are running" question. It is shown by [me.zhanghai.android.files.ui.PreferenceFragmentCompat],
+     * not through PreferenceX's reflective registry, which could not instantiate it in release builds.
+     */
+    class ConfirmDialogFragment : MaterialPreferenceDialogFragmentCompat() {
         override fun onDialogClosed(positiveResult: Boolean) {
             val preference = preference as RootStrategyPreference
             preference.isAskingToConfirm = false
