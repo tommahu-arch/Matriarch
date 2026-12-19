@@ -56,7 +56,12 @@ Modified since December 2026:
 - The sort button offers eight sort orders with icons, as MiXplorer does (name A-Z/Z-A, size smaller/larger, date
   older/newer, type ascending/descending), then "Keep folders first" and "Only for this folder". The list/grid view
   buttons are gone: the file list is a list only for now.
-- The path bar's long-press menu offers copy path, open in new tab, open in new split view tab and add to bookmarks.
+- The path bar's long-press menu offers copy path, open in new tab, open in new split view tab, set as startup folder and add to bookmarks, with icons.
+- A trash: deleting moves files to a hidden `.matriarch-trash` folder on the same storage, with a Trash screen
+  in the drawer to restore or delete for good, and a "Permanent deletion" checkbox in the delete dialog. Items older
+  than 45 days (setting) are removed. Remote storage and archives are still deleted for good.
+- In selection mode the number of selected files is circled; tapping it offers select all, select none, invert
+  selection and select by extension.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

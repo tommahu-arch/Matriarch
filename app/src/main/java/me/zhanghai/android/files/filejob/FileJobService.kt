@@ -16,6 +16,7 @@ import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
+import me.zhanghai.android.files.trash.TrashFileJob
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.removeFirst
@@ -152,6 +153,10 @@ class FileJobService : Service() {
 
         fun delete(paths: List<Path>, context: Context) {
             startJob(DeleteFileJob(paths), context)
+        }
+
+        fun trash(paths: List<Path>, context: Context) {
+            startJob(TrashFileJob(paths), context)
         }
 
         fun move(sources: List<Path>, targetDirectory: Path, context: Context) {

@@ -114,16 +114,32 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `FileListAdapter` for files, not folders. The picker is `BookmarkIconPickerActivity` with `FileTypesContract`. The
   read-only built-in list is derived at runtime (`builtInExtensionsByIcon`: a hand-written list of common extensions
   plus what Android reports, grouped through `guessFromExtensionBuiltIn`), so it is approximate. The manifest
-  `<queries>` has a VIEW `*/*` intent so that the app chooser can list apps. Not applied to the grid's corner icon,
+  `<queries>` has VIEW `*/*` intents (plain, `content` and `file` scheme: most viewers declare a scheme, which the plain one
+  does not match) so that the app chooser can list apps; the chooser queries with sample `content://` and `file://` URIs
+  for the same reason. The screen has a search (extensions, types, app names, built-in group names). Not applied to the grid's corner icon,
   the file job conflict dialog or the properties screen.
 - Sort menu (owner request 2026-12-19, after MiXplorer): `action_view_sort` holds eight single-choice items (by + order,
   `sort_*_icon_control_normal_24dp` drawn by hand) and two checkables, folders first and only for this folder. List/grid
   items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so that
   grid can come back); the grid layout is untested since.
 - Breadcrumb long-press menu (owner request 2026-12-19): copy path, open in new tab, open in new split view tab
-  (`openInNewSplitTab`: opens the split view with that folder if closed, else adds a tab to the other pane), add to
-  bookmarks. "Open in new window" is gone from it (still in the overflow menu). The entry for File associations is in
+  (`openInNewSplitTab`: opens the split view with that folder if closed, else adds a tab to the other pane), set as
+  startup folder (writes `Settings.FILE_LIST_DEFAULT_DIRECTORY`, the same as Settings > Default directory), add to
+  bookmarks; all with icons (`setForceShowIcon`). "Open in new window" is gone from it (still in the overflow menu). The entry for File associations is in
   Settings > Behavior, last.
+- Trash (owner request 2026-12-19; `trash/Trash.kt`, `TrashFileJob.kt`, `TrashActivity.kt`, drawer item "Trash", below the bookmarks and followed by a separator): Android has no
+  trash for general files, so each storage volume gets a hidden `.matriarch-trash` (with `.nomedia`); an item is
+  renamed into `<id>/<name>` and described by `<id>.json` (original path, time, size; written first, deleted first).
+  Only local paths on a mounted volume can be trashed (not remote storage, archives, root-only paths, the trash itself
+  or a folder containing it); the delete dialog (`ConfirmDeleteFilesDialogFragment`) lists the files in a scrolling
+  list and has a "Permanent deletion" checkbox (ticked and disabled when something can't be trashed). Default is
+  trash. Restore never overwrites (" (1)" is added), recreating the folder if needed. `Settings.TRASH_RETENTION_DAYS`
+  (default 45, 0 = never) is applied at app start (`purgeExpiredTrash` in `AppInitializers.kt`). The image viewer's
+  own delete is not covered. The app uses `java8.nio.file`, not `java.nio.file`.
+- Selection menu (owner request 2026-12-19): in selection mode the count is a circled number (`selectionCounter` in the
+  overlay toolbar of `file_list_fragment_app_bar_include.xml`, no plain title) and tapping it opens select all / none /
+  invert / by extension (`FileListFragment.showSelectionMenu`). Not tappable in a picker that takes one file. The
+  overflow "Select all" stays. A long press on an item selects it also while selecting (upstream opened the file).
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

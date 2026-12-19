@@ -169,6 +169,12 @@ object Settings {
     val BOOKMARK_ICONS: SettingLiveData<Map<Long, String>> =
         ParcelValueSettingLiveData(R.string.pref_key_bookmark_icons, emptyMap())
 
+    /** Days after which what is in the trash is deleted for good; 0 for never. */
+    val TRASH_RETENTION_DAYS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_trash_retention_days, R.string.pref_default_value_trash_retention_days
+        )
+
     // The file association rules as JSON, see FileAssociations.
     val FILE_ASSOCIATIONS: SettingLiveData<String> =
         StringSettingLiveData(

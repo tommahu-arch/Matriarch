@@ -9,17 +9,26 @@
 
     <item
         android:id="@+id/action_copy_path"
+        android:icon="@drawable/copy_path_icon_control_normal_24dp"
         android:title="@string/file_list_breadcrumb_action_copy_path" />
 
     <item
         android:id="@+id/action_open_in_new_tab"
+        android:icon="@drawable/new_tab_icon_control_normal_24dp"
         android:title="@string/file_list_breadcrumb_action_open_in_new_tab" />
 
     <item
         android:id="@+id/action_open_in_new_split_tab"
+        android:icon="@drawable/split_view_icon_control_normal_24dp"
         android:title="@string/file_list_breadcrumb_action_open_in_new_split_tab" />
 
     <item
+        android:id="@+id/action_set_startup_folder"
+        android:icon="@drawable/home_icon_control_normal_24dp"
+        android:title="@string/file_list_breadcrumb_action_set_startup_folder" />
+
+    <item
         android:id="@+id/action_add_bookmark"
+        android:icon="@drawable/bookmark_icon_control_normal_24dp"
         android:title="@string/file_list_breadcrumb_action_add_bookmark" />
 </menu>

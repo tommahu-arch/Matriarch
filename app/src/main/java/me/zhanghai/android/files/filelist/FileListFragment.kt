@@ -62,6 +62,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.associations.FileAssociations
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
 import me.zhanghai.android.files.compat.setGroupDividerEnabledCompat
@@ -69,6 +70,7 @@ import me.zhanghai.android.files.compat.setOptionalIconsVisibleCompat
 import me.zhanghai.android.files.databinding.FileListFragmentAppBarIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentBinding
 import me.zhanghai.android.files.databinding.FileListPaneFragmentBinding
+import me.zhanghai.android.files.databinding.SelectByExtensionDialogBinding
 import me.zhanghai.android.files.databinding.FileListFragmentBottomBarIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentContentIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentIncludeBinding
@@ -827,6 +829,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 setShowHiddenFiles(!menuBinding.showHiddenFilesItem.isChecked)
                 true
             }
+            R.id.action_sort_show_hidden_files -> {
+                setShowHiddenFiles(!menuBinding.sortShowHiddenFilesItem.isChecked)
+                true
+            }
             R.id.action_share -> {
                 share()
                 true
@@ -1058,6 +1064,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         val showHiddenFiles = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
         menuBinding.showHiddenFilesItem.isChecked = showHiddenFiles
+        menuBinding.sortShowHiddenFilesItem.isChecked = showHiddenFiles
     }
 
     private fun share() {
@@ -1205,7 +1212,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         val pickOptions = viewModel.pickOptions
         if (pickOptions != null) {
-            overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
+            updateSelectionCounter(files.size, pickOptions.allowMultiple)
             overlayActionMode.setMenuResource(R.menu.file_list_pick)
             val menu = overlayActionMode.menu
             val isOpen = when (pickOptions.mode) {
@@ -1216,7 +1223,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_create).isVisible = !isOpen
             menu.findItem(R.id.action_select_all).isVisible = pickOptions.allowMultiple
         } else {
-            overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
+            updateSelectionCounter(files.size, true)
             overlayActionMode.setMenuResource(R.menu.file_list_select)
             val menu = overlayActionMode.menu
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
@@ -1260,6 +1267,76 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 }
             })
         }
+    }
+
+    // The number of selected files, circled, instead of a plain title; tapping it opens the menu.
+    private fun updateSelectionCounter(count: Int, hasMenu: Boolean) {
+        overlayActionMode.title = null
+        val counter = binding.overlayToolbar.findViewById<TextView>(R.id.selectionCounter)
+        counter.text = getString(R.string.file_list_select_title_format, count)
+        counter.contentDescription =
+            getString(R.string.file_list_selection_description_format, count)
+        counter.isClickable = hasMenu
+        counter.setOnClickListener(if (hasMenu) View.OnClickListener { showSelectionMenu(it) } else null)
+    }
+
+    private fun showSelectionMenu(anchor: View) {
+        val popupMenu = androidx.appcompat.widget.PopupMenu(requireContext(), anchor)
+        popupMenu.menu.add(0, SELECT_ALL_ID, 0, R.string.file_list_selection_all)
+            .setIcon(R.drawable.select_all_icon_control_normal_24dp)
+        popupMenu.menu.add(0, SELECT_NONE_ID, 1, R.string.file_list_selection_none)
+            .setIcon(R.drawable.select_none_icon_control_normal_24dp)
+        popupMenu.menu.add(0, INVERT_SELECTION_ID, 2, R.string.file_list_selection_invert)
+            .setIcon(R.drawable.select_invert_icon_control_normal_24dp)
+        popupMenu.menu.add(0, SELECT_BY_EXTENSION_ID, 3, R.string.file_list_selection_by_extension)
+            .setIcon(R.drawable.select_extension_icon_control_normal_24dp)
+        popupMenu.setForceShowIcon(true)
+        popupMenu.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                SELECT_ALL_ID -> selectAllFiles()
+                SELECT_NONE_ID -> viewModel.clearSelectedFiles()
+                INVERT_SELECTION_ID -> invertSelection()
+                SELECT_BY_EXTENSION_ID -> showSelectByExtensionDialog()
+            }
+            true
+        }
+        popupMenu.show()
+    }
+
+    private fun invertSelection() {
+        val selected = viewModel.selectedFiles
+        val inverted = fileItemSetOf()
+        for (file in adapter.selectableFiles()) {
+            if (file !in selected) {
+                inverted.add(file)
+            }
+        }
+        viewModel.replaceSelectedFiles(inverted)
+    }
+
+    private fun showSelectByExtensionDialog() {
+        val dialogBinding = SelectByExtensionDialogBinding.inflate(layoutInflater)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.file_list_selection_by_extension_title)
+            .setView(dialogBinding.root)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val extensions = FileAssociations
+                    .parseExtensions(dialogBinding.extensionsEdit.text.toString()).toSet()
+                val matching = fileItemSetOf()
+                for (file in adapter.selectableFiles()) {
+                    if (!file.attributes.isDirectory &&
+                        file.name.substringAfterLast('.', "").lowercase() in extensions) {
+                        matching.add(file)
+                    }
+                }
+                if (extensions.isEmpty() || matching.isEmpty()) {
+                    showToast(R.string.file_list_selection_by_extension_none)
+                } else {
+                    viewModel.selectFiles(matching, true)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun onOverlayActionModeMenuItemClicked(item: MenuItem): Boolean =
@@ -1340,8 +1417,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         ConfirmDeleteFilesDialogFragment.show(files, this)
     }
 
-    override fun deleteFiles(files: FileItemSet) {
-        FileJobService.delete(makePathListForJob(files), requireContext())
+    override fun deleteFiles(files: FileItemSet, permanent: Boolean) {
+        if (permanent) {
+            FileJobService.delete(makePathListForJob(files), requireContext())
+        } else {
+            FileJobService.trash(makePathListForJob(files), requireContext())
+        }
         viewModel.selectFiles(files, false)
     }
 
@@ -1764,6 +1845,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addBookmark(currentPath)
     }
 
+    // The "default directory" of Settings > Behavior, where the app opens when started.
+    override fun setStartupFolder(path: Path) {
+        Settings.FILE_LIST_DEFAULT_DIRECTORY.putValue(path)
+        showToast(
+            getString(
+                R.string.file_list_breadcrumb_startup_folder_set_format, path.toUserFriendlyString()
+            )
+        )
+    }
+
     override fun addBookmark(path: Path) {
         BookmarkDirectories.add(BookmarkDirectory(null, path))
         showToast(R.string.file_add_bookmark_success)
@@ -2012,6 +2103,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         private const val CLOSE_SPLIT_ID = 3
         private const val SWAP_PANES_ID = 4
         private const val EQUAL_SIZE_ID = 5
+        private const val SELECT_ALL_ID = 6
+        private const val SELECT_NONE_ID = 7
+        private const val INVERT_SELECTION_ID = 8
+        private const val SELECT_BY_EXTENSION_ID = 9
 
         private const val ACTION_VIEW_DOWNLOADS =
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
@@ -2127,6 +2222,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val sortTypeAscItem: MenuItem,
         val sortTypeDescItem: MenuItem,
         val sortDirectoriesFirstItem: MenuItem,
+        val sortShowHiddenFilesItem: MenuItem,
         val viewSortPathSpecificItem: MenuItem,
         val selectAllItem: MenuItem,
         val showHiddenFilesItem: MenuItem
@@ -2145,6 +2241,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     menu.findItem(R.id.action_sort_type_asc),
                     menu.findItem(R.id.action_sort_type_desc),
                     menu.findItem(R.id.action_sort_directories_first),
+                    menu.findItem(R.id.action_sort_show_hidden_files),
                     menu.findItem(R.id.action_view_sort_path_specific),
                     menu.findItem(R.id.action_select_all),
                     menu.findItem(R.id.action_show_hidden_files)

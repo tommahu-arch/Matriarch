@@ -44,7 +44,25 @@
                 android:background="?colorAppBarSurface"
                 android:visibility="gone"
                 app:navigationIcon="@drawable/close_icon_control_normal_24dp"
-                app:popupTheme="?actionBarPopupTheme" />
+                app:popupTheme="?actionBarPopupTheme">
+
+                <!-- The number of selected files, circled; tapping it opens the selection menu. -->
+                <TextView
+                    android:id="@+id/selectionCounter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/selection_counter_background"
+                    android:foreground="?selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:minWidth="36dp"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:textColor="?colorControlNormal"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </me.zhanghai.android.files.ui.OverlayToolbar>
         </FrameLayout>
 
         <LinearLayout

@@ -109,8 +109,14 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
 
     private fun updateIcon() {
         val context = requireContext()
-        val drawable = BookmarkIcons.load(context, icon)
-            ?: context.getDrawableCompat(R.drawable.directory_icon_white_24dp)
+        // The default is what the drawer shows for a bookmark without an icon of its own.
+        val defaultIconRes =
+            if (ScreenshotDirectory.isScreenshotDirectory(args.bookmarkDirectory.path)) {
+                R.drawable.screenshot_icon_white_24dp
+            } else {
+                R.drawable.directory_icon_white_24dp
+            }
+        val drawable = BookmarkIcons.load(context, icon) ?: context.getDrawableCompat(defaultIconRes)
         binding.iconImage.setImageDrawable(drawable)
         binding.iconImage.imageTintList = if (BookmarkIcons.isTinted(icon)) {
             ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorControlNormal))

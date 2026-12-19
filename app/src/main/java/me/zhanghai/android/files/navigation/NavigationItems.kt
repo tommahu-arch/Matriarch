@@ -31,6 +31,7 @@ import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
@@ -62,6 +63,8 @@ val navigationItems: List<NavigationItem?>
             if (lastOrNull() != null) {
                 add(null)
             }
+            add(trashItem)
+            add(null)
             addAll(menuItems)
         }
 
@@ -344,6 +347,12 @@ private class BookmarkDirectoryItem(
         return true
     }
 }
+
+private val trashItem: NavigationItem
+    get() = IntentMenuItem(
+        R.drawable.trash_icon_white_24dp, R.string.navigation_trash,
+        TrashActivity::class.createIntent()
+    )
 
 private val menuItems: List<NavigationItem>
     @Size(4)

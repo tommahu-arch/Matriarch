@@ -8,6 +8,7 @@ package me.zhanghai.android.files.associations
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.net.Uri
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -140,8 +141,15 @@ class EditFileAssociationDialogFragment : AppCompatDialogFragment() {
             ?: extension?.let { MimeType.guessFromExtensionBuiltIn(it) }
                 ?.takeIf { it != MimeType.GENERIC }?.value
             ?: MimeType.ANY.value
-        val intent = Intent(Intent.ACTION_VIEW).setType(mimeType)
-        val apps = packageManager.queryIntentActivities(intent, 0)
+        // Most viewers declare the content and file schemes, so an intent without a URI misses them.
+        val name = "sample.${extension ?: "bin"}"
+        val sampleUris = listOf(Uri.parse("content://sample/$name"), Uri.fromFile(java.io.File("/sample/$name")))
+        val apps = sampleUris
+            .flatMap {
+                packageManager.queryIntentActivities(
+                    Intent(Intent.ACTION_VIEW).setDataAndType(it, mimeType), 0
+                )
+            }
             .map { it.activityInfo.packageName }
             .distinct()
             .filter { it != context.packageName }
@@ -162,7 +170,12 @@ class EditFileAssociationDialogFragment : AppCompatDialogFragment() {
                         null
                     }
                 }
-                view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+                // App icons come in any size; all are drawn at 40 dp, and "Ask" gets a blank of the same size
+                // so that the names line up.
+                val size = (40 * resources.displayMetrics.density).toInt()
+                val sized = (icon ?: android.graphics.drawable.ColorDrawable(0)).mutate()
+                sized.setBounds(0, 0, size, size)
+                view.setCompoundDrawablesRelative(sized, null, null, null)
                 view.compoundDrawablePadding = (16 * resources.displayMetrics.density).toInt()
                 return view
             }

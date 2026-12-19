@@ -56,6 +56,15 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- Most viewers declare these schemes, which the intent above does not match. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="file" android:mimeType="*/*" />
+        </intent>
     </queries>
 
     <application
@@ -283,6 +292,12 @@
         <activity
             android:name="me.zhanghai.android.files.navigation.BookmarkIconPickerActivity"
             android:label="@string/bookmark_icon_picker_title"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.trash.TrashActivity"
+            android:label="@string/trash_title"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.MaterialFiles" />
 
         <activity

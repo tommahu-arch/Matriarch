@@ -22,6 +22,8 @@ import me.zhanghai.android.files.storage.SmbServerAuthenticator
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.storage.WebDavServerAuthenticator
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import java.util.Properties
 import me.zhanghai.android.files.provider.ftp.client.Client as FtpClient
@@ -38,7 +40,8 @@ val appInitializers = listOf(
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,
-    ::createNotificationChannels
+    ::createNotificationChannels,
+    ::purgeExpiredTrash
 )
 
 private fun disableHiddenApiChecks() {
@@ -73,6 +76,17 @@ private fun initializeLiveDataObjects() {
     // Force initialization of LiveData objects so that it won't happen on a background thread.
     StorageVolumeListLiveData.value
     Settings.FILE_LIST_DEFAULT_DIRECTORY.value
+}
+
+private fun purgeExpiredTrash() {
+    val days = Settings.TRASH_RETENTION_DAYS.valueCompat.toIntOrNull() ?: 0
+    AsyncTask.THREAD_POOL_EXECUTOR.execute {
+        try {
+            Trash.purgeExpired(days)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 }
 
 private fun initializeCustomTheme() {

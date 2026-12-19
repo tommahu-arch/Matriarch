@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
@@ -43,7 +44,7 @@ class FileAssociationsActivity : AppActivity() {
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         setTitle(R.string.settings_file_associations_title)
 
-        adapter = Adapter(::onRuleClicked, ::onBuiltInClicked)
+        adapter = Adapter(this, ::onRuleClicked, ::onBuiltInClicked)
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
         val builtIn = builtInExtensionsByIcon()
@@ -52,6 +53,16 @@ class FileAssociationsActivity : AppActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.file_associations, menu)
+        val searchView = menu.findItem(R.id.action_search).actionView as SearchView
+        searchView.queryHint = getString(R.string.file_associations_search_hint)
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String): Boolean = true
+
+            override fun onQueryTextChange(newText: String): Boolean {
+                adapter.setQuery(newText)
+                return true
+            }
+        })
         return true
     }
 
@@ -101,24 +112,60 @@ class FileAssociationsActivity : AppActivity() {
     )
 
     private class Adapter(
+        private val context: android.content.Context,
         private val onRule: (Int) -> Unit,
         private val onBuiltIn: (MimeTypeIcon) -> Unit
     ) : RecyclerView.Adapter<Adapter.ViewHolder>() {
         private var rows: List<Row> = emptyList()
+        private var rules: List<FileAssociation> = emptyList()
+        private var builtIn: Map<MimeTypeIcon, List<String>> = emptyMap()
+        private var query = ""
 
         fun submit(rules: List<FileAssociation>, builtIn: Map<MimeTypeIcon, List<String>>) {
+            this.rules = rules
+            this.builtIn = builtIn
+            rebuild()
+        }
+
+        fun setQuery(query: String) {
+            this.query = query.trim().removePrefix("*").removePrefix(".").lowercase()
+            rebuild()
+        }
+
+        // The search looks at extensions, types, app names and the names of the built-in groups.
+        private fun matches(vararg texts: String?): Boolean =
+            query.isEmpty() || texts.any { it?.lowercase()?.contains(query) == true }
+
+        private fun rebuild() {
             val list = mutableListOf<Row>()
-            list += Row(TYPE_HEADER, "")
+            val searching = query.isNotEmpty()
+            val shownRules = rules.withIndex().filter { (_, rule) ->
+                matches(
+                    *rule.extensions.toTypedArray(), rule.mimeType,
+                    rule.app?.let { appLabel(context, it) }, rule.app
+                )
+            }
+            val shownBuiltIn = builtIn.filter { (icon, extensions) ->
+                matches(builtInName(icon), icon.wholeType, *extensions.toTypedArray())
+            }
+            if (!searching || shownRules.isNotEmpty()) {
+                list += Row(TYPE_HEADER, "")
+            }
             if (rules.isEmpty()) {
                 list += Row(TYPE_NOTE, "")
             }
-            rules.forEachIndexed { index, rule ->
+            for ((index, rule) in shownRules) {
                 list += Row(TYPE_ITEM, rule.extensions.joinToString(", ") { ".$it" }, index = index, rule = rule)
             }
-            list += Row(TYPE_HEADER, "", index = 1)
-            for ((icon, extensions) in builtIn) {
+            if (!searching || shownBuiltIn.isNotEmpty()) {
+                list += Row(TYPE_HEADER, "", index = 1)
+            }
+            for ((icon, extensions) in shownBuiltIn) {
                 list += Row(TYPE_ITEM, builtInName(icon), builtIn = icon, subtitle = extensions.joinToString(", ") { ".$it" }
                     + (icon.wholeType?.let { "\n" + "$it/*" } ?: ""))
+            }
+            if (searching && shownRules.isEmpty() && shownBuiltIn.isEmpty()) {
+                list += Row(TYPE_NOTE, context.getString(R.string.file_associations_no_match))
             }
             rows = list
             @Suppress("NotifyDataSetChanged")
@@ -146,7 +193,9 @@ class FileAssociationsActivity : AppActivity() {
                 TYPE_HEADER -> view.findViewById<TextView>(R.id.headerText).setText(
                     if (row.index == 1) R.string.file_associations_built_in else R.string.file_associations_rules
                 )
-                TYPE_NOTE -> view.findViewById<TextView>(R.id.noteText).setText(R.string.file_associations_empty)
+                TYPE_NOTE -> view.findViewById<TextView>(R.id.noteText).apply {
+                    if (row.title.isEmpty()) setText(R.string.file_associations_empty) else text = row.title
+                }
                 else -> {
                     view.findViewById<TextView>(R.id.titleText).text = row.title
                     val subtitle = view.findViewById<TextView>(R.id.subtitleText)

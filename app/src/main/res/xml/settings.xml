@@ -128,5 +128,13 @@
         <me.zhanghai.android.files.settings.FileAssociationsPreference
             android:title="@string/settings_file_associations_title"
             android:summary="@string/settings_file_associations_summary" />
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_trash_retention_days"
+            android:title="@string/settings_trash_retention_title"
+            android:defaultValue="@string/pref_default_value_trash_retention_days"
+            android:entries="@array/settings_trash_retention_entries"
+            android:entryValues="@array/pref_entry_values_trash_retention_days"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 </PreferenceScreen>

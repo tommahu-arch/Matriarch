@@ -133,6 +133,11 @@ class FileListAdapter(
     }
 
     fun selectAllFiles() {
+        listener.selectFiles(selectableFiles(), true)
+    }
+
+    /** Every file of the list that can be selected now (a picker accepts only some). */
+    fun selectableFiles(): FileItemSet {
         val files = fileItemSetOf()
         for (index in 0..<itemCount) {
             val file = getItem(index)
@@ -140,7 +145,7 @@ class FileListAdapter(
                 files.add(file)
             }
         }
-        listener.selectFiles(files, true)
+        return files
     }
 
     private fun isFileSelectable(file: FileItem): Boolean {
@@ -265,12 +270,9 @@ class FileListAdapter(
                     selectFile(file)
                 }
             }
+            // Selects, also while already selecting (upstream opens the file then).
             setOnLongClickListener {
-                if (selectedFiles.isEmpty()) {
-                    selectFile(file)
-                } else {
-                    listener.openFile(file)
-                }
+                selectFile(file)
                 true
             }
         }
