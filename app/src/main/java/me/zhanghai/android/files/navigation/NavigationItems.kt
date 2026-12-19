@@ -376,7 +376,7 @@ private val menuItems: List<NavigationItem>
         )
     )
 
-/** Becomes a warning triangle when the last online check found an update or a vulnerability. */
+/** Becomes a (white, like the others) warning triangle when the last check found an update or a vulnerability. */
 private class DependenciesMenuItem : MenuItem(
     R.drawable.dependencies_icon_white_24dp, R.string.navigation_dependencies
 ) {
@@ -388,11 +388,8 @@ private class DependenciesMenuItem : MenuItem(
 
     override fun getIcon(context: Context): Drawable =
         context.getDrawableCompat(
-            if (hasWarning) R.drawable.warning_icon_amber_24dp else R.drawable.dependencies_icon_white_24dp
+            if (hasWarning) R.drawable.warning_icon_white_24dp else R.drawable.dependencies_icon_white_24dp
         )
-
-    override val isIconTinted: Boolean
-        get() = !hasWarning
 
     override fun onClick(listener: Listener) {
         listener.launchIntent(DependenciesActivity::class.createIntent())

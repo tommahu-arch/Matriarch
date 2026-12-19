@@ -66,7 +66,8 @@ class FileByteChannel(
         } catch (e: SMBRuntimeException) {
             throw e.toIOException()
         }
-        source.position(sourcePosition + bytesWritten)
+        // SMBJ 0.15.0 reports the number of bytes as a Long.
+        source.position(sourcePosition + bytesWritten.toInt())
     }
 
     @Throws(IOException::class)

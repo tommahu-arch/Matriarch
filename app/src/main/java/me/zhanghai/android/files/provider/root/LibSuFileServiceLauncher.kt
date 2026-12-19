@@ -66,11 +66,17 @@ object LibSuFileServiceLauncher {
                             // handle errors during shell creation.
                             suspendCancellableCoroutine<Unit> { continuation ->
                                 // Shell.getShell(GetShellCallback) doesn't allow handling errors.
-                                Shell.EXECUTOR.submit {
+                                // libsu 6 has a plain Executor here, which does not catch what
+                                // the task throws, so everything is reported through the continuation.
+                                Shell.EXECUTOR.execute {
                                     try {
                                         Shell.getShell()
                                         continuation.resume(Unit)
                                     } catch (e: NoShellException) {
+                                        continuation.resumeWithException(
+                                            RemoteFileSystemException(e)
+                                        )
+                                    } catch (e: Exception) {
                                         continuation.resumeWithException(
                                             RemoteFileSystemException(e)
                                         )
