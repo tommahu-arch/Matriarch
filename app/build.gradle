@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1028
-        versionName '0.0.28'
+        versionCode 1029
+        versionName '0.0.29'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -116,6 +116,7 @@ dependencies {
 
     implementation 'androidx.activity:activity-ktx:1.13.0'
     implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.biometric:biometric:1.4.0'
     implementation 'androidx.core:core-ktx:1.19.1'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
@@ -147,7 +148,7 @@ dependencies {
     }
     def bouncy_castle_version = '1.86'
     implementation "org.bouncycastle:bcprov-jdk15to18:$bouncy_castle_version"
-    implementation ('com.hierynomus:sshj:0.40.0') {
+    implementation ('com.hierynomus:sshj:0.50.0') {
         exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
         exclude group: 'org.bouncycastle', module: 'bcpkix-jdk18on'
     }

@@ -462,10 +462,6 @@
     <string name="storage_edit_sftp_server_name">이름</string>
     <string name="storage_edit_sftp_server_name_placeholder">호스트 이름 사용</string>
     <string name="storage_edit_sftp_server_authentication_type">인증</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>비밀번호</item>
-        <item>공개 키</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">사용자 이름</string>
     <string name="storage_edit_sftp_server_username_error_empty">사용자 이름을 입력하세요</string>
     <string name="storage_edit_sftp_server_password">비밀번호</string>

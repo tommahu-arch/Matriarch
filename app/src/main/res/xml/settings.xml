@@ -106,6 +106,12 @@
             android:defaultValue="@string/pref_default_value_date_format" />
 
         <SwitchPreferenceCompat
+            android:key="@string/pref_key_security_require_unlock"
+            android:title="@string/settings_security_require_unlock_title"
+            android:summary="@string/settings_security_require_unlock_summary"
+            android:defaultValue="@bool/pref_default_value_security_require_unlock" />
+
+        <SwitchPreferenceCompat
             android:key="@string/pref_key_dependency_check"
             android:title="@string/settings_dependency_check_title"
             android:summary="@string/settings_dependency_check_summary"

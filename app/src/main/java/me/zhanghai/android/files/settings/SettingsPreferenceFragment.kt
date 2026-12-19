@@ -7,7 +7,10 @@ package me.zhanghai.android.files.settings
 
 import android.os.Build
 import android.os.Bundle
+import androidx.preference.SwitchPreferenceCompat
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.security.CredentialGate
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -19,11 +22,34 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.settings)
 
+        setUpSecurityRequireUnlock()
+
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             localePreference.setApplicationLocalesPre33 = { locales ->
                 val activity = requireActivity() as SettingsActivity
                 activity.setApplicationLocalesPre33(locales)
+            }
+        }
+    }
+
+    /** Turning the fingerprint requirement on or off needs the fingerprint itself. */
+    private fun setUpSecurityRequireUnlock() {
+        val preference = preferenceScreen.findPreference<SwitchPreferenceCompat>(
+            getString(R.string.pref_key_security_require_unlock)
+        ) ?: return
+        preference.setOnPreferenceChangeListener { _, newValue ->
+            val turnOn = newValue == true
+            if (turnOn && !CredentialGate.isAvailable(requireContext())) {
+                showToast(R.string.settings_security_require_unlock_unavailable)
+                false
+            } else if (!turnOn && CredentialGate.isUnlocked) {
+                true
+            } else {
+                CredentialGate.authenticate(
+                    requireActivity(), getString(R.string.security_unlock_title)
+                ) { preference.isChecked = turnOn }
+                false
             }
         }
     }

@@ -12,6 +12,7 @@ import jcifs.context.SingletonContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.dependencies.DependencyCheck
+import me.zhanghai.android.files.security.migrateStoragesToSecureFile
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
@@ -41,6 +42,7 @@ val appInitializers = listOf(
     ::initializeCoil,
     ::initializeFileSystemProviders,
     ::upgradeApp,
+    ::migrateStoragesToSecureFile,
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,

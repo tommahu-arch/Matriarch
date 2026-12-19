@@ -554,10 +554,6 @@
     <string name="storage_edit_sftp_server_name">Назва</string>
     <string name="storage_edit_sftp_server_name_placeholder">Використовувати назву хоста</string>
     <string name="storage_edit_sftp_server_authentication_type">Автентифікація</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Пароль</item>
-        <item>Відкритий ключ</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Імʼя користувача</string>
     <string name="storage_edit_sftp_server_username_error_empty">Уведіть імʼя користувача</string>
     <string name="storage_edit_sftp_server_password">Пароль</string>

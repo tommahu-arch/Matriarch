@@ -27,6 +27,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.sftp.client.Authority
 import me.zhanghai.android.files.provider.sftp.client.PasswordAuthentication
 import me.zhanghai.android.files.provider.sftp.client.PublicKeyAuthentication
+import me.zhanghai.android.files.security.SftpPassphrases
 import me.zhanghai.android.files.ui.UnfilteredArrayAdapter
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -157,6 +158,7 @@ class EditSftpServerFragment : Fragment() {
                         authenticationType = AuthenticationType.PUBLIC_KEY
                         binding.privateKeyEdit.setText(authentication.privateKey)
                         binding.privateKeyPasswordEdit.setText(authentication.privateKeyPassword)
+                        binding.askPassphraseCheck.isChecked = SftpPassphrases.isAsking(server.id)
                     }
                 }
                 binding.pathEdit.setText(server.relativePath)
@@ -237,8 +239,27 @@ class EditSftpServerFragment : Fragment() {
 
     private fun saveOrAdd() {
         val server = getServerOrSetError() ?: return
-        Storages.addOrReplace(server)
+        store(server)
         finish()
+    }
+
+    /** Stores [server]; with "ask for the passphrase", the passphrase itself is not stored. */
+    private fun store(server: SftpServer) {
+        val authentication = server.authentication
+        val ask = authentication is PublicKeyAuthentication && binding.askPassphraseCheck.isChecked
+        SftpPassphrases.setAsking(server.id, ask)
+        if (ask) {
+            authentication as PublicKeyAuthentication
+            authentication.privateKeyPassword?.let { SftpPassphrases.remember(server.id, it) }
+            Storages.addOrReplace(
+                SftpServer(
+                    server.id, server.customName, server.authority,
+                    PublicKeyAuthentication(authentication.privateKey, null), server.relativePath
+                )
+            )
+        } else {
+            Storages.addOrReplace(server)
+        }
     }
 
     private fun connectAndAdd() {
@@ -259,7 +280,7 @@ class EditSftpServerFragment : Fragment() {
                 binding.removeOrAddButton.isEnabled = !isConnecting
             }
             is ActionState.Success -> {
-                Storages.addOrReplace(state.argument)
+                store(state.argument)
                 finish()
             }
             is ActionState.Error -> {
@@ -272,6 +293,7 @@ class EditSftpServerFragment : Fragment() {
     }
 
     private fun remove() {
+        SftpPassphrases.setAsking(args.server!!.id, false)
         Storages.remove(args.server!!)
         finish()
     }

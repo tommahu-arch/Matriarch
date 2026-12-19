@@ -404,10 +404,6 @@
     <string name="storage_edit_sftp_server_name">Ad</string>
     <string name="storage_edit_sftp_server_name_placeholder">Hostname`i kullan</string>
     <string name="storage_edit_sftp_server_authentication_type">Doğrulama</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Şifre</item>
-        <item>Genel anahtar</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Kullanıcı adı</string>
     <string name="storage_edit_sftp_server_username_error_empty">Bir kullanıcı adı gir</string>
     <string name="storage_edit_sftp_server_password">Şifre</string>

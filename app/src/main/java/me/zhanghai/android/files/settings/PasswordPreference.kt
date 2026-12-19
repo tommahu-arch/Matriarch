@@ -11,6 +11,7 @@ import android.util.AttributeSet
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import com.takisoft.preferencex.EditTextPreference
+import me.zhanghai.android.files.security.SecretBox
 import androidx.preference.EditTextPreference as AndroidXEditTextPreference
 
 class PasswordPreference : EditTextPreference {
@@ -28,6 +29,23 @@ class PasswordPreference : EditTextPreference {
         @AttrRes defStyleAttr: Int,
         @StyleRes defStyleRes: Int
     ) : super(context, attrs, defStyleAttr, defStyleRes)
+
+    // The password is kept encrypted with the Keystore key; the value shown and edited is plain.
+    override fun persistString(value: String?): Boolean =
+        super.persistString(if (value.isNullOrEmpty()) value else SecretBox.encryptString(value))
+
+    override fun getPersistedString(defaultReturnValue: String?): String? {
+        val stored = super.getPersistedString(defaultReturnValue)
+        if (stored == null || !SecretBox.isEncrypted(stored)) {
+            return stored
+        }
+        return try {
+            SecretBox.decryptString(stored)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            defaultReturnValue
+        }
+    }
 
     init {
         if (summaryProvider is AndroidXEditTextPreference.SimpleSummaryProvider) {

@@ -492,10 +492,6 @@
     <string name="storage_edit_sftp_server_name">Naam</string>
     <string name="storage_edit_sftp_server_name_placeholder">Hostnaam gebruiken</string>
     <string name="storage_edit_sftp_server_authentication_type">Authenticatie</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Wachtwoord</item>
-        <item>Publieke sleutel</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Gebruikersnaam</string>
     <string name="storage_edit_sftp_server_username_error_empty">Voer een gebruikersnaam in</string>
     <string name="storage_edit_sftp_server_password">Wachtwoord</string>

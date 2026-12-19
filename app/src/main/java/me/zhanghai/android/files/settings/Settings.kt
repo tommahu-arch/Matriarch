@@ -24,10 +24,15 @@ import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.theme.night.NightMode
 
 object Settings {
+    /** The settings file that is excluded from backups; its name is also in the backup rules. */
+    const val SECURE_FILE_SUFFIX = "secure"
+
     val STORAGES: SettingLiveData<List<Storage>> =
+        // Holds passwords, private keys and tokens: encrypted, and in a file of its own that is
+        // left out of backups (see res/xml/backup_rules.xml).
         ParcelValueSettingLiveData(
-            R.string.pref_key_storages,
-            listOf(FileSystemRoot(null, true), PrimaryStorageVolume(null, true))
+            SECURE_FILE_SUFFIX, R.string.pref_key_storages, null,
+            listOf(FileSystemRoot(null, true), PrimaryStorageVolume(null, true)), true
         )
 
     val FILE_LIST_DEFAULT_DIRECTORY: SettingLiveData<Path> =
@@ -76,7 +81,7 @@ object Settings {
         )
 
     val FTP_SERVER_PASSWORD: SettingLiveData<String> =
-        StringSettingLiveData(
+        EncryptedStringSettingLiveData(
             R.string.pref_key_ftp_server_password, R.string.pref_default_value_empty
         )
 
@@ -222,6 +227,18 @@ object Settings {
     val CHECKSUM_ALGORITHM: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_checksum_algorithm, R.string.pref_default_value_checksum_algorithm
+        )
+
+    /** Whether saved credentials need the fingerprint (or screen lock) to be used or edited. */
+    val SECURITY_REQUIRE_UNLOCK: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_security_require_unlock, R.bool.pref_default_value_security_require_unlock
+        )
+
+    /** Ids of the SFTP servers that ask for the private key's passphrase instead of storing it. */
+    val SFTP_ASK_PASSPHRASE: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(
+            R.string.pref_key_sftp_ask_passphrase, R.array.pref_default_value_sftp_ask_passphrase
         )
 
     /** Whether the libraries are looked up online in the background, at most once a day. */

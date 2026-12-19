@@ -14,6 +14,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.webdav.client.Authentication
 import me.zhanghai.android.files.provider.webdav.client.Authority
 import me.zhanghai.android.files.provider.webdav.createWebDavRootPath
+import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
 import kotlin.random.Random
@@ -48,5 +49,7 @@ class WebDavServer(
         get() = authority.createWebDavRootPath().resolve(relativePath)
 
     override fun createEditIntent(): Intent =
-        EditWebDavServerActivity::class.createIntent().putArgs(EditWebDavServerFragment.Args(this))
+        CredentialGate.protect(
+            EditWebDavServerActivity::class.createIntent().putArgs(EditWebDavServerFragment.Args(this))
+        )
 }

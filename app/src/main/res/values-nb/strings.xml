@@ -492,10 +492,6 @@
     <string name="storage_edit_sftp_server_name">Navn</string>
     <string name="storage_edit_sftp_server_name_placeholder">Bruk vertsnavn</string>
     <string name="storage_edit_sftp_server_authentication_type">Autentisering</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Passord</item>
-        <item>Offentlig nøkkel</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Brukernavn</string>
     <string name="storage_edit_sftp_server_username_error_empty">Skriv inn et brukernavn</string>
     <string name="storage_edit_sftp_server_password">Passord</string>

@@ -460,10 +460,6 @@
     <string name="storage_edit_sftp_server_name">Nama</string>
     <string name="storage_edit_sftp_server_name_placeholder">Gunakan nama hos</string>
     <string name="storage_edit_sftp_server_authentication_type">Otentikasi</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Sandi</item>
-        <item>Kunci publik</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Nama pengguna</string>
     <string name="storage_edit_sftp_server_username_error_empty">Masukkan nama pengguna</string>
     <string name="storage_edit_sftp_server_password">Sandi</string>

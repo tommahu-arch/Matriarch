@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<!-- Android 11 and older: Auto Backup and adb backup. -->
+<full-backup-content>
+    <!-- The saved servers: passwords, private keys and tokens. Encrypted with a key that stays in this
+         phone's Keystore, so a restored copy would be of no use anyway. -->
+    <exclude domain="sharedpref" path="io.matriarch.files_preferences_secure.xml" />
+</full-backup-content>

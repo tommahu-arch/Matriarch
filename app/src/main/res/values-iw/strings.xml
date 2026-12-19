@@ -524,10 +524,6 @@
     <string name="storage_edit_sftp_server_name">שם</string>
     <string name="storage_edit_sftp_server_name_placeholder">השתמש בשם מארח</string>
     <string name="storage_edit_sftp_server_authentication_type">אימות</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>סיסמה</item>
-        <item>מפתח ציבורי</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">שם משתמש</string>
     <string name="storage_edit_sftp_server_username_error_empty">הזנת שם משתמש</string>
     <string name="storage_edit_sftp_server_password">סיסמה</string>

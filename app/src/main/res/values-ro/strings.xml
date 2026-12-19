@@ -463,10 +463,6 @@
     <string name="storage_edit_sftp_server_name">Nume</string>
     <string name="storage_edit_sftp_server_name_placeholder">Folosește nume de gazdă</string>
     <string name="storage_edit_sftp_server_authentication_type">Autentificare</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Parolă</item>
-        <item>Cheie publică</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Nume de utilizator</string>
     <string name="storage_edit_sftp_server_username_error_empty">Introdu un nume de utilizator</string>
     <string name="storage_edit_sftp_server_password">Parolă</string>

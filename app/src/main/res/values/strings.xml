@@ -655,7 +655,7 @@
     <string name="storage_edit_sftp_server_authentication_type">Authentication</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Password</item>
-        <item>Public key</item>
+        <item>Key authentication</item>
     </string-array>
     <string name="storage_edit_sftp_server_username">Username</string>
     <string name="storage_edit_sftp_server_username_error_empty">Enter a username</string>
@@ -1085,4 +1085,18 @@
     <string name="dependencies_detail_open">Open on Maven Central</string>
     <string name="settings_dependency_check_title">Check software dependencies online</string>
     <string name="settings_dependency_check_summary">Looks up newer versions (Maven repositories) and known vulnerabilities (osv.dev) once a day. Only library names and versions are sent. The drawer entry shows a warning when something needs action.</string>
+
+    <string name="security_unlock_title">Unlock saved credentials</string>
+    <string name="security_unlock_subtitle">Use your fingerprint or screen lock</string>
+    <string name="security_passphrase_title_format">Passphrase for %1$s</string>
+    <string name="security_host_key_new_title">New SSH server</string>
+    <string name="security_host_key_new_message_format">First connection to %1$s.\n\nThe server\'s %2$s key has the fingerprint\n%3$s\n\nTrust it only if it matches what the server\'s administrator gave you.</string>
+    <string name="security_host_key_trust">Trust</string>
+    <string name="security_host_key_changed_title">WARNING: server key changed</string>
+    <string name="security_host_key_changed_message_format">The %2$s key of %1$s is not the one remembered. Someone may be impersonating the server, or it was reinstalled.\n\nRemembered:\n%3$s\n\nPresented now:\n%4$s</string>
+    <string name="security_host_key_trust_new">Trust new key</string>
+    <string name="storage_edit_sftp_server_ask_passphrase">Ask for the passphrase each time instead of storing it</string>
+    <string name="settings_security_require_unlock_title">Require fingerprint for saved credentials</string>
+    <string name="settings_security_require_unlock_summary">Passwords, private keys and tokens of saved servers can be used or edited only after the fingerprint or screen lock, valid for 5 minutes of use.</string>
+    <string name="settings_security_require_unlock_unavailable">Set up a fingerprint or screen lock in the system settings first</string>
 </resources>

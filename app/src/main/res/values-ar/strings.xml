@@ -612,10 +612,6 @@
     <string name="storage_edit_sftp_server_name">الاسم</string>
     <string name="storage_edit_sftp_server_name_placeholder">استخدم اسم المضيف</string>
     <string name="storage_edit_sftp_server_authentication_type">الاستيثاق</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>كلمة السر</item>
-        <item>مفتاح عام</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">اسم المستخدم</string>
     <string name="storage_edit_sftp_server_username_error_empty">أدخل اسم مستخدم</string>
     <string name="storage_edit_sftp_server_password">كلمة السر</string>

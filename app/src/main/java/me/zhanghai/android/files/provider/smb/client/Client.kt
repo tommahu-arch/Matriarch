@@ -591,6 +591,7 @@ object Client {
 
     @Throws(ClientException::class)
     private fun getSession(authority: Authority): Session {
+        authenticator.ensureAccess(authority)
         synchronized(sessions) {
             var session = sessions[authority]
             if (session != null) {

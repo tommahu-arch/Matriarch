@@ -44,6 +44,7 @@ object Client {
 
     @Throws(IOException::class)
     private fun acquireClient(authority: Authority): FTPClient {
+        authenticator.ensureAccess(authority)
         while (true) {
             val client = acquireClientUnchecked(authority) ?: break
             if (!client.isConnected) {

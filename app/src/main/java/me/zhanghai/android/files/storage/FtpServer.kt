@@ -13,6 +13,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.ftp.client.Authority
 import me.zhanghai.android.files.provider.ftp.createFtpRootPath
+import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
 import kotlin.random.Random
@@ -47,5 +48,7 @@ class FtpServer(
         get() = authority.createFtpRootPath().resolve(relativePath)
 
     override fun createEditIntent(): Intent =
-        EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args(this))
+        CredentialGate.protect(
+            EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args(this))
+        )
 }

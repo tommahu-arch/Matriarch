@@ -23,6 +23,9 @@ Modified since December 2026:
 - The date format dialog previews the current date and time as you type.
 - Custom colors: replace the background, panels, highlight, accent, text and secondary text colours generated from the theme colour, separately for the dark and the light theme.
 - Font (system families) and text size settings: an overall size (80–150%) plus separate sizes (60–130%) for file names, the date and size line, and the drawer captions, on a "Text sizes" screen.
+- Credentials: saved servers are encrypted with an Android Keystore key and kept out of backups; optional fingerprint
+  requirement for saved credentials; SFTP can ask for the key's passphrase each time; SFTP host keys are checked (trust on
+  first use, warning when a key changes).
 - "Software dependencies" in the drawer: every library compiled in, with the built-in and the newest version online, and a
   status (up to date, update, held back, vulnerable, obsolete); the drawer icon turns into a warning when something needs
   action. The lookup (Maven repositories, osv.dev) can be switched off in the settings.

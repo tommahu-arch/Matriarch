@@ -411,10 +411,6 @@
     <string name="storage_edit_sftp_server_name">Nimi</string>
     <string name="storage_edit_sftp_server_name_placeholder">Käytä isäntänimeä</string>
     <string name="storage_edit_sftp_server_authentication_type">Tunnistautuminen</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Salasana</item>
-        <item>Julkinen avain</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Käyttäjänimi</string>
     <string name="storage_edit_sftp_server_username_error_empty">Syötä käyttäjänimi</string>
     <string name="storage_edit_sftp_server_password">Salasana</string>

@@ -13,6 +13,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.smb.client.Authority
 import me.zhanghai.android.files.provider.smb.createSmbRootPath
+import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
 import kotlin.random.Random
@@ -47,5 +48,7 @@ class SmbServer(
         get() = authority.createSmbRootPath().resolve(relativePath)
 
     override fun createEditIntent(): Intent =
-        EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args(this))
+        CredentialGate.protect(
+            EditSmbServerActivity::class.createIntent().putArgs(EditSmbServerFragment.Args(this))
+        )
 }

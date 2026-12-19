@@ -484,10 +484,6 @@
     <string name="storage_edit_sftp_server_name">Pavadinimas</string>
     <string name="storage_edit_sftp_server_name_placeholder">Naudoti serverio vardą</string>
     <string name="storage_edit_sftp_server_authentication_type">Autentifikacija</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Slaptažodis</item>
-        <item>Viešas raktas</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Naudotojo vardas</string>
     <string name="storage_edit_sftp_server_username_error_empty">Įvesti naudotojo vardą</string>
     <string name="storage_edit_sftp_server_password">Slaptažodis</string>

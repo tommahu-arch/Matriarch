@@ -524,10 +524,6 @@
     <string name="storage_edit_sftp_server_name">Nom</string>
     <string name="storage_edit_sftp_server_name_placeholder">Utiliser le nom d\'hôte</string>
     <string name="storage_edit_sftp_server_authentication_type">Authentification</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Mot de passe</item>
-        <item>Clé publique</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Nom d\'utilisateur</string>
     <string name="storage_edit_sftp_server_username_error_empty">Entrer un nom d\'utilisateur</string>
     <string name="storage_edit_sftp_server_password">Mot de passe</string>

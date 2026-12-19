@@ -492,10 +492,6 @@
     <string name="storage_edit_sftp_server_name">Име</string>
     <string name="storage_edit_sftp_server_name_placeholder">Използване на името на машина</string>
     <string name="storage_edit_sftp_server_authentication_type">Удостоверяване</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Парола</item>
-        <item>Явен ключ</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Потребител</string>
     <string name="storage_edit_sftp_server_username_error_empty">Въведете потребителско име</string>
     <string name="storage_edit_sftp_server_password">Парола</string>

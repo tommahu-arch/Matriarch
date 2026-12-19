@@ -492,10 +492,6 @@
     <string name="storage_edit_sftp_server_name">Navn</string>
     <string name="storage_edit_sftp_server_name_placeholder">Brug værtsnavn</string>
     <string name="storage_edit_sftp_server_authentication_type">Godkendelse</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Adgangskode</item>
-        <item>Offentlig nøgle</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Brugernavn</string>
     <string name="storage_edit_sftp_server_username_error_empty">Indtast et brugernavn</string>
     <string name="storage_edit_sftp_server_password">Adgangskode</string>

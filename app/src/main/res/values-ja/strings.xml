@@ -462,10 +462,6 @@
     <string name="storage_edit_sftp_server_name">名前</string>
     <string name="storage_edit_sftp_server_name_placeholder">ホスト名を使用する</string>
     <string name="storage_edit_sftp_server_authentication_type">認証</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>パスワード</item>
-        <item>公開鍵</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">ユーザー名</string>
     <string name="storage_edit_sftp_server_username_error_empty">ユーザー名を入力してください</string>
     <string name="storage_edit_sftp_server_password">パスワード</string>

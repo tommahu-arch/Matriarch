@@ -492,10 +492,6 @@
     <string name="storage_edit_sftp_server_name">Όνομα</string>
     <string name="storage_edit_sftp_server_name_placeholder">Χρήση ονόματος υπολογιστή</string>
     <string name="storage_edit_sftp_server_authentication_type">Αυθεντικοποίηση</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Κωδικός</item>
-        <item>Δημόσιο κλειδί</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Όνομα χρήστη</string>
     <string name="storage_edit_sftp_server_username_error_empty">Εισάγετε ένα όνομα χρήστη</string>
     <string name="storage_edit_sftp_server_password">Κωδικός</string>

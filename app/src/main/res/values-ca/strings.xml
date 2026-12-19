@@ -436,10 +436,6 @@
     <string name="storage_edit_sftp_server_name">Nom</string>
     <string name="storage_edit_sftp_server_name_placeholder">Usa el nom d\'amfitrió</string>
     <string name="storage_edit_sftp_server_authentication_type">Autenticació</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Contrasenya</item>
-        <item>Clau pública</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Nom d\'usuari</string>
     <string name="storage_edit_sftp_server_username_error_empty">Introduïu un nom d\'usuari</string>
     <string name="storage_edit_sftp_server_password">Contrasenya</string>

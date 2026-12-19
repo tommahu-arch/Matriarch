@@ -6,5 +6,8 @@
 package me.zhanghai.android.files.provider.smb.client
 
 interface Authenticator {
+    /** Called before every use of a connection; throws if the user must unlock saved credentials. */
+    fun ensureAccess(authority: Authority) {}
+
     fun getPassword(authority: Authority): String?
 }

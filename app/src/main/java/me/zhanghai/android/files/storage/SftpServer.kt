@@ -14,6 +14,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.sftp.client.Authentication
 import me.zhanghai.android.files.provider.sftp.client.Authority
 import me.zhanghai.android.files.provider.sftp.createSftpRootPath
+import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
 import kotlin.random.Random
@@ -48,5 +49,7 @@ class SftpServer(
         get() = authority.createSftpRootPath().resolve(relativePath)
 
     override fun createEditIntent(): Intent =
-        EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args(this))
+        CredentialGate.protect(
+            EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args(this))
+        )
 }

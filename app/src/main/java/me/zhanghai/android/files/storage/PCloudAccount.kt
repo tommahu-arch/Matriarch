@@ -14,6 +14,7 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.pcloud.PCloudAuthority
 import me.zhanghai.android.files.provider.pcloud.createPCloudRootPath
+import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.putArgs
@@ -50,14 +51,19 @@ class PCloudAccount(
         get() = authority.createPCloudRootPath()
 
     override fun createEditIntent(): Intent =
-        EditPCloudAccountDialogActivity::class.createIntent()
-            .putArgs(EditPCloudAccountDialogFragment.Args(this))
+        CredentialGate.protect(
+            EditPCloudAccountDialogActivity::class.createIntent()
+                .putArgs(EditPCloudAccountDialogFragment.Args(this))
+        )
 
     companion object {
         /** The access token of the account, for [me.zhanghai.android.files.provider.pcloud]. */
-        fun findToken(authority: PCloudAuthority): String? =
-            Settings.STORAGES.valueCompat
+        fun findToken(authority: PCloudAuthority): String? {
+            val account = Settings.STORAGES.valueCompat
                 .firstOrNull { it is PCloudAccount && it.authority == authority }
-                ?.let { (it as PCloudAccount).token }
+                    as PCloudAccount? ?: return null
+            CredentialGate.ensureUnlocked()
+            return account.token
+        }
     }
 }

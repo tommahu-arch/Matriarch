@@ -422,10 +422,6 @@
     <string name="storage_edit_sftp_server_name">نام</string>
     <string name="storage_edit_sftp_server_name_placeholder">استفاده از نام میزبان</string>
     <string name="storage_edit_sftp_server_authentication_type">احراز هویت</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>گذرواژه</item>
-        <item>کلید عمومی</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">نام کاربری</string>
     <string name="storage_edit_sftp_server_username_error_empty">یک نام کاربری وارد کنید</string>
     <string name="storage_edit_sftp_server_password">گذرواژه</string>

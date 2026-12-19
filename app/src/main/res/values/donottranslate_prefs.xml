@@ -93,6 +93,10 @@
     </string-array>
     <string name="pref_key_checksum_algorithm">key_checksum_generate_algorithm</string>
     <string name="pref_default_value_checksum_algorithm">SHA256</string>
+    <string name="pref_key_security_require_unlock">key_security_require_unlock</string>
+    <bool name="pref_default_value_security_require_unlock">false</bool>
+    <string name="pref_key_sftp_ask_passphrase">key_sftp_ask_passphrase</string>
+    <string-array name="pref_default_value_sftp_ask_passphrase" />
     <string name="pref_key_dependency_check">key_dependency_check</string>
     <bool name="pref_default_value_dependency_check">true</bool>
     <string name="pref_key_checksum_algorithms">key_checksum_algorithms</string>

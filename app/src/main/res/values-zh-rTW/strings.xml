@@ -461,10 +461,6 @@
     <string name="storage_edit_sftp_server_name">名稱</string>
     <string name="storage_edit_sftp_server_name_placeholder">使用主機名稱</string>
     <string name="storage_edit_sftp_server_authentication_type">驗證</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>密碼</item>
-        <item>公開金鑰</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">使用者名稱</string>
     <string name="storage_edit_sftp_server_username_error_empty">輸入使用者名稱</string>
     <string name="storage_edit_sftp_server_password">密碼</string>

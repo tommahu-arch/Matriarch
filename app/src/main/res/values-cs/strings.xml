@@ -546,10 +546,6 @@
     <string name="storage_edit_sftp_server_name">Název</string>
     <string name="storage_edit_sftp_server_name_placeholder">Použít název hostitele</string>
     <string name="storage_edit_sftp_server_authentication_type">Ověření</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Heslo</item>
-        <item>Veřejný klíč</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Uživatelské jméno</string>
     <string name="storage_edit_sftp_server_username_error_empty">Vložit uživatelské jméno</string>
     <string name="storage_edit_sftp_server_password">Heslo</string>

@@ -494,10 +494,6 @@
     <string name="storage_edit_sftp_server_name">Nafn</string>
     <string name="storage_edit_sftp_server_name_placeholder">Nota vélarheiti</string>
     <string name="storage_edit_sftp_server_authentication_type">Auðkenning</string>
-    <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>Lykilorð</item>
-        <item>Dreifilykill</item>
-    </string-array>
     <string name="storage_edit_sftp_server_username">Notandanafn</string>
     <string name="storage_edit_sftp_server_username_error_empty">Settu inn notandanafn</string>
     <string name="storage_edit_sftp_server_password">Lykilorð</string>
