@@ -113,10 +113,10 @@
     </notice>
 
     <notice>
-        <name>Insetter</name>
-        <url>https://github.com/chrisbanes/insetter</url>
-        <copyright>Copyright 2019 Google LLC</copyright>
-        <license>Apache Software License 2.0</license>
+        <name>slf4j-android</name>
+        <url>https://github.com/nomis/slf4j-android</url>
+        <copyright>Copyright Simon Arlott and contributors</copyright>
+        <license>MIT License</license>
     </notice>
 
     <notice>

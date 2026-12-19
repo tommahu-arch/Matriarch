@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1031
-        versionName '0.0.31'
+        versionCode 1032
+        versionName '0.0.32'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -173,8 +173,6 @@ dependencies {
     // LicensesDialog 2.2.0 pulls in androidx.webkit and used to use setForceDark() instead of correctly
     // setting colors; updated on 2026-12-19 to see whether the dialog looks right in dark mode.
     implementation 'de.psdev.licensesdialog:licensesdialog:2.2.0'
-    // dev.chrisbanesinsetter:insetter:0.6.0 makes inset unstable when entering immersive.
-    implementation 'dev.chrisbanes:insetter-ktx:0.3.1'
     implementation 'dev.rikka.rikkax.preference:simplemenu-preference:1.0.3'
     def shizuku_version = '13.1.5'
     implementation "dev.rikka.shizuku:api:$shizuku_version"
@@ -204,8 +202,8 @@ dependencies {
             because 'dcerpc depends on 3.4, which is vulnerable'
         }
     }
-    // Also a dependency of jCIFS-NG.
-    implementation 'org.slf4j:slf4j-android:1.7.36'
+    // The binding for SLF4J 2 (what SSHJ and jCIFS-NG log through); slf4j-android 1.7.36 does not work with it.
+    implementation 'uk.uuid.slf4j:slf4j-android:2.0.20-0'
 
 }
 
@@ -213,7 +211,6 @@ dependencies {
 // (assets/dependencies.json). Versions held back on purpose are given a reason here; it is shown on the
 // screen and keeps them from raising the warning in the drawer.
 def pinnedDependencies = [
-        'dev.chrisbanes:insetter-ktx'             : 'insetter 0.6.0 makes insets unstable when entering immersive mode',
 ]
 def dependencyAssetsDir = layout.buildDirectory.dir('generated/dependencyAssets')
 def generateDependencyList = tasks.register('generateDependencyList') {
