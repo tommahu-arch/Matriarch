@@ -9,7 +9,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <rikka.preference.SimpleMenuPreference
+    <ListPreference
         android:key="@string/pref_key_text_size"
         android:title="@string/settings_text_sizes_overall_title"
         android:defaultValue="@string/pref_default_value_text_size"
@@ -17,7 +17,7 @@
         android:entryValues="@array/pref_entry_values_text_size"
         app:useSimpleSummaryProvider="true" />
 
-    <rikka.preference.SimpleMenuPreference
+    <ListPreference
         android:key="@string/pref_key_file_name_text_size"
         android:title="@string/settings_file_name_text_size_title"
         android:defaultValue="@string/pref_default_value_element_text_size"
@@ -25,7 +25,7 @@
         android:entryValues="@array/pref_entry_values_element_text_size"
         app:useSimpleSummaryProvider="true" />
 
-    <rikka.preference.SimpleMenuPreference
+    <ListPreference
         android:key="@string/pref_key_file_details_text_size"
         android:title="@string/settings_file_details_text_size_title"
         android:defaultValue="@string/pref_default_value_element_text_size"
@@ -33,7 +33,7 @@
         android:entryValues="@array/pref_entry_values_element_text_size"
         app:useSimpleSummaryProvider="true" />
 
-    <rikka.preference.SimpleMenuPreference
+    <ListPreference
         android:key="@string/pref_key_drawer_caption_text_size"
         android:title="@string/settings_drawer_caption_text_size_title"
         android:defaultValue="@string/pref_default_value_drawer_caption_text_size"

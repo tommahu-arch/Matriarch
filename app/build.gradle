@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1034
-        versionName '0.0.34'
+        versionCode 1035
+        versionName '0.0.35'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -171,7 +171,6 @@ dependencies {
     // LicensesDialog 2.2.0 pulls in androidx.webkit and used to use setForceDark() instead of correctly
     // setting colors; updated on 2026-12-19 to see whether the dialog looks right in dark mode.
     implementation 'de.psdev.licensesdialog:licensesdialog:2.2.0'
-    implementation 'dev.rikka.rikkax.preference:simplemenu-preference:1.0.3'
     def shizuku_version = '13.1.5'
     implementation "dev.rikka.shizuku:api:$shizuku_version"
     implementation "dev.rikka.shizuku:provider:$shizuku_version"
@@ -216,7 +215,6 @@ def dependencyNotes = [
         'com.h6ah4i.android.widget.advrecyclerview:advrecyclerview'  : 'Drag and swipe in lists. Replace with RecyclerView and ItemTouchHelper; medium effort.',
         'com.leinardi.android:speed-dial'                            : 'The floating speed dial of the file list. Replace with a Material 3 FAB menu; medium effort.',
         'com.takisoft.preferencex:preferencex'                       : 'Settings widgets and dialogs. Migrate to androidx.preference with own widgets; large effort.',
-        'dev.rikka.rikkax.preference:simplemenu-preference'          : 'Dropdown settings. Replace with ListPreference or an own widget; small to medium effort.',
         'eu.agno3.jcifs:jcifs-ng'                                    : 'SMB1 and NetBIOS discovery of servers; SMB2/3 goes through SMBJ. Keep while the discovery is needed.',
         'dev.rikka.shizuku:api'                                      : 'Shizuku client API; stable and still maintained by RikkaApps. Keep.',
         'dev.rikka.shizuku:provider'                                 : 'Shizuku client API; stable and still maintained by RikkaApps. Keep.',
