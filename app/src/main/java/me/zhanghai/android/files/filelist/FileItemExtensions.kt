@@ -17,11 +17,13 @@ import me.zhanghai.android.files.file.getName
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isMedia
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.ftp.isFtpPath
+import me.zhanghai.android.files.provider.pcloud.isPCloudPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.asFileName
@@ -59,6 +61,10 @@ val FileItem.listablePath: Path
 val FileItem.supportsThumbnail: Boolean
     get() {
         if (path.isDocumentPath && attributes.documentSupportsThumbnail) {
+            return true
+        }
+        // The pCloud servers make the thumbnails of images and videos.
+        if (path.isPCloudPath && (mimeType.isImage || mimeType.isVideo)) {
             return true
         }
         if (path.isRemotePath) {

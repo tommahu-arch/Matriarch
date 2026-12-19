@@ -63,7 +63,7 @@ Modified since December 2026:
 - In selection mode the number of selected files is circled; tapping it offers select all, select none, invert
   selection and select by extension.
 - pCloud as a native storage (Add storage > pCloud): sign in on pCloud's own page, browse, download, upload,
-  rename, copy and move on the server.
+  rename, copy and move on the server, with previews made by pCloud's servers.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

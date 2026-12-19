@@ -39,6 +39,8 @@ import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
 import me.zhanghai.android.files.provider.ftp.isFtpPath
+import me.zhanghai.android.files.provider.pcloud.getPCloudThumbnail
+import me.zhanghai.android.files.provider.pcloud.isPCloudPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.getDimensionPixelSize
@@ -93,6 +95,23 @@ class PathAttributesFetcher(
                     return DrawableResult(
                         thumbnail.toDrawable(options.context.resources), true, path.dataSource
                     )
+                }
+            }
+            if (path.isPCloudPath) {
+                // pCloud makes thumbnails on its servers, whatever the setting for remote files is.
+                val pCloudMimeType =
+                    AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
+                if (pCloudMimeType.isImage || pCloudMimeType.isVideo) {
+                    try {
+                        val response = path.getPCloudThumbnail(width.px, height.px)
+                        return SourceResult(
+                            ImageSource(response.body.source(), options.context), "image/jpeg",
+                            path.dataSource
+                        )
+                    } catch (e: Exception) {
+                        // Not every file has one; fall back to the usual way.
+                        e.printStackTrace()
+                    }
                 }
             }
             if (path.isRemotePath) {

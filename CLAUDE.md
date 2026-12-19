@@ -150,6 +150,10 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `PCloudAuthority` (host + user id) is what a path carries, not the token. Writes cannot be partial or streamed: output goes
   to a temp file in the cache dir that is uploaded on close (so copy progress covers only the first half of an upload).
   The "Add storage" list has an icon per entry (`add_storage_*_icon_control_normal_24dp`, `StorageType` in `AddStorageDialogFragment`).
+  Thumbnails (owner, 2026-12-19, always on, independent of "Read remote files for thumbnail"): images and videos get
+  pCloud's own `getthumblink` thumbnail (`PCloudClient.getThumbnail`, size in multiples of 4, used by
+  `PathAttributesFetcher` and `FileItem.supportsThumbnail`); one API call plus one small GET per item, no batching
+  yet (`getthumbslinks` needs file ids); documents and PDFs get none.
   Folder copy = create the folder (the job copies the children). `setTimes` is ignored (no API). Provider read via
   `listfolder` fills `entryCache` so attribute reads do not call the server again. No trash, quota or file store yet.
 - Selection menu (owner request 2026-12-19): in selection mode the count is a circled number (`selectionCounter` in the

@@ -253,6 +253,24 @@ internal object PCloudClient {
         throw AssertionError()
     }
 
+    /**
+     * A thumbnail made by pCloud (a JPEG fitting [width] x [height]), for images and videos. The
+     * caller has to close the response.
+     */
+    @Throws(IOException::class)
+    fun getThumbnail(path: PCloudPath, width: Int, height: Int): Response {
+        // pCloud wants multiples of 4 within these ranges.
+        val size = "${width.coerceIn(16, 2048) / 4 * 4}x${height.coerceIn(16, 1024) / 4 * 4}"
+        val json = call(path, "getthumblink", "path" to path.toString(), "size" to size)
+        val url = "https://" + json.getJSONArray("hosts").getString(0) + json.getString("path")
+        val response = okHttpClient.newCall(Request.Builder().url(url).build()).execute()
+        if (!response.isSuccessful) {
+            response.close()
+            throw IOException("pCloud thumbnail failed with HTTP ${response.code}")
+        }
+        return response
+    }
+
     @Throws(IOException::class)
     fun openInputStream(path: PCloudPath): InputStream {
         if (stat(path).isDirectory) {
