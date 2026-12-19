@@ -134,6 +134,27 @@ object Settings {
             R.string.pref_default_value_drawer_caption_text_size
         )
 
+    /** The shape of the [+] button: circle, rounded, soft or cut. */
+    val ADD_BUTTON_SHAPE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_add_button_shape, R.string.pref_default_value_add_button_shape
+        )
+
+    /** The size of the [+] button in dp (56 is the standard one). */
+    val ADD_BUTTON_SIZE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_add_button_size, R.string.pref_default_value_add_button_size
+        )
+
+    /**
+     * Where the [+] button sits: "default" (the bottom end corner) or "x,y", each from 0 to 1 of the
+     * room the button has inside the file list (0,0 top start, 1,1 bottom end).
+     */
+    val ADD_BUTTON_POSITION: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_add_button_position, R.string.pref_default_value_add_button_position
+        )
+
     val NIGHT_MODE: SettingLiveData<NightMode> =
         EnumSettingLiveData(
             R.string.pref_key_night_mode, R.string.pref_default_value_night_mode,

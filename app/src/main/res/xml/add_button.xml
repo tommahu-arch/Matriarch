@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<androidx.preference.PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <me.zhanghai.android.files.settings.AddButtonPositionPreference
+        android:key="@string/pref_key_add_button_position"
+        android:title="@string/settings_add_button_position_title" />
+
+    <ListPreference
+        android:key="@string/pref_key_add_button_shape"
+        android:title="@string/settings_add_button_shape_title"
+        android:defaultValue="@string/pref_default_value_add_button_shape"
+        android:entries="@array/settings_add_button_shape_entries"
+        android:entryValues="@array/pref_entry_values_add_button_shape"
+        app:useSimpleSummaryProvider="true" />
+
+    <ListPreference
+        android:key="@string/pref_key_add_button_size"
+        android:title="@string/settings_add_button_size_title"
+        android:defaultValue="@string/pref_default_value_add_button_size"
+        android:entries="@array/settings_add_button_size_entries"
+        android:entryValues="@array/pref_entry_values_add_button_size"
+        app:useSimpleSummaryProvider="true" />
+
+    <me.zhanghai.android.files.theme.custom.CustomColorPreference
+        android:key="key_custom_color_dark_add_button"
+        android:title="@string/settings_add_button_color_dark_title"
+        android:defaultValue=""
+        android:dialogTitle="@string/settings_add_button_color_dark_title" />
+
+    <me.zhanghai.android.files.theme.custom.CustomColorPreference
+        android:key="key_custom_color_light_add_button"
+        android:title="@string/settings_add_button_color_light_title"
+        android:defaultValue=""
+        android:dialogTitle="@string/settings_add_button_color_light_title" />
+</androidx.preference.PreferenceScreen>

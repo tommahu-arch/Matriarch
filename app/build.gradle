@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1036
-        versionName '0.0.36'
+        versionCode 1037
+        versionName '0.0.37'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -155,7 +155,6 @@ dependencies {
         exclude group: 'org.bouncycastle', module: 'bcpkix-jdk18on'
     }
     implementation "org.bouncycastle:bcpkix-jdk15to18:$bouncy_castle_version"
-    implementation 'com.leinardi.android:speed-dial:3.3.0'
     implementation ('com.rapid7.client:dcerpc:0.12.13') {
         // SMBJ-RPC depends on the JRE flavor of Guava which targets Java 8.
         exclude group: 'com.google.guava', module: 'guava'
@@ -213,7 +212,6 @@ def dependencyNotes = [
         'com.caverock:androidsvg-aar'                                : 'Draws SVG files (Coil\'s SVG decoder is built on it). No successor with the same features; keep.',
         'com.davemorrissey.labs:subsampling-scale-image-view-androidx': 'Zoomable big images in the image viewer. Stable, no comparable alternative; keep.',
         'com.h6ah4i.android.widget.advrecyclerview:advrecyclerview'  : 'Drag and swipe in lists. Replace with RecyclerView and ItemTouchHelper; medium effort.',
-        'com.leinardi.android:speed-dial'                            : 'The floating speed dial of the file list. Replace with a Material 3 FAB menu; medium effort.',
         'com.takisoft.preferencex:preferencex'                       : 'Settings widgets and dialogs. Migrate to androidx.preference with own widgets; large effort.',
         'eu.agno3.jcifs:jcifs-ng'                                    : 'SMB1 and NetBIOS discovery of servers; SMB2/3 goes through SMBJ. Keep while the discovery is needed.',
         'dev.rikka.shizuku:api'                                      : 'Shizuku client API; stable and still maintained by RikkaApps. Keep.',

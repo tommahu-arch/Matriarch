@@ -337,6 +337,19 @@
             android:theme="@style/Theme.MaterialFiles" />
 
         <activity
+            android:name="me.zhanghai.android.files.settings.AddButtonActivity"
+            android:label="@string/settings_add_button_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.settings.AddButtonPositionActivity"
+            android:label="@string/settings_add_button_position_title"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustPan"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
             android:name="me.zhanghai.android.files.settings.TextSizesActivity"
             android:label="@string/settings_text_sizes_title"
             android:launchMode="singleTop"

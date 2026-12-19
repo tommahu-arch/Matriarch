@@ -141,6 +141,24 @@
     </string-array>
     <string name="pref_key_font">key_font</string>
     <string name="pref_default_value_font">default</string>
+    <string name="pref_key_add_button_shape">key_add_button_shape</string>
+    <string name="pref_default_value_add_button_shape">circle</string>
+    <string-array name="pref_entry_values_add_button_shape">
+        <item>circle</item>
+        <item>rounded</item>
+        <item>soft</item>
+        <item>cut</item>
+    </string-array>
+    <string name="pref_key_add_button_position">key_add_button_position</string>
+    <string name="pref_default_value_add_button_position">default</string>
+    <string name="pref_key_add_button_size">key_add_button_size</string>
+    <string name="pref_default_value_add_button_size">56</string>
+    <string-array name="pref_entry_values_add_button_size">
+        <item>40</item>
+        <item>56</item>
+        <item>72</item>
+        <item>96</item>
+    </string-array>
     <string name="pref_key_text_size">key_text_size</string>
     <string name="pref_default_value_text_size">100</string>
     <string-array name="pref_entry_values_text_size">

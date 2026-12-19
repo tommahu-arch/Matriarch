@@ -54,7 +54,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.leinardi.android.speeddial.SpeedDialView
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlin.math.roundToInt
@@ -75,6 +74,8 @@ import me.zhanghai.android.files.databinding.FileListFragmentBottomBarIncludeBin
 import me.zhanghai.android.files.databinding.FileListFragmentContentIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentSpeedDialIncludeBinding
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import me.zhanghai.android.files.ui.AddButtonStyle
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
@@ -286,17 +287,29 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
         )
-        // The [+] button opens one dialog (folder or file) instead of a speed dial.
-        binding.speedDialView.setOnChangeListener(
-            object : SpeedDialView.OnChangeListener {
-                override fun onMainActionSelected(): Boolean {
-                    CreateFileOrFolderDialogFragment.show(this@FileListFragment)
-                    return true
-                }
-
-                override fun onToggleChanged(isOpen: Boolean) {}
-            }
-        )
+        // The [+] button opens one dialog (folder or file).
+        binding.addButton.setOnClickListener {
+            // The dialog opens the keyboard, which makes the list shorter; the button stays put.
+            AddButtonStyle.hold(binding.addButton)
+            childFragmentManager.registerFragmentLifecycleCallbacks(
+                object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                    override fun onFragmentDestroyed(
+                        fm: androidx.fragment.app.FragmentManager,
+                        f: Fragment
+                    ) {
+                        if (f is CreateFileOrFolderDialogFragment) {
+                            fm.unregisterFragmentLifecycleCallbacks(this)
+                            AddButtonStyle.release(binding.addButton)
+                        }
+                    }
+                },
+                false
+            )
+            CreateFileOrFolderDialogFragment.show(this@FileListFragment)
+        }
+        Settings.ADD_BUTTON_SHAPE.observe(viewLifecycleOwner) { AddButtonStyle.apply(binding.addButton) }
+        Settings.ADD_BUTTON_SIZE.observe(viewLifecycleOwner) { AddButtonStyle.apply(binding.addButton) }
+        Settings.ADD_BUTTON_POSITION.observe(viewLifecycleOwner) { AddButtonStyle.apply(binding.addButton) }
 
         val viewLifecycleOwner = viewLifecycleOwner
         addOnBackPressedCallback(
@@ -2167,7 +2180,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val bottomBarLayout: ViewGroup,
         val bottomToolbar: Toolbar,
         val bottomCreateFileNameEdit: EditText,
-        val speedDialView: SpeedDialView,
+        val addButton: FloatingActionButton,
         val tabLayout: TabLayout,
         val addTabButton: View,
         val splitLayout: SplitLayout? = null
@@ -2211,7 +2224,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     contentBinding.progress, contentBinding.errorText, contentBinding.emptyView,
                     contentBinding.swipeRefreshLayout, contentBinding.recyclerView,
                     bottomBarBinding.bottomBarLayout, bottomBarBinding.bottomToolbar,
-                    bottomBarBinding.bottomCreateFileNameEdit, speedDialBinding.speedDialView,
+                    bottomBarBinding.bottomCreateFileNameEdit, speedDialBinding.addButton,
                     appBarBinding.tabLayout, appBarBinding.addTabButton, splitLayout
                 )
             }

@@ -7,4 +7,6 @@
 
 <resources>
     <item name="base_text_size" type="id" />
+    <item name="add_button_layout_listener_tag" type="id" />
+    <item name="add_button_hold_tag" type="id" />
 </resources>

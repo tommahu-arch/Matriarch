@@ -31,7 +31,7 @@ Modified since December 2026:
   action. The lookup (Maven repositories, osv.dev) can be switched off in the settings.
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
 - Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.
-- The [+] button opens one dialog (name, folder or file) instead of a speed dial.
+- The [+] button opens one dialog (name, folder or file) instead of a speed dial. Settings > Add button changes its shape (circle, rounded, soft or cut corners), its size, its colour (default: the highlight colour) and its position (drag it on a preview screen; reset available).
 - The navigation drawer panel has the same tint in portrait and landscape.
 - Search results show the folder they are in, and their menu has "Open parent folder".
 - The About screen links to this fork, credits Hai Zhang as the original author of Material Files (with a link to it)

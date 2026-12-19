@@ -822,6 +822,43 @@
     <string name="settings_font_title">Font</string>
     <string name="settings_font_default">System default</string>
     <string name="settings_text_size_title">Text size</string>
+    <string name="file_list_add_button_description">Create file or folder</string>
+    <string name="settings_add_button_title">Add button</string>
+    <string name="settings_add_button_summary">Shape, size and color of the [+] button</string>
+    <string name="settings_add_button_position_title">Position</string>
+    <string name="settings_add_button_position_summary_default">Default (bottom right, 16 dp and 16 dp)</string>
+        <string name="settings_add_button_position_hint">Drag the button to where you want it. It is saved when you let go.</string>
+    <string name="settings_add_button_anchor_top_left">Top left</string>
+    <string name="settings_add_button_anchor_top_right">Top right</string>
+    <string name="settings_add_button_anchor_bottom_left">Bottom left</string>
+    <string name="settings_add_button_anchor_bottom_right">Bottom right</string>
+    <string name="settings_add_button_from_left">From left edge</string>
+    <string name="settings_add_button_from_right">From right edge</string>
+    <string name="settings_add_button_from_top">From top edge</string>
+    <string name="settings_add_button_from_bottom">From bottom edge</string>
+    <string name="settings_add_button_unit_dp">dp</string>
+    <string name="settings_add_button_minus">−</string>
+    <string name="settings_add_button_plus">+</string>
+    <string name="settings_add_button_minus_description">1 dp less</string>
+    <string name="settings_add_button_plus_description">1 dp more</string>
+    <string name="settings_add_button_position_summary_custom_format">%1$s, %2$d dp and %3$d dp</string>
+    <string name="settings_add_button_position_reset">Reset position</string>
+    <string name="settings_add_button_shape_title">Shape</string>
+    <string-array name="settings_add_button_shape_entries">
+        <item>Circle</item>
+        <item>Rounded square</item>
+        <item>Soft square</item>
+        <item>Cut corners</item>
+    </string-array>
+    <string name="settings_add_button_size_title">Size</string>
+    <string-array name="settings_add_button_size_entries">
+        <item>Small</item>
+        <item>Standard</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
+    <string name="settings_add_button_color_dark_title">Color, dark theme</string>
+    <string name="settings_add_button_color_light_title">Color, light theme</string>
     <string name="settings_text_sizes_title">Text sizes</string>
     <string name="settings_text_sizes_summary">Overall, file names, dates and drawer captions</string>
     <string name="settings_text_sizes_overall_title">Overall text size</string>

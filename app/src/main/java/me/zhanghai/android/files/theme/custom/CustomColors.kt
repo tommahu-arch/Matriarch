@@ -42,6 +42,8 @@ object CustomColors {
         // Not a generated colour: the file list's app bar, scrolled or not, which has no resource
         // to override, so it is applied by the app bar itself.
         APP_BAR("app_bar", emptyList()),
+        // Also applied by the app (AddButtonStyle): the [+] button of the file list.
+        ADD_BUTTON("add_button", emptyList()),
         HIGHLIGHT(
             "highlight",
             listOf("secondary_container", "primary_container"),
