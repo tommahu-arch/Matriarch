@@ -8,7 +8,7 @@ import androidx.core.view.isVisible
 import androidx.preference.DialogPreference
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.DynamicColors
-import com.takisoft.preferencex.PreferenceFragmentCompat
+import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.R
 
 open class AccentColorPreference(context: Context, attrs: AttributeSet?) :
@@ -58,9 +58,9 @@ open class AccentColorPreference(context: Context, attrs: AttributeSet?) :
 
     companion object {
         init {
-            PreferenceFragmentCompat.registerPreferenceFragment(
-                AccentColorPreference::class.java, AccentColorPreferenceDialogFragment::class.java
-            )
+            PreferenceFragmentCompat.registerDialog(AccentColorPreference::class.java) {
+                AccentColorPreferenceDialogFragment()
+            }
         }
     }
 }

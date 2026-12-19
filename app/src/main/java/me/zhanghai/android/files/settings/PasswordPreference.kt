@@ -10,9 +10,8 @@ import android.text.method.PasswordTransformationMethod
 import android.util.AttributeSet
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
-import com.takisoft.preferencex.EditTextPreference
 import me.zhanghai.android.files.security.SecretBox
-import androidx.preference.EditTextPreference as AndroidXEditTextPreference
+import androidx.preference.EditTextPreference
 
 class PasswordPreference : EditTextPreference {
     constructor(context: Context) : super(context)
@@ -48,7 +47,12 @@ class PasswordPreference : EditTextPreference {
     }
 
     init {
-        if (summaryProvider is AndroidXEditTextPreference.SimpleSummaryProvider) {
+        // What android:inputType="textVisiblePassword" asked for in the layout.
+        setOnBindEditTextListener {
+            it.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+        }
+        if (summaryProvider is EditTextPreference.SimpleSummaryProvider) {
             summaryProvider = SimpleSummaryProvider
         }
     }
@@ -59,7 +63,7 @@ class PasswordPreference : EditTextPreference {
             return if (!text.isNullOrEmpty()) {
                 PasswordTransformationMethod.getInstance().getTransformation(text, null)
             } else {
-                AndroidXEditTextPreference.SimpleSummaryProvider.getInstance().provideSummary(
+                EditTextPreference.SimpleSummaryProvider.getInstance().provideSummary(
                     preference
                 )
             }

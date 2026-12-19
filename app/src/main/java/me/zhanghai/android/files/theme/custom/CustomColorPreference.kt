@@ -8,7 +8,7 @@ package me.zhanghai.android.files.theme.custom
 import android.content.Context
 import android.util.AttributeSet
 import me.zhanghai.android.files.R
-import com.takisoft.preferencex.PreferenceFragmentCompat
+import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 
 /**
  * A colour that replaces a generated one; empty for the generated colour. The default value in the
@@ -26,10 +26,9 @@ class CustomColorPreference(context: Context, attrs: AttributeSet?) :
 
     companion object {
         init {
-            PreferenceFragmentCompat.registerPreferenceFragment(
-                CustomColorPreference::class.java,
-                CustomColorPreferenceDialogFragment::class.java
-            )
+            PreferenceFragmentCompat.registerDialog(CustomColorPreference::class.java) {
+                CustomColorPreferenceDialogFragment()
+            }
         }
     }
 }

@@ -14,8 +14,8 @@ import androidx.annotation.StyleRes
 import androidx.core.content.res.TypedArrayUtils
 import androidx.core.content.res.use
 import androidx.preference.Preference
-import com.takisoft.preferencex.PreferenceActivityResultListener
-import com.takisoft.preferencex.PreferenceFragmentCompat
+import me.zhanghai.android.files.ui.PreferenceActivityResultListener
+import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import java8.nio.file.Path
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.toUserFriendlyString

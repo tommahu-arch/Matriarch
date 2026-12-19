@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.res.TypedArray
 import android.util.AttributeSet
 import androidx.preference.DialogPreference
-import com.takisoft.preferencex.PreferenceFragmentCompat
+import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import java.time.Instant
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.formatWithPattern
@@ -53,9 +53,9 @@ class DatePatternPreference(context: Context, attrs: AttributeSet?) :
 
     companion object {
         init {
-            PreferenceFragmentCompat.registerPreferenceFragment(
-                DatePatternPreference::class.java, DatePatternPreferenceDialogFragment::class.java
-            )
+            PreferenceFragmentCompat.registerDialog(DatePatternPreference::class.java) {
+                DatePatternPreferenceDialogFragment()
+            }
         }
     }
 }

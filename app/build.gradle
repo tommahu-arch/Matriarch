@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1038
-        versionName '0.0.38'
+        versionCode 1039
+        versionName '0.0.39'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -164,7 +164,6 @@ dependencies {
     implementation 'com.google.guava:guava:33.8.0-android'
     // Guava conflicts with com.google.guava:listenablefuture:1.0 pulled in by AndroidX Core
     implementation 'com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava'
-    implementation 'com.takisoft.preferencex:preferencex:1.1.0'
     implementation 'commons-net:commons-net:3.13.0'
     // LicensesDialog 2.2.0 pulls in androidx.webkit and used to use setForceDark() instead of correctly
     // setting colors; updated on 2026-12-19 to see whether the dialog looks right in dark mode.
@@ -210,7 +209,6 @@ def pinnedDependencies = [
 def dependencyNotes = [
         'com.caverock:androidsvg-aar'                                : 'Draws SVG files (Coil\'s SVG decoder is built on it). No successor with the same features; keep.',
         'com.davemorrissey.labs:subsampling-scale-image-view-androidx': 'Zoomable big images in the image viewer. Stable, no comparable alternative; keep.',
-        'com.takisoft.preferencex:preferencex'                       : 'Settings widgets and dialogs. Migrate to androidx.preference with own widgets; large effort.',
         'eu.agno3.jcifs:jcifs-ng'                                    : 'SMB1 and NetBIOS discovery of servers; SMB2/3 goes through SMBJ. Keep while the discovery is needed.',
         'dev.rikka.shizuku:api'                                      : 'Shizuku client API; stable and still maintained by RikkaApps. Keep.',
         'dev.rikka.shizuku:provider'                                 : 'Shizuku client API; stable and still maintained by RikkaApps. Keep.',

@@ -38,6 +38,10 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
 
     private val tick = object : Runnable {
         override fun run() {
+            // A tick that was already queued when the dialog closed must not touch it.
+            if (!isAdded || context == null) {
+                return
+            }
             updatePreview()
             previewText.postDelayed(this, 1000)
         }
@@ -91,6 +95,14 @@ class DatePatternPreferenceDialogFragment : MaterialPreferenceDialogFragmentComp
         previewText.removeCallbacks(tick)
 
         super.onStop()
+    }
+
+    override fun onDestroyView() {
+        if (this::previewText.isInitialized) {
+            previewText.removeCallbacks(tick)
+        }
+
+        super.onDestroyView()
     }
 
     /** The formatted current time, an empty string for the system format, or null if invalid. */
