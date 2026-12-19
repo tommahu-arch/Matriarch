@@ -1101,10 +1101,11 @@
     <string name="dependencies_status_held_back">Held back</string>
     <string name="dependencies_status_vulnerable">Vulnerable</string>
     <string name="dependencies_status_obsolete">Obsolete</string>
+    <string name="dependencies_status_final">Final release</string>
     <string name="dependencies_status_unknown">Unknown</string>
     <string name="dependencies_never_checked">Not checked yet. Tap the refresh button to look the libraries up online.</string>
     <string name="dependencies_checked_format">Checked %1$s</string>
-    <string name="dependencies_summary_format">%1$d libraries: %2$d vulnerable, %3$d with an update, %4$d obsolete</string>
+    <string name="dependencies_summary_format">%1$d libraries: %2$d vulnerable, %3$d with an update, %4$d obsolete, %5$d final</string>
     <string name="dependencies_checking_format">Checking… %1$d of %2$d</string>
     <string name="dependencies_check_failed_format">The check failed: %1$s</string>
     <string name="dependencies_empty">Nothing to show with these filters.</string>
@@ -1113,6 +1114,7 @@
     <string name="dependencies_detail_direct">Declared by the app</string>
     <string name="dependencies_detail_transitive">Pulled in by another library</string>
     <string name="dependencies_detail_held_back_format">Kept on this version on purpose: %1$s</string>
+    <string name="dependencies_detail_final_format">Final release: %1$s</string>
     <string name="dependencies_detail_note_format">Note: %1$s</string>
     <string name="dependencies_detail_moved_format">Moved to %1$s</string>
     <string name="dependencies_detail_stale_format">Nothing published since %1$s</string>

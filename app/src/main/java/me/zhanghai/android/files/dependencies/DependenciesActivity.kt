@@ -78,7 +78,7 @@ class DependenciesActivity : AppActivity() {
             DependencyResult(it, null, null, null, emptyList(), null)
         }
         val shown = results
-            .filter { !binding.hideUpToDateChip.isChecked || it.status != DependencyStatus.UP_TO_DATE }
+            .filter { !binding.hideUpToDateChip.isChecked || it.status != DependencyStatus.UP_TO_DATE && it.status != DependencyStatus.FINAL }
             .filter { !binding.directOnlyChip.isChecked || it.dependency.direct }
             .sortedWith(
                 compareBy<DependencyResult> { it.status.ordinal }.thenBy { it.dependency.key }
@@ -112,7 +112,7 @@ class DependenciesActivity : AppActivity() {
                 checked + "\n" + getString(
                     R.string.dependencies_summary_format, results.size,
                     count(DependencyStatus.VULNERABLE), count(DependencyStatus.UPDATE),
-                    count(DependencyStatus.OBSOLETE)
+                    count(DependencyStatus.OBSOLETE), count(DependencyStatus.FINAL)
                 )
             }
         }
@@ -133,6 +133,7 @@ class DependenciesActivity : AppActivity() {
             }
         )
         dependency.pin?.let { lines += getString(R.string.dependencies_detail_held_back_format, it) }
+        dependency.finalReason?.let { lines += getString(R.string.dependencies_detail_final_format, it) }
         dependency.note?.let { lines += getString(R.string.dependencies_detail_note_format, it) }
         result.movedTo?.let { lines += getString(R.string.dependencies_detail_moved_format, it) }
         if (result.isStale) {
@@ -211,6 +212,7 @@ class DependenciesActivity : AppActivity() {
                 DependencyStatus.UPDATE -> R.string.dependencies_status_update to 0xFFE0A800
                 DependencyStatus.HELD_BACK -> R.string.dependencies_status_held_back to 0xFF7C93C9
                 DependencyStatus.UNKNOWN -> R.string.dependencies_status_unknown to 0xFF8A8A8A
+                DependencyStatus.FINAL -> R.string.dependencies_status_final to 0xFF8A8A8A
                 DependencyStatus.UP_TO_DATE -> R.string.dependencies_status_up_to_date to 0xFF3FB27F
             }
             val symbol = when (result.status) {

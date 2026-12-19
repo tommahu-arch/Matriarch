@@ -4,27 +4,47 @@
   ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
   ~
-  ~ Drawn from the Arcticons "folder_alt_3" icon (https://github.com/Arcticons-Team/Arcticons),
-  ~ CC BY-SA 4.0, converted to a vector drawable.
+  ~ The owner's folder design (art/matriarch_folder_icon.svg, 968 unit viewport). The front panel takes the accent
+  ~ colour (colorPrimary); the rest is fixed. Outside the rounded square it is transparent.
   -->
 
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:viewportWidth="968"
+    android:viewportHeight="968">
 
+    <!-- Back of the folder: band and inner sheet. -->
     <path
-        android:pathData="m4.5,11.5c0-1.6569,1.3431-3,3-3h8.7181c.8337,0,1.6465.2605,2.325.7451l4.9138,3.5099c.6784.4846,1.4913.7451,2.325.7451h14.7181c1.6569,0,3,1.3431,3,3v20c0,1.6569-1.3431,3-3,3H7.5c-1.6569,0-3-1.3431-3-3V11.5Z"
-        android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="#55656A"
+        android:pathData="M6.5,306V140.5A134,134 0 0 1 140.5,6.5H827.5A134,134 0 0 1 961.5,140.5V306Z" />
     <path
-        android:pathData="m10.5,39.5v-17c0-1.6569,1.3431-3,3-3h30"
-        android:strokeColor="@color/file_icon_grey"
-        android:strokeWidth="1.5"
+        android:fillColor="#E9F1F2"
+        android:pathData="M112.5,306V131.5A30,30 0 0 1 142.5,101.5H824.5A30,30 0 0 1 854.5,131.5V306Z" />
+    <!-- Open path: closing it would draw a line across the top of the notch. -->
+    <path
+        android:strokeColor="#081218"
+        android:strokeWidth="24"
+        android:strokeLineJoin="round"
+        android:pathData="M112.5,306V131.5A30,30 0 0 1 142.5,101.5H824.5A30,30 0 0 1 854.5,131.5V306" />
+    <!-- Front panel with a round notch, in the accent colour. -->
+    <path
+        android:fillColor="?attr/colorPrimary"
+        android:pathData="M6.5,306H330.5V312.5A153.5,153.5 0 0 0 637.5,312.5V306H961.5V827.5A134,134 0 0 1 827.5,961.5H140.5A134,134 0 0 1 6.5,827.5Z" />
+    <path
+        android:fillColor="#E9F1F2"
+        android:pathData="M330.5,296V312.5A153.5,153.5 0 0 0 637.5,312.5V296Z" />
+    <!-- Outlines. -->
+    <path
+        android:strokeColor="#081218"
+        android:strokeWidth="24"
+        android:strokeLineJoin="round"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:pathData="M6.5,306H330.5V312.5A153.5,153.5 0 0 0 637.5,312.5V306H961.5" />
+    <path
+        android:strokeColor="#081218"
+        android:strokeWidth="24"
+        android:strokeLineJoin="round"
+        android:pathData="M140.5,6.5H827.5A134,134 0 0 1 961.5,140.5V827.5A134,134 0 0 1 827.5,961.5H140.5A134,134 0 0 1 6.5,827.5V140.5A134,134 0 0 1 140.5,6.5Z" />
 </vector>

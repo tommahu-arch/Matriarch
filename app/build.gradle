@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1040
-        versionName '0.0.40'
+        versionCode 1041
+        versionName '0.0.41'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -251,6 +251,30 @@ dependencies {
 // (assets/dependencies.json). Versions held back on purpose are given a reason here; it is shown on the
 // screen and keeps them from raising the warning in the drawer.
 def pinnedDependencies = [:]
+// Libraries with no release for years that are complete, not abandoned: shown as "Final release" instead of
+// "Obsolete" (a move to another name still counts as obsolete). Key group:name to the reason.
+def finalReleases = [
+        'androidx.arch.core:core-common': 'finished AndroidX library; its last release is the stable one',
+        'androidx.arch.core:core-runtime': 'finished AndroidX library; its last release is the stable one',
+        'androidx.cardview:cardview': 'finished AndroidX library; complete since 2018',
+        'androidx.cursoradapter:cursoradapter': 'finished AndroidX library; complete since 2018',
+        'androidx.drawerlayout:drawerlayout': 'finished AndroidX library; its last release is the stable one',
+        'androidx.interpolator:interpolator': 'finished AndroidX library; complete since 2018',
+        'androidx.resourceinspection:resourceinspection-annotation': 'annotations only; complete',
+        'androidx.slidingpanelayout:slidingpanelayout': 'finished AndroidX library; its last release is the stable one',
+        'com.caverock:androidsvg-aar': 'complete, no successor; the SVG decoder of Coil is built on it',
+        'com.davemorrissey.labs:subsampling-scale-image-view-androidx': 'stable and complete; no comparable alternative',
+        'de.psdev.licensesdialog:licensesdialog': 'small and complete; works with current AndroidX',
+        'dev.rikka.shizuku:aidl': 'stable Shizuku API, still maintained by RikkaApps',
+        'dev.rikka.shizuku:api': 'stable Shizuku API, still maintained by RikkaApps',
+        'dev.rikka.shizuku:provider': 'stable Shizuku API, still maintained by RikkaApps',
+        'dev.rikka.shizuku:shared': 'stable Shizuku API, still maintained by RikkaApps',
+        'eu.agno3.jcifs:jcifs-ng': 'SMB1/NetBIOS discovery is complete; SMB2/3 goes through SMBJ',
+        'me.zhanghai.android.appiconloader:appiconloader': 'by the original author of Material Files; complete',
+        'me.zhanghai.android.appiconloader:appiconloader-iconloaderlib': 'by the original author of Material Files; complete',
+        'me.zhanghai.android.fastscroll:library': 'by the original author of Material Files; complete',
+        'net.engio:mbassador': 'event bus used by SMBJ; complete'
+]
 // What is known about libraries that are old or abandoned: what they are used for, what could replace
 // them and how hard that is. Shown in the details of the "Software dependencies" screen.
 def dependencyNotes = [
@@ -267,6 +291,7 @@ def dependencyAssetsDir = layout.buildDirectory.dir('generated/dependencyAssets'
 def generateDependencyList = tasks.register('generateDependencyList') {
     inputs.property('pinned', pinnedDependencies)
     inputs.property('notes', dependencyNotes)
+    inputs.property('finals', finalReleases)
     outputs.dir(dependencyAssetsDir)
     doLast {
         def root = project.configurations.getByName('releaseRuntimeClasspath')
@@ -292,7 +317,7 @@ def generateDependencyList = tasks.register('generateDependencyList') {
                 }
                 found[key] = [group: id.group, name: id.name, version: id.version,
                               direct: direct.contains(key), pin: pinnedDependencies[key],
-                              note: dependencyNotes[key]]
+                              note: dependencyNotes[key], final: finalReleases[key]]
             }
             component.dependencies.each {
                 if (it instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult) {

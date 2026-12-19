@@ -14,7 +14,9 @@ data class Dependency(
     /** Why the version is held back on purpose, if it is. */
     val pin: String?,
     /** What the library is for, what could replace it and how hard that is. */
-    val note: String? = null
+    val note: String? = null,
+    /** Why a library nobody has published in years is complete rather than abandoned, if it is. */
+    val finalReason: String? = null
 ) {
     val key: String
         get() = "$group:$name"
@@ -28,7 +30,7 @@ data class Vulnerability(
 )
 
 enum class DependencyStatus {
-    VULNERABLE, OBSOLETE, UPDATE, HELD_BACK, UNKNOWN, UP_TO_DATE
+    VULNERABLE, OBSOLETE, UPDATE, HELD_BACK, UNKNOWN, FINAL, UP_TO_DATE
 }
 
 class DependencyResult(
@@ -52,7 +54,9 @@ class DependencyResult(
     val status: DependencyStatus
         get() = when {
             vulnerabilities.isNotEmpty() -> DependencyStatus.VULNERABLE
-            movedTo != null || isStale -> DependencyStatus.OBSOLETE
+            movedTo != null -> DependencyStatus.OBSOLETE
+            isStale && dependency.finalReason != null -> DependencyStatus.FINAL
+            isStale -> DependencyStatus.OBSOLETE
             hasNewer && dependency.pin == null -> DependencyStatus.UPDATE
             hasNewer -> DependencyStatus.HELD_BACK
             latest == null || VersionComparator.isCommit(dependency.version) ->
