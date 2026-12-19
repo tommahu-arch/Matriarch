@@ -15,6 +15,7 @@ import me.zhanghai.android.files.dependencies.DependencyCheck
 import me.zhanghai.android.files.security.migrateStoragesToSecureFile
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
+import me.zhanghai.android.files.sftpserver.sftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.settings.Settings
@@ -122,6 +123,7 @@ private fun createNotificationChannels() {
                 backgroundActivityStartNotificationTemplate.channelTemplate,
                 fileJobNotificationTemplate.channelTemplate,
                 ftpServerServiceNotificationTemplate.channelTemplate,
+                sftpServerServiceNotificationTemplate.channelTemplate,
                 pCloudSignInNotificationTemplate.channelTemplate
             ).map { it.create(application) }
         )

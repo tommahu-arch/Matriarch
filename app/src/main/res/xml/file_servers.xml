@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <Preference
+        android:key="file_servers_ftp"
+        android:title="@string/ftp_server_title"
+        android:summary="@string/file_servers_ftp_summary" />
+
+    <Preference
+        android:key="file_servers_sftp"
+        android:title="@string/sftp_server_title"
+        android:summary="@string/file_servers_sftp_summary" />
+</PreferenceScreen>

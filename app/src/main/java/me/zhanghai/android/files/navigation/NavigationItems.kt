@@ -27,7 +27,7 @@ import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
-import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.sftpserver.FileServersActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
@@ -362,8 +362,8 @@ private val menuItems: List<NavigationItem>
     get() = listOf(
         SplitViewMenuItem(),
         IntentMenuItem(
-            R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
-            FtpServerActivity::class.createIntent()
+            R.drawable.shared_directory_icon_white_24dp, R.string.navigation_file_servers,
+            FileServersActivity::class.createIntent()
         ),
         IntentMenuItem(
             R.drawable.settings_icon_white_24dp, R.string.navigation_settings,

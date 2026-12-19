@@ -20,6 +20,18 @@
     <string name="pref_key_file_list_sort_options">key_file_list_sort_options</string>
     <string name="pref_key_create_archive_type">key_create_archive_type</string>
 
+    <string name="pref_key_sftp_server_state">key_sftp_server_state</string>
+    <string name="pref_key_sftp_server_username">key_sftp_server_username</string>
+    <string name="pref_default_value_sftp_server_username">admin</string>
+    <string name="pref_key_sftp_server_password">key_sftp_server_password</string>
+    <string name="pref_key_sftp_server_authorized_keys">key_sftp_server_authorized_keys</string>
+    <string name="pref_key_sftp_server_port">key_sftp_server_port</string>
+    <integer name="pref_default_value_sftp_server_port">2222</integer>
+    <string name="pref_key_sftp_server_home_directory">key_sftp_server_home_directory</string>
+    <string name="pref_key_sftp_server_writable">key_sftp_server_writable</string>
+    <bool name="pref_default_value_sftp_server_writable">true</bool>
+    <string name="pref_key_sftp_server_host_key">key_sftp_server_host_key</string>
+    <string name="pref_key_sftp_server_host_key_regenerate">key_sftp_server_host_key_regenerate</string>
     <string name="pref_key_ftp_server_state">key_ftp_server_state</string>
     <bool name="pref_visible_ftp_server_add_tile">false</bool>
     <string name="pref_key_ftp_server_anonymous_login">key_ftp_server_anonymous_login</string>

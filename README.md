@@ -31,6 +31,7 @@ Modified since December 2026:
   action. The lookup (Maven repositories, osv.dev) can be switched off in the settings.
 - Abandoned libraries replaced by own or current code (Insetter, slf4j-android, speed-dial, advrecyclerview, simplemenu-preference, preferencex and others); settings screens now use plain `androidx.preference`. Transitive libraries are raised to their newest stable versions through Gradle constraints; finished libraries show as "Final release" instead of "Obsolete".
 - Own folder icon (the front panel takes the accent colour).
+- "File servers" in the drawer: the FTP server and a new SFTP server (SSH), each with its own setup page. SFTP logs in with a password, authorized public keys or both and shows its host key fingerprints.
 - Icons in the per-item menu, with a "Checksum" entry below "Compress".
 - Date format for the file list is a pattern you type (default `dd-MMM-yy HH:mm:ss`, shown as `17-DEC-26 14:05:33`); folders show their date too.
 - The [+] button opens one dialog (name, folder or file) instead of a speed dial. Settings > Add button changes its shape (circle, rounded, soft or cut corners), its size, its colour (default: the highlight colour) and its position (drag it on a preview screen; reset available).

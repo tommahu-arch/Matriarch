@@ -59,3 +59,15 @@
 # Instantiated by name from the theme's viewInflaterClass.
 -keep class me.zhanghai.android.files.ui.FontViewInflater { *; }
 -keep class me.zhanghai.android.files.ui.FontToolbar { *; }
+
+# Apache SSHD (the SFTP server): optional pieces that are not on Android or not bundled.
+-dontwarn javax.management.**
+-dontwarn net.i2p.crypto.eddsa.**
+# SSHD wraps its listener interfaces in java.lang.reflect.Proxy (EventListenerUtils.proxyWrapper), which fails
+# when R8 merges or rewrites those interfaces ("... is not an interface").
+-keep interface org.apache.sshd.** { *; }
+# Referenced by the kept SSHD interfaces; not on Android.
+-dontwarn java.rmi.RemoteException
+-dontwarn java.rmi.ServerException
+-dontwarn javax.security.auth.login.CredentialException
+-dontwarn javax.security.auth.login.FailedLoginException

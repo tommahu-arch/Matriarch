@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <me.zhanghai.android.files.sftpserver.SftpServerStatePreference
+        android:key="@string/pref_key_sftp_server_state"
+        android:disableDependentsState="true"
+        android:title="@string/ftp_server_state_title" />
+
+    <me.zhanghai.android.files.sftpserver.SftpServerUrlPreference
+        android:title="@string/sftp_server_url_title" />
+
+    <PreferenceCategory
+        android:title="@string/sftp_server_configuration_title"
+        android:dependency="@string/pref_key_sftp_server_state">
+
+        <me.zhanghai.android.files.settings.DefaultIfEmptyEditTextPreference
+            android:key="@string/pref_key_sftp_server_username"
+            android:title="@string/sftp_server_username_title"
+            android:defaultValue="@string/pref_default_value_sftp_server_username"
+            app:useSimpleSummaryProvider="true" />
+
+        <me.zhanghai.android.files.settings.PasswordPreference
+            android:key="@string/pref_key_sftp_server_password"
+            android:title="@string/sftp_server_password_title"
+            android:inputType="textVisiblePassword"
+            app:useSimpleSummaryProvider="true" />
+
+        <me.zhanghai.android.files.sftpserver.SftpAuthorizedKeysPreference
+            android:key="@string/pref_key_sftp_server_authorized_keys"
+            android:title="@string/sftp_server_authorized_keys_title"
+            android:dialogTitle="@string/sftp_server_authorized_keys_title"
+            android:dialogMessage="@string/sftp_server_authorized_keys_dialog_message" />
+
+        <me.zhanghai.android.files.settings.NonNegativeIntegerPreference
+            android:key="@string/pref_key_sftp_server_port"
+            android:title="@string/sftp_server_port_title"
+            android:defaultValue="@integer/pref_default_value_sftp_server_port"
+            app:useSimpleSummaryProvider="true" />
+
+        <me.zhanghai.android.files.sftpserver.SftpServerHomeDirectoryPreference
+            android:key="@string/pref_key_sftp_server_home_directory"
+            android:title="@string/sftp_server_home_directory_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_sftp_server_writable"
+            android:title="@string/sftp_server_writable_title"
+            android:defaultValue="@bool/pref_default_value_sftp_server_writable" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/sftp_server_host_key_category_title">
+
+        <me.zhanghai.android.files.sftpserver.SftpHostKeyPreference
+            android:key="@string/pref_key_sftp_server_host_key"
+            android:title="@string/sftp_server_host_key_title" />
+
+        <me.zhanghai.android.files.sftpserver.SftpHostKeyRegeneratePreference
+            android:key="@string/pref_key_sftp_server_host_key_regenerate"
+            android:title="@string/sftp_server_host_key_regenerate_title"
+            android:summary="@string/sftp_server_host_key_regenerate_summary"
+            android:dependency="@string/pref_key_sftp_server_state" />
+    </PreferenceCategory>
+</PreferenceScreen>

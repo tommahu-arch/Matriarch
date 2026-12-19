@@ -102,6 +102,39 @@ object Settings {
             R.string.pref_key_ftp_server_writable, R.bool.pref_default_value_ftp_server_writable
         )
 
+    val SFTP_SERVER_USERNAME: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_sftp_server_username, R.string.pref_default_value_sftp_server_username
+        )
+
+    val SFTP_SERVER_PASSWORD: SettingLiveData<String> =
+        EncryptedStringSettingLiveData(
+            R.string.pref_key_sftp_server_password, R.string.pref_default_value_empty
+        )
+
+    /** One OpenSSH public key per line, as in `authorized_keys`. */
+    val SFTP_SERVER_AUTHORIZED_KEYS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_sftp_server_authorized_keys, R.string.pref_default_value_empty
+        )
+
+    val SFTP_SERVER_PORT: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_sftp_server_port, R.integer.pref_default_value_sftp_server_port
+        )
+
+    val SFTP_SERVER_HOME_DIRECTORY: SettingLiveData<Path> =
+        ParcelValueSettingLiveData(
+            R.string.pref_key_sftp_server_home_directory,
+            @Suppress("DEPRECATION")
+            Paths.get(Environment.getExternalStorageDirectory().absolutePath)
+        )
+
+    val SFTP_SERVER_WRITABLE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_sftp_server_writable, R.bool.pref_default_value_sftp_server_writable
+        )
+
     val ACCENT_COLOR: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_accent_color, R.string.pref_default_value_accent_color

@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1041
-        versionName '0.0.41'
+        versionCode 1042
+        versionName '0.0.42'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -233,6 +233,14 @@ dependencies {
     implementation 'me.zhanghai.android.libselinux:library:2.1.1'
     implementation 'me.zhanghai.android.retrofile:library:1.2.0'
     implementation 'org.apache.ftpserver:ftpserver-core:1.2.1'
+    // The SSH side of the built-in SFTP server (sftpserver/); its SFTP module is not used because it needs
+    // java.nio.file, which our own provider-based file system does not implement.
+    implementation 'org.apache.sshd:sshd-mina:3.0.0-M8'
+    implementation ('org.apache.sshd:sshd-core:3.0.0-M8') {
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
+        exclude group: 'org.bouncycastle', module: 'bcpkix-jdk18on'
+        exclude group: 'org.bouncycastle', module: 'bcpg-jdk18on'
+    }
     // A dependency of org.apache.ftpserver:ftpserver-core, listed to take the version with the fixes for
     // the deserialization vulnerabilities (fixed in 2.2.8); 2.1.4+ needs API 24, hence minSdk 24.
     implementation 'org.apache.mina:mina-core:2.2.10'
