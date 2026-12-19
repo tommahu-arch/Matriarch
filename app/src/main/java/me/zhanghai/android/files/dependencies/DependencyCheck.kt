@@ -47,7 +47,8 @@ object DependencyCheck {
                 Dependency(
                     item.getString("group"), item.getString("name"), item.getString("version"),
                     item.optBoolean("direct"),
-                    item.optString("pin").takeIf { pin -> pin.isNotEmpty() && pin != "null" }
+                    item.optString("pin").takeIf { pin -> pin.isNotEmpty() && pin != "null" },
+                    item.optString("note").takeIf { note -> note.isNotEmpty() && note != "null" }
                 )
             }
         } catch (e: Exception) {

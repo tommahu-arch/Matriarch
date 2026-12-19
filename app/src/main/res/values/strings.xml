@@ -1076,6 +1076,7 @@
     <string name="dependencies_detail_direct">Declared by the app</string>
     <string name="dependencies_detail_transitive">Pulled in by another library</string>
     <string name="dependencies_detail_held_back_format">Kept on this version on purpose: %1$s</string>
+    <string name="dependencies_detail_note_format">Note: %1$s</string>
     <string name="dependencies_detail_moved_format">Moved to %1$s</string>
     <string name="dependencies_detail_stale_format">Nothing published since %1$s</string>
     <string name="dependencies_detail_commit">Built from a commit, not a release</string>

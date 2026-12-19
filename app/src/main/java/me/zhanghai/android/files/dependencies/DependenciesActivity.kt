@@ -133,6 +133,7 @@ class DependenciesActivity : AppActivity() {
             }
         )
         dependency.pin?.let { lines += getString(R.string.dependencies_detail_held_back_format, it) }
+        dependency.note?.let { lines += getString(R.string.dependencies_detail_note_format, it) }
         result.movedTo?.let { lines += getString(R.string.dependencies_detail_moved_format, it) }
         if (result.isStale) {
             lines += getString(

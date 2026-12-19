@@ -12,7 +12,9 @@ data class Dependency(
     val version: String,
     val direct: Boolean,
     /** Why the version is held back on purpose, if it is. */
-    val pin: String?
+    val pin: String?,
+    /** What the library is for, what could replace it and how hard that is. */
+    val note: String? = null
 ) {
     val key: String
         get() = "$group:$name"

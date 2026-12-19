@@ -27,6 +27,7 @@ import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.ui.DepthPageTransformer
+import me.zhanghai.android.files.ui.ImmersiveHelper
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableListParceler
 import me.zhanghai.android.files.util.ParcelableState
@@ -42,7 +43,6 @@ import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
-import me.zhanghai.android.systemuihelper.SystemUiHelper
 import java.io.IOException
 
 class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
@@ -53,7 +53,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private lateinit var binding: ImageViewerFragmentBinding
 
-    private lateinit var systemUiHelper: SystemUiHelper
+    private lateinit var systemUiHelper: ImmersiveHelper
 
     private lateinit var adapter: ImageViewerAdapter
 
@@ -89,9 +89,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         // Our app bar will draw the status bar background.
         activity.window.statusBarColor = Color.TRANSPARENT
         binding.appBarLayout.applySystemWindowInsetsToPadding(left = true, top = true, right = true)
-        systemUiHelper = SystemUiHelper(
-            activity, SystemUiHelper.LEVEL_IMMERSIVE, SystemUiHelper.FLAG_IMMERSIVE_STICKY
-        ) { visible: Boolean ->
+        systemUiHelper = ImmersiveHelper(activity, binding.root) { visible: Boolean ->
             binding.appBarLayout.animate()
                 .alpha(if (visible) 1f else 0f)
                 .translationY(if (visible) 0f else -binding.appBarLayout.bottom.toFloat())

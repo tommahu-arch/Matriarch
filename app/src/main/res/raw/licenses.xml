@@ -161,12 +161,6 @@
         <license>Apache Software License 2.0</license>
     </notice>
 
-    <notice>
-        <name>AndroidForegroundCompat</name>
-        <url>https://github.com/google/AndroidForegroundCompat</url>
-        <copyright>Copyright 2019 Google LLC</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
 
     <notice>
         <name>libarchive-android</name>
@@ -224,12 +218,6 @@
         <license>GNU General Public License 2.0</license>
     </notice>
 
-    <notice>
-        <name>SystemUiHelper</name>
-        <url>https://github.com/zhanghai/SystemUiHelper</url>
-        <copyright>Copyright 2015 Hai Zhang</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
 
     <notice>
         <name>android-retrostreams</name>

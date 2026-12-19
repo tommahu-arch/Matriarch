@@ -7,12 +7,12 @@ package me.zhanghai.android.files.ui
 
 import android.content.Context
 import android.util.AttributeSet
+import android.widget.LinearLayout
 import android.widget.Checkable
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
-import me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
 
-class CheckableForegroundLinearLayout : ForegroundLinearLayout, Checkable {
+class CheckableForegroundLinearLayout : LinearLayout, Checkable {
     private var _isChecked = false
         set(value) {
             if (field == value) {
