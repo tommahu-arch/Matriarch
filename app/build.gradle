@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1033
-        versionName '0.0.33'
+        versionCode 1034
+        versionName '0.0.34'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -134,8 +134,6 @@ dependencies {
 
     implementation 'com.caverock:androidsvg-aar:1.4'
     implementation 'com.davemorrissey.labs:subsampling-scale-image-view-androidx:3.10.0'
-    implementation 'com.drakeet.drawer:drawer:1.0.3'
-    implementation 'com.h6ah4i.android.materialshadowninepatch:materialshadowninepatch:1.0.0'
     implementation 'com.h6ah4i.android.widget.advrecyclerview:advrecyclerview:1.0.0'
     // SMBJ 0.12.0 broke anonymous authentication: https://github.com/hierynomus/smbj/issues/792 ,
     // and it was still an issue in 0.14.0 according to
@@ -215,8 +213,6 @@ def pinnedDependencies = [
 def dependencyNotes = [
         'com.caverock:androidsvg-aar'                                : 'Draws SVG files (Coil\'s SVG decoder is built on it). No successor with the same features; keep.',
         'com.davemorrissey.labs:subsampling-scale-image-view-androidx': 'Zoomable big images in the image viewer. Stable, no comparable alternative; keep.',
-        'com.drakeet.drawer:drawer'                                  : 'One class (drag-anywhere drawer content). Could be copied into the app; small effort.',
-        'com.h6ah4i.android.materialshadowninepatch:materialshadowninepatch': 'Only gives two list cards a shadow. Replace with elevation; small effort.',
         'com.h6ah4i.android.widget.advrecyclerview:advrecyclerview'  : 'Drag and swipe in lists. Replace with RecyclerView and ItemTouchHelper; medium effort.',
         'com.leinardi.android:speed-dial'                            : 'The floating speed dial of the file list. Replace with a Material 3 FAB menu; medium effort.',
         'com.takisoft.preferencex:preferencex'                       : 'Settings widgets and dialogs. Migrate to androidx.preference with own widgets; large effort.',

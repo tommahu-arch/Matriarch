@@ -72,7 +72,7 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         dragDropManager = RecyclerViewDragDropManager().apply {
             setDraggingItemShadowDrawable(
                 getDrawable(
-                    com.h6ah4i.android.materialshadowninepatch.R.drawable.ms9_composite_shadow_z2
+                    R.drawable.drag_item_shadow
                 ) as NinePatchDrawable
             )
         }

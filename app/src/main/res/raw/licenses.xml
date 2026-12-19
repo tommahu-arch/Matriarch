@@ -29,13 +29,6 @@
     </notice>
 
     <notice>
-        <name>FullDraggableDrawer</name>
-        <url>https://github.com/PureWriter/FullDraggableDrawer</url>
-        <copyright>Copyright 2021 Drakeet Xu</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
         <name>Stetho</name>
         <url>https://github.com/facebook/stetho</url>
         <copyright>Copyright 2015 Facebook Inc.</copyright>
@@ -63,12 +56,6 @@
         <license>Apache Software License 2.0</license>
     </notice>
 
-    <notice>
-        <name>Material Shadow 9-Patch</name>
-        <url>https://github.com/h6ah4i/android-materialshadowninepatch</url>
-        <copyright>Copyright 2015 Haruki Hasegawa</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
 
     <notice>
         <name>Advanced RecyclerView</name>
