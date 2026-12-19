@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1029
-        versionName '0.0.29'
+        versionCode 1030
+        versionName '0.0.30'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
@@ -114,14 +114,14 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlinx_coroutines_version"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinx_coroutines_version"
 
-    implementation 'androidx.activity:activity-ktx:1.13.0'
+    implementation 'androidx.activity:activity-ktx:1.13.1'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.biometric:biometric:1.4.0'
-    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.core:core-ktx:1.20.0'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
-    implementation 'androidx.fragment:fragment-ktx:1.9.1'
-    def androidx_lifecycle_version = '2.11.0'
+    implementation 'androidx.fragment:fragment-ktx:1.9.2'
+    def androidx_lifecycle_version = '2.11.1'
     implementation "androidx.lifecycle:lifecycle-common-java8:$androidx_lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-livedata-ktx:$androidx_lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-process:$androidx_lifecycle_version"
@@ -146,7 +146,7 @@ dependencies {
         // org.bouncycastle:bcprov-jdk15to18 instead.
         exclude group: 'org.bouncycastle', module: 'bcprov-jdk15on'
     }
-    def bouncy_castle_version = '1.86'
+    def bouncy_castle_version = '1.87'
     implementation "org.bouncycastle:bcprov-jdk15to18:$bouncy_castle_version"
     implementation ('com.hierynomus:sshj:0.50.0') {
         exclude group: 'org.bouncycastle', module: 'bcprov-jdk18on'
