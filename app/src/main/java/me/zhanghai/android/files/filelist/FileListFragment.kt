@@ -429,9 +429,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun setUpSecondaryToolbar() {
         val toolbar = binding.toolbar
         toolbar.setTitle(R.string.file_list_title)
-        toolbar.setNavigationIcon(R.drawable.close_icon_control_normal_24dp)
-        toolbar.setNavigationContentDescription(R.string.file_list_close_split_view)
-        toolbar.setNavigationOnClickListener { rootFragment.switchSplitView() }
+        // Opens the same drawer as the first pane's burger, for this pane. The split view is closed
+        // from the divider's long-press menu or the breadcrumb menu.
+        toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
+        toolbar.setNavigationContentDescription(R.string.file_list_open_drawer_split_pane)
+        toolbar.setNavigationOnClickListener {
+            markActive()
+            rootFragment.toggleNavigationDrawer()
+        }
         toolbar.setOnMenuItemClickListener {
             markActive()
             onOptionsItemSelected(it)
@@ -754,15 +759,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateShowHiddenFilesMenuItem()
     }
 
+    private fun toggleNavigationDrawer() {
+        binding.drawerLayout?.openDrawer(GravityCompat.START)
+        if (binding.persistentDrawerLayout != null) {
+            Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.putValue(
+                !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
+            )
+        }
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                binding.drawerLayout?.openDrawer(GravityCompat.START)
-                if (binding.persistentDrawerLayout != null) {
-                    Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.putValue(
-                        !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
-                    )
-                }
+                toggleNavigationDrawer()
                 true
             }
             R.id.action_sort_name_asc -> {

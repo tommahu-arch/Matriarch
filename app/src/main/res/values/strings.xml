@@ -560,6 +560,15 @@
     <string name="file_properties_checksum_compare_prefix_match_format">Matches prefix of %1$s checksum</string>
     <string name="file_properties_checksum_compare_no_match">No matching checksum found</string>
     <string name="file_properties_checksum_crc32" translatable="false">CRC32</string>
+    <string name="file_properties_checksum_crc32c" translatable="false">CRC32C</string>
+    <string name="file_properties_checksum_adler32" translatable="false">Adler-32</string>
+    <string name="file_properties_checksum_xxh64" translatable="false">XXH64</string>
+    <string name="file_properties_checksum_sha_224" translatable="false">SHA-224</string>
+    <string name="file_properties_checksum_sha_384" translatable="false">SHA-384</string>
+    <string name="file_properties_checksum_sha3_256" translatable="false">SHA3-256</string>
+    <string name="file_properties_checksum_sha3_512" translatable="false">SHA3-512</string>
+    <string name="file_properties_checksum_blake2b" translatable="false">BLAKE2b</string>
+    <string name="file_properties_checksum_blake3" translatable="false">BLAKE3</string>
     <string name="file_properties_checksum_md5" translatable="false">MD5</string>
     <string name="file_properties_checksum_sha_1" translatable="false">SHA-1</string>
     <string name="file_properties_checksum_sha_256" translatable="false">SHA-256</string>
@@ -801,6 +810,7 @@
     <string name="file_list_close_tab">Close tab</string>
     <string name="file_list_close_other_tabs">Close other tabs</string>
     <string name="file_list_close_split_view">Close split view</string>
+    <string name="file_list_open_drawer_split_pane">Open navigation drawer</string>
     <string name="file_list_swap_panes">Swap panes</string>
     <string name="file_list_equal_size">Equal size</string>
 
@@ -927,6 +937,8 @@
         <item>View contents</item>
         <item>Ask what to do</item>
     </string-array>
+    <string name="settings_checksum_algorithms_title">Checksum algorithms</string>
+    <string name="settings_checksum_algorithms_summary">Shown in file properties and offered when generating checksum files. Verifying a checksum file supports all of them.</string>
     <string name="settings_checksum_auto_calculate_max_size_title">Calculate checksums automatically up to</string>
     <string-array name="settings_checksum_auto_calculate_max_size_entries">
         <item>Never (calculate on demand)</item>

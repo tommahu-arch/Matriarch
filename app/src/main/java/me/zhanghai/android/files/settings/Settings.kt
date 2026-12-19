@@ -218,8 +218,17 @@ object Settings {
             R.string.pref_default_value_checksum_auto_calculate_max_size
         )
 
-    val CHECKSUM_ALGORITHM: SettingLiveData<Int> =
-        ResourceIdSettingLiveData(R.string.pref_key_checksum_algorithm, R.id.sha256Radio)
+    /** The name of the algorithm last used to generate a checksum file. */
+    val CHECKSUM_ALGORITHM: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_checksum_algorithm, R.string.pref_default_value_checksum_algorithm
+        )
+
+    /** Names of the algorithms shown in file properties and offered for generating. */
+    val CHECKSUM_ALGORITHMS: SettingLiveData<Set<String>> =
+        StringSetSettingLiveData(
+            R.string.pref_key_checksum_algorithms, R.array.pref_default_value_checksum_algorithms
+        )
 
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,

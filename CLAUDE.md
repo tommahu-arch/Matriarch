@@ -38,7 +38,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - Checksums (`fileproperties/checksum/`): files use the `sha256sum` format (`hash  relative/path`, paths relative to the
   checksum file, `/` separators, GNU backslash escapes); extensions crc32/md5/sha1/sha256/sha512 (+ `sfv`, `*sum`)
   select the algorithm on verify. Properties tab auto-hashes up to `CHECKSUM_AUTO_CALCULATE_MAX_SIZE` MiB (default
-  128, -1 = any), otherwise per-algorithm "tap to calculate". `GenerateChecksumFileJob`/`SaveChecksumFileJob` live at
+  128, -1 = any), otherwise per-algorithm "tap to calculate". Algorithms (`ChecksumInfo.Algorithm`): CRC32, CRC32C, Adler-32, XXH64, MD5, SHA-1/224/256/384/512, SHA3-256/512,
+  BLAKE2b (512), BLAKE3 (256); SHA-3, BLAKE2b/3, XXH64 and CRC32C are own `MessageDigest`s (Android guarantees no
+  SHA-3, CRC32C needs API 24), tested against reference vectors. `Settings.CHECKSUM_ALGORITHMS` (names, default CRC32,
+  MD5, SHA-1, 256, 512) limits what the Properties tab computes and the Generate dialog offers; verify takes any
+  algorithm by extension (aliases in the enum). Verify dialog lists every file with a tick and its hash.
+  `GenerateChecksumFileJob`/`SaveChecksumFileJob` live at
   the end of `FileJobs.kt` and never overwrite or delete an existing checksum file. Verify is a dialog with its own
   view model, not a file job. Unit tests: `./gradlew :app:testDebugUnitTest`.
 - Font and text size (`ui/FontHelper.kt`, `ui/FontViewInflater.kt`, `app/AppActivity.kt`): Material's text styles take

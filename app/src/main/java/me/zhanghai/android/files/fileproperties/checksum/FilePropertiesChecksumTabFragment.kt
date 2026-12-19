@@ -39,7 +39,8 @@ class FilePropertiesChecksumTabFragment : FilePropertiesTabFragment() {
 
     private fun onChecksumInfoChanged(stateful: Stateful<ChecksumInfo>) {
         bindView(stateful) { checksumInfo ->
-            val missing = ChecksumInfo.Algorithm.entries.filter { it !in checksumInfo.checksums }
+            val enabled = ChecksumInfo.Algorithm.enabled()
+            val missing = enabled.filter { it !in checksumInfo.checksums }
             if (missing.size > 1) {
                 addItemView(
                     getString(R.string.file_properties_checksum_calculate_all),
@@ -53,7 +54,7 @@ class FilePropertiesChecksumTabFragment : FilePropertiesTabFragment() {
                     { viewModel.calculate(missing) }
                 )
             }
-            ChecksumInfo.Algorithm.entries.forEach { algorithm ->
+            enabled.forEach { algorithm ->
                 val checksum = checksumInfo.checksums[algorithm]
                 if (checksum != null) {
                     addItemView(

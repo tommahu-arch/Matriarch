@@ -69,7 +69,7 @@ class ChecksumVerifyViewModel(private val checksumFile: Path) : ViewModel() {
             val totalSize = items.sumOf { it.size }
             var doneSize = 0L
             var lastPostMillis = 0L
-            val ok = mutableListOf<String>()
+            val ok = mutableListOf<Pair<String, String>>()
             val failed = mutableListOf<String>()
             val missing = mutableListOf<String>()
             val errors = mutableListOf<String>()
@@ -90,7 +90,11 @@ class ChecksumVerifyViewModel(private val checksumFile: Path) : ViewModel() {
                                     )
                                 }
                             }.getValue(algorithm)
-                            if (actual.equals(item.entry.hash, true)) ok += name else failed += name
+                            if (actual.equals(item.entry.hash, true)) {
+                                ok += name to actual
+                            } else {
+                                failed += name
+                            }
                         } catch (e: InterruptedIOException) {
                             throw e
                         } catch (e: Exception) {
@@ -100,7 +104,7 @@ class ChecksumVerifyViewModel(private val checksumFile: Path) : ViewModel() {
                 }
             }
             _state.postValue(
-                State.Done(ok.size, failed, missing, errors, parsed.malformedLineCount)
+                State.Done(ok, failed, missing, errors, parsed.malformedLineCount)
             )
         } catch (e: InterruptedIOException) {
             // Cancelled.
@@ -133,14 +137,16 @@ class ChecksumVerifyViewModel(private val checksumFile: Path) : ViewModel() {
         ) : State()
 
         class Done(
-            val okCount: Int,
+            val ok: List<Pair<String, String>>,
             val failed: List<String>,
             val missing: List<String>,
             val errors: List<String>,
             val malformedLineCount: Int
         ) : State() {
+            val okCount: Int
+                get() = ok.size
             val totalCount: Int
-                get() = okCount + failed.size + missing.size + errors.size
+                get() = ok.size + failed.size + missing.size + errors.size
         }
 
         class Failed(val throwable: Throwable) : State()

@@ -105,6 +105,14 @@
             android:dialogMessage="@string/settings_date_format_message"
             android:defaultValue="@string/pref_default_value_date_format" />
 
+        <MultiSelectListPreference
+            android:key="@string/pref_key_checksum_algorithms"
+            android:title="@string/settings_checksum_algorithms_title"
+            android:summary="@string/settings_checksum_algorithms_summary"
+            android:defaultValue="@array/pref_default_value_checksum_algorithms"
+            android:entries="@array/settings_checksum_algorithms_entries"
+            android:entryValues="@array/pref_entry_values_checksum_algorithms" />
+
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_checksum_auto_calculate_max_size"
             android:title="@string/settings_checksum_auto_calculate_max_size_title"

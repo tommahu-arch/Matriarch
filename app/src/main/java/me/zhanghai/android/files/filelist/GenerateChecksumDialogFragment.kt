@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
+import android.widget.RadioButton
 import android.widget.RadioGroup
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
@@ -23,6 +24,7 @@ import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.getResourceIdByAttr
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.show
 import me.zhanghai.android.files.util.valueCompat
@@ -44,20 +46,38 @@ class GenerateChecksumDialogFragment : FileNameDialogFragment() {
     private val isSingleFile: Boolean
         get() = args.files.size == 1 && args.files.single().attributes.isRegularFile
 
+    private val algorithms = ChecksumInfo.Algorithm.enabled()
+
+    private fun radioId(algorithm: ChecksumInfo.Algorithm): Int = RADIO_ID_BASE + algorithm.ordinal
+
     private val checkedAlgorithm: ChecksumInfo.Algorithm
-        get() = when (val checkedId = binding.algorithmGroup.checkedRadioButtonId) {
-            R.id.crc32Radio -> ChecksumInfo.Algorithm.CRC32
-            R.id.md5Radio -> ChecksumInfo.Algorithm.MD5
-            R.id.sha1Radio -> ChecksumInfo.Algorithm.SHA1
-            R.id.sha256Radio -> ChecksumInfo.Algorithm.SHA256
-            R.id.sha512Radio -> ChecksumInfo.Algorithm.SHA512
-            else -> throw AssertionError(checkedId)
-        }
+        get() = algorithms.first { radioId(it) == binding.algorithmGroup.checkedRadioButtonId }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
 
-        binding.algorithmGroup.check(Settings.CHECKSUM_ALGORITHM.valueCompat)
+        // Only the algorithms chosen in the settings are offered.
+        algorithms.forEach { algorithm ->
+            binding.algorithmGroup.addView(
+                RadioButton(binding.algorithmGroup.context).apply {
+                    id = radioId(algorithm)
+                    setText(algorithm.nameRes)
+                    minHeight = resources.getDimensionPixelSize(
+                        R.dimen.dense_single_line_list_item_height
+                    )
+                    textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                    setTextAppearance(
+                        binding.root.context.getResourceIdByAttr(android.R.attr.textAppearanceListItem)
+                    )
+                },
+                RadioGroup.LayoutParams(
+                    RadioGroup.LayoutParams.MATCH_PARENT, RadioGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        val saved = ChecksumInfo.Algorithm.entries
+            .firstOrNull { it.name == Settings.CHECKSUM_ALGORITHM.valueCompat }
+        binding.algorithmGroup.check(radioId(saved?.takeIf { it in algorithms } ?: algorithms.first()))
         if (savedInstanceState == null) {
             val files = args.files
             val baseName = if (isSingleFile) {
@@ -77,7 +97,7 @@ class GenerateChecksumDialogFragment : FileNameDialogFragment() {
         binding.nameLayout.hint = getString(R.string.checksum_generate_name_hint)
         binding.nameEdit.isEnabled = !isSingleFile
         binding.algorithmGroup.setOnCheckedChangeListener { _, _ ->
-            Settings.CHECKSUM_ALGORITHM.putValue(binding.algorithmGroup.checkedRadioButtonId)
+            Settings.CHECKSUM_ALGORITHM.putValue(checkedAlgorithm.name)
             val name = binding.nameEdit.text.toString().trim()
             val baseName = if (isSingleFile) args.files.single().path.fileName.toString() else name
             binding.nameEdit.setText(ChecksumFiles.withExtension(baseName, checkedAlgorithm))
@@ -96,6 +116,8 @@ class GenerateChecksumDialogFragment : FileNameDialogFragment() {
     }
 
     companion object {
+        private const val RADIO_ID_BASE = 0x4D415400
+
         fun show(files: FileItemSet, fragment: Fragment) {
             GenerateChecksumDialogFragment().putArgs(Args(files)).show(fragment)
         }

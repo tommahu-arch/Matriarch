@@ -56,7 +56,7 @@ class ChecksumInfoLiveData(path: Path) : PathObserverLiveData<Stateful<ChecksumI
             val value = try {
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val algorithms = only ?: requested
-                    ?: if (size <= maxAutoSize) ChecksumInfo.Algorithm.entries.toSet() else emptySet()
+                    ?: if (size <= maxAutoSize) ChecksumInfo.Algorithm.enabled().toSet() else emptySet()
                 if (only == null) {
                     requested = algorithms
                 }

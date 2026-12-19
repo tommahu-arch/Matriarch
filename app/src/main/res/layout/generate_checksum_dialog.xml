@@ -33,50 +33,6 @@
                 android:paddingEnd="@dimen/dialog_padding"
                 android:orientation="vertical">
 
-            <RadioButton
-                android:id="@+id/crc32Radio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/dense_single_line_list_item_height"
-                android:text="@string/file_properties_checksum_crc32"
-                android:textAlignment="viewStart"
-                android:textAppearance="?textAppearanceListItem" />
-
-            <RadioButton
-                android:id="@+id/md5Radio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/dense_single_line_list_item_height"
-                android:text="@string/file_properties_checksum_md5"
-                android:textAlignment="viewStart"
-                android:textAppearance="?textAppearanceListItem" />
-
-            <RadioButton
-                android:id="@+id/sha1Radio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/dense_single_line_list_item_height"
-                android:text="@string/file_properties_checksum_sha_1"
-                android:textAlignment="viewStart"
-                android:textAppearance="?textAppearanceListItem" />
-
-            <RadioButton
-                android:id="@+id/sha256Radio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/dense_single_line_list_item_height"
-                android:text="@string/file_properties_checksum_sha_256"
-                android:textAlignment="viewStart"
-                android:textAppearance="?textAppearanceListItem" />
-
-            <RadioButton
-                android:id="@+id/sha512Radio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="@dimen/dense_single_line_list_item_height"
-                android:text="@string/file_properties_checksum_sha_512"
-                android:textAlignment="viewStart"
-                android:textAppearance="?textAppearanceListItem" />
             </RadioGroup>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

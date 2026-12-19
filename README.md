@@ -16,7 +16,9 @@ Modified since December 2026:
 - New drawer icons for the root directory, internal storage and screenshots.
 - Checksums: big files are no longer hashed automatically (limit in settings, default 128 MB) and each algorithm can
   be calculated on its own; a save button writes a `.sha256`-style file next to the file; "Generate checksum" in the
-  selection menu covers files and folders; tapping a checksum file verifies it.
+  selection menu covers files and folders; tapping a checksum file verifies it (with every file's name, a tick and its
+  checksum). Also CRC32C, Adler-32, XXH64, SHA-224/384, SHA3-256/512, BLAKE2b and BLAKE3; Settings > Checksum algorithms
+  chooses which ones are shown and offered for generating (verifying always knows all of them).
 - Secondary text (dates and the like) is faded a quarter of the way from the text colour to the background, in the light and the dark theme.
 - The date format dialog previews the current date and time as you type.
 - Custom colors: replace the background, panels, highlight, accent, text and secondary text colours generated from the theme colour, separately for the dark and the light theme.

@@ -91,6 +91,10 @@ class ChecksumVerifyDialogFragment : AppCompatDialogFragment() {
                     state.errors.forEach {
                         appendLine("${getString(R.string.checksum_verify_error_prefix)}  $it")
                     }
+                    state.ok.forEach { (name, hash) ->
+                        appendLine("\u2713  $name")
+                        appendLine("    $hash")
+                    }
                     if (state.malformedLineCount > 0) {
                         appendLine(
                             getString(

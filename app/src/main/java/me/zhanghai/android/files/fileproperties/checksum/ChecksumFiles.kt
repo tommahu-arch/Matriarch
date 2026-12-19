@@ -18,18 +18,10 @@ import me.zhanghai.android.files.util.toHexString
 object ChecksumFiles {
     const val BUFFER_SIZE = 256 * 1024
 
-    private val extensionAlgorithms = mapOf(
-        "crc32" to ChecksumInfo.Algorithm.CRC32,
-        "sfv" to ChecksumInfo.Algorithm.CRC32,
-        "md5" to ChecksumInfo.Algorithm.MD5,
-        "md5sum" to ChecksumInfo.Algorithm.MD5,
-        "sha1" to ChecksumInfo.Algorithm.SHA1,
-        "sha1sum" to ChecksumInfo.Algorithm.SHA1,
-        "sha256" to ChecksumInfo.Algorithm.SHA256,
-        "sha256sum" to ChecksumInfo.Algorithm.SHA256,
-        "sha512" to ChecksumInfo.Algorithm.SHA512,
-        "sha512sum" to ChecksumInfo.Algorithm.SHA512
-    )
+    private val extensionAlgorithms: Map<String, ChecksumInfo.Algorithm> =
+        ChecksumInfo.Algorithm.entries.flatMap { algorithm ->
+            (listOf(algorithm.extension) + algorithm.aliases).map { it to algorithm }
+        }.toMap()
 
     fun algorithmOf(fileName: String): ChecksumInfo.Algorithm? {
         val dotIndex = fileName.lastIndexOf('.')
