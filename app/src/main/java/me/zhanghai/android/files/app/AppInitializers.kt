@@ -21,6 +21,7 @@ import me.zhanghai.android.files.storage.SftpServerAuthenticator
 import me.zhanghai.android.files.storage.SmbServerAuthenticator
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.storage.PCloudAccount
+import me.zhanghai.android.files.storage.pCloudSignInNotificationTemplate
 import me.zhanghai.android.files.storage.WebDavServerAuthenticator
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.trash.Trash
@@ -106,7 +107,8 @@ private fun createNotificationChannels() {
             listOf(
                 backgroundActivityStartNotificationTemplate.channelTemplate,
                 fileJobNotificationTemplate.channelTemplate,
-                ftpServerServiceNotificationTemplate.channelTemplate
+                ftpServerServiceNotificationTemplate.channelTemplate,
+                pCloudSignInNotificationTemplate.channelTemplate
             ).map { it.create(application) }
         )
     }

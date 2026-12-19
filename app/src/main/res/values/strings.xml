@@ -71,6 +71,8 @@
     <string name="notification_channel_file_job_name">File operations</string>
     <string name="notification_channel_file_job_description">Display and control file operations</string>
     <string name="notification_channel_ftp_server_name">FTP server</string>
+    <string name="notification_channel_pcloud_sign_in_name">pCloud sign-in</string>
+    <string name="notification_channel_pcloud_sign_in_description">Shown while signing in to pCloud in the browser</string>
     <string name="notification_channel_ftp_server_description">Display and control the FTP server</string>
 
     <string name="file_action_archive_password_title">Password required</string>

@@ -6,10 +6,12 @@
 package me.zhanghai.android.files.storage
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import java.io.IOException
 import java.net.InetAddress
@@ -59,7 +61,15 @@ object PCloudSignIn {
         val state = ByteArray(16).also { SecureRandom().nextBytes(it) }
             .joinToString("") { "%02x".format(it) }
         preferences.edit { putString(KEY_STATE, state) }
-        val redirectUri = if (startServer()) LOOPBACK_REDIRECT_URI else SCHEME_REDIRECT_URI
+        val redirectUri = if (startServer()) {
+            // Keep the app from being frozen while the browser is in front.
+            ContextCompat.startForegroundService(
+                application, Intent(application, PCloudSignInService::class.java)
+            )
+            LOOPBACK_REDIRECT_URI
+        } else {
+            SCHEME_REDIRECT_URI
+        }
         return Uri.Builder()
             .scheme("https")
             .authority("my.pcloud.com")
@@ -98,6 +108,10 @@ object PCloudSignIn {
             } finally {
                 synchronized(this) { if (server === serverSocket) server = null }
                 serverSocket.close()
+                // A newer sign-in keeps the service for itself.
+                if (synchronized(this) { server == null }) {
+                    application.stopService(Intent(application, PCloudSignInService::class.java))
+                }
             }
         }
         return true

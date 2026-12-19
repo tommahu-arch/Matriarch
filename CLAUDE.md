@@ -141,7 +141,9 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   is pCloud's OAuth 2.0 "token" flow in the browser (client id `IAcczVD5D0Y` in `PCloudSignIn`, "Allow implicit grant").
   Two redirect URIs must be registered in the owner's pCloud app: `http://localhost:38257/pcloud` (first choice: pCloud
   answers a custom-scheme redirect with a plain link, which the owner's browser does not hand to apps, so for a few
-  minutes the app listens on 127.0.0.1:38257 and serves a page whose script posts the fragment back) and
+  minutes the app listens on 127.0.0.1:38257 and serves a page whose script posts the fragment back) under `PCloudSignInService`, a short foreground
+  service: without it Samsung's freezer froze the app ~20 s into the sign-in on the SM-X946B and closed the socket,
+  so the browser got "connection refused" (found 2026-12-19; the phone was not frozen in time) and
   `io.matriarch.files://pcloud` (fallback, `PCloudRedirectActivity`); the client secret is not
   used and must never be put in the code. The token comes back in the URL fragment with `hostname` (only
   api.pcloud.com or eapi.pcloud.com are accepted) and `uid`, is checked against a random `state`, and is kept in
