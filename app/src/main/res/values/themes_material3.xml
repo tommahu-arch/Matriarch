@@ -40,7 +40,12 @@
         <item name="minTouchTargetSize">0dp</item>
 
         <item name="colorAppBarSurface">?colorSurface</item>
+        <item name="colorFolder">?colorPrimary</item>
         <item name="viewInflaterClass">me.zhanghai.android.files.ui.FontViewInflater</item>
+    </style>
+    <!-- Applied on top of a theme when the user picked a folder colour; folder_color_custom is then replaced by it. -->
+    <style name="ThemeOverlay.MaterialFiles.FolderColor" parent="">
+        <item name="colorFolder">@color/folder_color_custom</item>
     </style>
     <style name="Theme.MaterialFiles.Material3" parent="Base.Theme.MaterialFiles.Material3" />
 
@@ -95,6 +100,7 @@
         <item name="minTouchTargetSize">0dp</item>
 
         <item name="colorAppBarSurface">@color/dark_50_percent</item>
+        <item name="colorFolder">?colorPrimary</item>
         <item name="viewInflaterClass">me.zhanghai.android.files.ui.FontViewInflater</item>
     </style>
     <style name="Theme.MaterialFiles.Material3.Immersive" parent="Base.Theme.MaterialFiles.Material3.Immersive" />

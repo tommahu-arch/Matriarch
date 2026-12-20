@@ -4,8 +4,9 @@
   ~ Copyright (c) 2026 tommahu and Claude
   ~ All Rights Reserved.
   ~
-  ~ The owner's folder design (art/matriarch_folder_icon.svg, 968 unit viewport). The front panel takes the accent
-  ~ colour (colorPrimary); the rest is fixed. Outside the rounded square it is transparent.
+  ~ The owner's folder design (art/matriarch_folder_icon.svg, 968 unit viewport, no frame). The front panel takes the
+  ~ accent colour (colorFolder: the primary colour, or the folder colour of Settings > Colors); the rest is fixed.
+  ~ Previous design: art/backup/folder-icon-v2/.
   -->
 
 <vector
@@ -15,36 +16,26 @@
     android:viewportWidth="968"
     android:viewportHeight="968">
 
-    <!-- Back of the folder: band and inner sheet. -->
-    <path
-        android:fillColor="#55656A"
-        android:pathData="M6.5,306V140.5A134,134 0 0 1 140.5,6.5H827.5A134,134 0 0 1 961.5,140.5V306Z" />
+    <!-- The sheet of paper behind the front panel. -->
     <path
         android:fillColor="#E9F1F2"
-        android:pathData="M112.5,306V131.5A30,30 0 0 1 142.5,101.5H824.5A30,30 0 0 1 854.5,131.5V306Z" />
-    <!-- Open path: closing it would draw a line across the top of the notch. -->
-    <path
-        android:strokeColor="#081218"
-        android:strokeWidth="24"
-        android:strokeLineJoin="round"
-        android:pathData="M112.5,306V131.5A30,30 0 0 1 142.5,101.5H824.5A30,30 0 0 1 854.5,131.5V306" />
+        android:pathData="M112.5,305.5V141.5A40,40 0 0 1 152.5,101.5H815.5A40,40 0 0 1 855.5,141.5V305.5Z" />
     <!-- Front panel with a round notch, in the accent colour. -->
     <path
-        android:fillColor="?attr/colorPrimary"
-        android:pathData="M6.5,306H330.5V312.5A153.5,153.5 0 0 0 637.5,312.5V306H961.5V827.5A134,134 0 0 1 827.5,961.5H140.5A134,134 0 0 1 6.5,827.5Z" />
+        android:fillColor="?attr/colorFolder"
+        android:pathData="M6.5,305.5H331.5V313.5A152,152 0 0 0 635.5,313.5V305.5H960.5V810.5A150,150 0 0 1 810.5,960.5H156.5A150,150 0 0 1 6.5,810.5Z" />
     <path
         android:fillColor="#E9F1F2"
-        android:pathData="M330.5,296V312.5A153.5,153.5 0 0 0 637.5,312.5V296Z" />
-    <!-- Outlines. -->
+        android:pathData="M331.5,295V313.5A152,152 0 0 0 635.5,313.5V295Z" />
+    <!-- Outlines. The sheet's is an open path: closing it would draw a line across the notch. -->
     <path
         android:strokeColor="#081218"
-        android:strokeWidth="24"
+        android:strokeWidth="13"
         android:strokeLineJoin="round"
-        android:strokeLineCap="round"
-        android:pathData="M6.5,306H330.5V312.5A153.5,153.5 0 0 0 637.5,312.5V306H961.5" />
+        android:pathData="M112.5,305.5V141.5A40,40 0 0 1 152.5,101.5H815.5A40,40 0 0 1 855.5,141.5V305.5" />
     <path
         android:strokeColor="#081218"
-        android:strokeWidth="24"
+        android:strokeWidth="13"
         android:strokeLineJoin="round"
-        android:pathData="M140.5,6.5H827.5A134,134 0 0 1 961.5,140.5V827.5A134,134 0 0 1 827.5,961.5H140.5A134,134 0 0 1 6.5,827.5V140.5A134,134 0 0 1 140.5,6.5Z" />
+        android:pathData="M6.5,305.5H331.5V313.5A152,152 0 0 0 635.5,313.5V305.5H960.5V810.5A150,150 0 0 1 810.5,960.5H156.5A150,150 0 0 1 6.5,810.5Z" />
 </vector>

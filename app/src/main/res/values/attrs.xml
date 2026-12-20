@@ -8,6 +8,8 @@
 <resources>
 
     <attr name="colorAppBarSurface" format="color" />
+    <!-- The front panel of the folder icon: the primary colour unless the user picked a folder colour. -->
+    <attr name="colorFolder" format="color" />
 
     <declare-styleable name="AspectRatioFrameLayout">
         <attr name="aspectRatio" format="float" />

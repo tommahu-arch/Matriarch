@@ -37,6 +37,7 @@
     <color name="file_icon_light_green">#34A853</color>
     <color name="file_icon_green">#22A667</color>
     <color name="file_icon_deep_green">#0F9D58</color>
+    <color name="folder_color_custom">#668BA6</color>
     <color name="file_icon_grey">#5F6368</color>
     <color name="file_icon_orange">#FD7541</color>
     <color name="file_icon_purple">#A142F4</color>

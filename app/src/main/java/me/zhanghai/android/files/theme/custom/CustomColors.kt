@@ -44,6 +44,8 @@ object CustomColors {
         APP_BAR("app_bar", emptyList()),
         // Also applied by the app (AddButtonStyle): the [+] button of the file list.
         ADD_BUTTON("add_button", emptyList()),
+        // Applied through the colorFolder theme attribute (CustomThemeHelper): the folder icon.
+        FOLDER("folder", emptyList()),
         HIGHLIGHT(
             "highlight",
             listOf("secondary_container", "primary_container"),
@@ -58,7 +60,7 @@ object CustomColors {
         "key_custom_color_${if (night) "dark" else "light"}_${role.id}"
 
     /**
-     * The colours Matriarch ships with (the owner's own, dark theme only), used until the user
+     * The colours Matriarch ships with (the owner's own, dark theme only except the folder colour), used until the user
      * changes a role. A role the user set to "Auto" is stored as empty and stays generated.
      */
     private val defaults = mapOf(
@@ -68,7 +70,9 @@ object CustomColors {
         key(Role.HIGHLIGHT, true) to "#6BA57E",
         key(Role.ACCENT, true) to "#6BA57E",
         key(Role.TEXT, true) to "#FFFFFF",
-        key(Role.SECONDARY_TEXT, true) to "#ADAFAA"
+        key(Role.SECONDARY_TEXT, true) to "#ADAFAA",
+        key(Role.FOLDER, true) to "#668BA6",
+        key(Role.FOLDER, false) to "#668BA6"
     )
 
     /** The stored value, or the shipped default if the user never changed it; empty is "Auto". */

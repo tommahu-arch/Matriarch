@@ -951,8 +951,8 @@
     <string name="file_associations_error_extensions_empty">Enter at least one extension</string>
     <string name="file_associations_error_extension_used">.%1$s is already in another rule</string>
     <string name="file_associations_error_mime_invalid">Not a valid type, such as text/plain</string>
-    <string name="settings_custom_colors_title">Custom colors</string>
-    <string name="settings_custom_colors_summary">Override the colors generated from the theme color</string>
+    <string name="settings_custom_colors_title">Colors</string>
+    <string name="settings_custom_colors_summary">Application theme colors</string>
     <string name="settings_custom_colors_dark_title">Dark theme</string>
     <string name="settings_custom_colors_light_title">Light theme</string>
     <string name="settings_custom_color_auto">Auto</string>
@@ -961,7 +961,8 @@
     <string name="settings_custom_color_background_title">Background</string>
     <string name="settings_custom_color_panels_title">Panels</string>
     <string name="settings_custom_color_app_bar_title">Top bar (menu, tabs, path)</string>
-    <string name="settings_custom_color_highlight_title">Highlight (+ button)</string>
+    <string name="settings_custom_color_highlight_title">Highlight</string>
+    <string name="settings_custom_color_folder_title">Folder color</string>
     <string name="settings_custom_color_accent_title">Primary (buttons, switches, titles, frames)</string>
     <string name="settings_custom_color_text_title">Text</string>
     <string name="settings_custom_color_secondary_text_title">Secondary text</string>

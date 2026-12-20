@@ -21,7 +21,7 @@ Modified since December 2026:
   chooses which ones are shown and offered for generating (verifying always knows all of them).
 - Secondary text (dates and the like) is faded a quarter of the way from the text colour to the background, in the light and the dark theme.
 - The date format dialog previews the current date and time as you type.
-- Custom colors: replace the background, panels, highlight, accent, text and secondary text colours generated from the theme colour, separately for the dark and the light theme.
+- Settings > Colors: the theme color, and replacements for the background, panels, highlight, primary, text, secondary text and folder colours generated from it, separately for the dark and the light theme.
 - Font (system families) and text size settings: an overall size (80–150%) plus separate sizes (60–130%) for file names, the date and size line, and the drawer captions, on a "Text sizes" screen.
 - Credentials: saved servers are encrypted with an Android Keystore key and kept out of backups; optional fingerprint
   requirement for saved credentials; SFTP can ask for the key's passphrase each time; SFTP host keys are checked (trust on

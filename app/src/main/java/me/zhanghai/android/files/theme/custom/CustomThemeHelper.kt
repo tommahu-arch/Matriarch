@@ -136,6 +136,10 @@ object CustomThemeHelper {
             put(role.onNames, CustomColors.readableOn(color))
         }
         put(CustomColors.Role.SECONDARY_TEXT.names, secondary)
+        custom[CustomColors.Role.FOLDER]?.let {
+            overrides[R.color.folder_color_custom] = it
+            activity.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_FolderColor, true)
+        }
         ColorResourcesOverride.getInstance()?.applyIfPossible(activity, overrides)
     }
 

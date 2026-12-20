@@ -12,8 +12,15 @@ import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 
 class CustomColorsPreferenceFragment : PreferenceFragmentCompat() {
+    private fun onAccentColorChanged(accentColor: String) {
+        CustomThemeHelper.sync()
+    }
+
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.custom_colors)
+
+        // The theme color is on this screen: recreate the activities when it changes.
+        Settings.ACCENT_COLOR.observe(this, this::onAccentColorChanged)
 
         preferenceScreen.findPreference<androidx.preference.Preference>(
             getString(R.string.pref_key_custom_colors_reset)

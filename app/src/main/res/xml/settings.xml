@@ -15,11 +15,6 @@
             android:key="@string/pref_key_locale"
             android:title="@string/settings_locale_title" />
 
-        <me.zhanghai.android.files.theme.custom.AccentColorPreference
-            android:key="@string/pref_key_accent_color"
-            android:title="@string/settings_theme_color_title"
-            android:defaultValue="@string/pref_default_value_accent_color" />
-
         <me.zhanghai.android.files.settings.CustomColorsPreference
             android:title="@string/settings_custom_colors_title"
             android:summary="@string/settings_custom_colors_summary" />

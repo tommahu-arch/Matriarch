@@ -1,23 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Copyright (c) 2026 tommahu and Claude
-  Traced from the owner's Matriarch_Folder2 PNG (owner's design). Outside the rounded square is transparent.
-  The front of the folder (id="primary") is filled with the accent colour: #6BA57E here, the default
-  accent; in the app it is ?attr/colorPrimary.
+  Traced from the owner's Matriarch_Folder3 PNG (owner's design, no frame: the folder fills the square). Outside the
+  folder is transparent. The front of the folder (id="primary") is filled with the accent colour: #6BA57E here, the
+  default accent; in the app it is ?attr/colorFolder (the primary colour, or the folder colour of Settings > Colors).
+  The previous design (rounded square, dark back band) is in art/backup/folder-icon-v2/.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="968" height="968" viewBox="0 0 968 968">
-  <!-- back of the folder: dark band with the light inner sheet -->
-  <path fill="#55656A" d="M6.5,306V140.5A134,134 0 0 1 140.5,6.5H827.5A134,134 0 0 1 961.5,140.5V306Z"/>
-  <path fill="#E9F1F2" d="M112.5,306V131.5A30,30 0 0 1 142.5,101.5H824.5A30,30 0 0 1 854.5,131.5V306Z"/>
-  <path fill="none" stroke="#081218" stroke-width="24" stroke-linejoin="round"
-        d="M112.5,306V131.5A30,30 0 0 1 142.5,101.5H824.5A30,30 0 0 1 854.5,131.5V306"/>
+  <!-- the sheet of paper behind the front panel -->
+  <path fill="#E9F1F2" d="M112.5,305.5V141.5A40,40 0 0 1 152.5,101.5H815.5A40,40 0 0 1 855.5,141.5V305.5Z"/>
   <!-- the front panel, with a round notch -->
-  <path id="primary" fill="#6BA57E"
-        d="M6.5,306H330.5V312.5A153.5,153.5 0 0 0 637.5,312.5V306H961.5V827.5A134,134 0 0 1 827.5,961.5H140.5A134,134 0 0 1 6.5,827.5Z"/>
-  <path fill="#E9F1F2" d="M330.5,296V312.5A153.5,153.5 0 0 0 637.5,312.5V296Z"/>
-  <!-- outlines -->
-  <g fill="none" stroke="#081218" stroke-width="24" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M6.5,306H330.5V312.5A153.5,153.5 0 0 0 637.5,312.5V306H961.5"/>
-    <rect x="6.5" y="6.5" width="955" height="955" rx="134" ry="134"/>
+  <path id="primary" fill="#6BA57E" d="M6.5,305.5H331.5V313.5A152,152 0 0 0 635.5,313.5V305.5H960.5V810.5A150,150 0 0 1 810.5,960.5H156.5A150,150 0 0 1 6.5,810.5Z"/>
+  <path fill="#E9F1F2" d="M331.5,295V313.5A152,152 0 0 0 635.5,313.5V295Z"/>
+  <!-- outlines (the sheet's is an open path: closing it would draw a line across the notch) -->
+  <g fill="none" stroke="#081218" stroke-width="13" stroke-linejoin="round">
+    <path d="M112.5,305.5V141.5A40,40 0 0 1 152.5,101.5H815.5A40,40 0 0 1 855.5,141.5V305.5"/>
+    <path d="M6.5,305.5H331.5V313.5A152,152 0 0 0 635.5,313.5V305.5H960.5V810.5A150,150 0 0 1 810.5,960.5H156.5A150,150 0 0 1 6.5,810.5Z"/>
   </g>
 </svg>

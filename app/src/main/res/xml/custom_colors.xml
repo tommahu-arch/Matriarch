@@ -9,6 +9,11 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <me.zhanghai.android.files.theme.custom.AccentColorPreference
+        android:key="@string/pref_key_accent_color"
+        android:title="@string/settings_theme_color_title"
+        android:defaultValue="@string/pref_default_value_accent_color" />
+
     <androidx.preference.PreferenceCategory android:title="@string/settings_custom_colors_dark_title">
 
         <me.zhanghai.android.files.theme.custom.CustomColorPreference
@@ -52,6 +57,12 @@
             android:title="@string/settings_custom_color_secondary_text_title"
             android:defaultValue="#ADAFAA"
             android:dialogTitle="@string/settings_custom_color_secondary_text_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_dark_folder"
+            android:title="@string/settings_custom_color_folder_title"
+            android:defaultValue="#668BA6"
+            android:dialogTitle="@string/settings_custom_color_folder_title" />
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory android:title="@string/settings_custom_colors_light_title">
@@ -97,6 +108,12 @@
             android:title="@string/settings_custom_color_secondary_text_title"
             android:defaultValue="#5A615A"
             android:dialogTitle="@string/settings_custom_color_secondary_text_title" />
+
+        <me.zhanghai.android.files.theme.custom.CustomColorPreference
+            android:key="key_custom_color_light_folder"
+            android:title="@string/settings_custom_color_folder_title"
+            android:defaultValue="#668BA6"
+            android:dialogTitle="@string/settings_custom_color_folder_title" />
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.Preference
