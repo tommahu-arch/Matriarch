@@ -44,6 +44,9 @@ import me.zhanghai.android.files.util.valueCompat
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
+            // Split view first, with a separator below it (owner request 2026-12-20).
+            add(SplitViewMenuItem())
+            add(null)
             addAll(storageItems)
             if (Environment::class.supportsExternalStorageManager()) {
                 // Starting with R, we can get read/write access to non-primary storage volumes with
@@ -358,9 +361,8 @@ private val trashItem: NavigationItem
     )
 
 private val menuItems: List<NavigationItem>
-    @Size(5)
+    @Size(4)
     get() = listOf(
-        SplitViewMenuItem(),
         IntentMenuItem(
             R.drawable.shared_directory_icon_white_24dp, R.string.navigation_file_servers,
             FileServersActivity::class.createIntent()
