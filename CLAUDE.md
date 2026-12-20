@@ -54,6 +54,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   changed. Text set in code with `setTextAppearance` later is not covered. `FontViewInflater` and `FontToolbar` are
   instantiated by name, so `proguard-rules.pro` must keep them or release builds silently ignore the font. Per-element
   sizes (`settings/TextSizes*`, `ui/ScaledTextSize.kt`) are percentages of the size the layout gives.
+- Settings > Colors (owner request 2026-12-20; was "Custom colors", summary "Application theme colors"): the Theme color (`AccentColorPreference`) is its first item, no longer in the main settings list; the screen observes `Settings.ACCENT_COLOR` itself. "Highlight" lost its "(+ button)". Role `FOLDER` ("Folder color", dark and light, default `#668BA6` for both, Auto = Material primary): the folder icon's front panel takes the theme attribute `colorFolder` (= `?colorPrimary`; `ThemeOverlay.MaterialFiles.FolderColor` points it at `@color/folder_color_custom` when a colour is set, `CustomThemeHelper` overrides that resource). The icon is only tinted this way where the activity theme is applied.
 - Custom colors (`theme/custom/CustomColors.kt`, `CustomColorPreference.kt`, `settings/CustomColors*`): six roles
   (background, panels, highlight, accent, text, secondary text) for light and dark, stored as hex under
   `key_custom_color_<dark|light>_<role>`, empty = generated. `CustomThemeHelper.applyCustomColors` overrides the
@@ -109,7 +110,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   in `values/mime_types.xml` (the `values-*` copies are not translated) and MIME mappings; extensions Android does not
   know (`srt`, `torrent`, `db`, `iso`, `img`, `toml`...) are in `extensionToMimeTypeOverrideMap`. The subtitle
   icon is drawn by hand (no Arcticons credit needed); the config icon is the same Arcticons `file_code` as the code icon
-  (owner's choice, the type keeps its own name); the other three are converted Arcticons. Folders: the owner's own design (2026-12-19, `art/matriarch_folder_icon.svg`, `file_directory_icon.xml`, 968 unit viewport, fixed colours except the front panel, which is `?attr/colorPrimary`, i.e. the accent colour); `file_directory_thumbnail` (grid) still the old one.
+  (owner's choice, the type keeps its own name); the other three are converted Arcticons. Folders: the owner's own design (third version 2026-12-20 from `Matriarch_Folder3`: no frame or back band, sheet behind a front panel with a round notch, outline 13 units; `art/matriarch_folder_icon.svg`, `file_directory_icon.xml`, 968 unit viewport, fixed colours except the front panel, which is `?attr/colorFolder`; the rounded-square version is in `art/backup/folder-icon-v2/`); `file_directory_thumbnail` (grid) still the old one.
 - File associations (owner request 2026-12-19; `associations/`, Settings > File associations): rules stored as JSON in
   `Settings.FILE_ASSOCIATIONS` (`FileAssociations`, cached by the raw string): extensions, optional icon spec (the
   bookmark icon specs plus `type:<MimeTypeIcon>`; `BookmarkIcons.release` also checks the rules before deleting an
@@ -239,6 +240,28 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `PathUtils.setUserHomeFolderResolver` (Android has no home folder). Tested 2026-12-19 on the SM-S918B with OpenSSH `sftp`: key
   and password login, wrong password/key/user refused, shell refused, mkdir/put/get/rename/rm/rmdir, read-only mode, 50 MB each
   way in 1.8 s with identical checksums. Not tested: other clients (FileZilla, WinSCP), IPv6, API 24-25.
+- SFTP speed (owner request 2026-12-20, 0.0.44-0.0.46; measured between the SM-S918B phone, the SM-X946B tablet, a wired
+  workstation and a Wi-Fi 6 laptop, Turris Omnia/OpenWrt router): SSHJ's `RemoteFile.write` waits for the server's answer
+  to every request, so uploads ran at one 8 KiB request per round trip (1.5 MB/s). `provider/sftp/client/FileByteChannel.kt`
+  now sends writes as 32 KiB requests, 64 in flight (`RemoteFileAccessor.asyncWrite`, answers checked in order and all
+  awaited before truncate, size and close; an error shows on a later write or on close) and asks for each 1 MiB read-ahead
+  block as 32 parallel 32 KiB reads, joined in order (the first short answer ends the block). Results to the workstation:
+  upload 1.5 -> 57 MB/s, download 14 -> 50 MB/s. `SftpSubsystem` (0.0.45) reads file data straight into the DATA packet
+  (one reused buffer per session), writes from a view of the request buffer, reuses the request buffer and writes each
+  reply once; the phone server's garbage collection went from 37% to 4% of a core and tablet-from-phone from 14.5 to
+  24.6 MB/s. Requests are still handled one at a time. Checked by sha256 over an 18 GB download from the phone server
+  (0.0.45); the server's write path (uploads to it) has NOT been compared by checksum yet. Plain copy chunks are still
+  8 KiB (`InputStream.copyTo`); a user setting for the chunk size was dropped as not needed.
+  Between two Wi-Fi devices the limit is the radios: a transfer crosses the air twice, so its speed is about
+  1 / (1/uplink + 1/downlink) of the two devices' one-hop speeds (laptop 105 MB/s each way, tablet up to 105 up and 96
+  down, phone 60 up and 76-87 down, measured with iperf3 to the wired workstation); this reproduces the laptop numbers
+  (52 and 40 MB/s) and leaves 20-35% for SSH and the channel. Short tests mislead: the links ramp up for several
+  seconds. TDLS: Android devices on one access point set up a direct link between each other, which was about 8 times
+  slower than going through the router (2.7 vs 22-26 MB/s) and never showed on the router (`tcpdump -i phy0-ap0`);
+  `uci set wireless.default_radio0.tdls_prohibit=1; uci commit wireless; wifi reload` on the router fixed it. The SFTP
+  server page has a "Tips" entry saying so (English only). Not the cause, tested: Samsung sharing features, Bluetooth, MAC
+  randomisation, Wi-Fi power saving (this Samsung has no setting), AP isolation (off). The channel width (HE80, with
+  neighbouring 5 GHz networks) was never changed or tried.
 - Software dependencies (owner request 2026-12-19; `dependencies/`, drawer item above "About", `DependenciesActivity`): the
   list of compiled-in libraries (`assets/dependencies.json`, group, name, version, direct, pin reason) is generated by the
   Gradle task `generateDependencyList` at the end of `app/build.gradle` from `releaseRuntimeClasspath`; versions held
