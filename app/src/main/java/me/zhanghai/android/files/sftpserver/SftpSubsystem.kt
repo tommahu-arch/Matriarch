@@ -73,6 +73,10 @@ class SftpSubsystem(
     private var exitCallback: ExitCallback? = null
     private var thread: Thread? = null
 
+    // The session handles one request at a time, so these buffers can be reused between requests.
+    private var requestBuffer = ByteArray(0)
+    private var readPacket: ByteArray? = null
+
     private val handles = HashMap<Int, Handle>()
     private var nextHandle = 1
 
@@ -114,9 +118,11 @@ class SftpSubsystem(
                 if (length < 1 || length > MAX_PACKET) {
                     break
                 }
-                val packet = ByteArray(length)
-                data.readFully(packet)
-                if (!handle(Reader(packet))) {
+                if (requestBuffer.size < length) {
+                    requestBuffer = ByteArray(length.coerceAtLeast(INITIAL_REQUEST_BUFFER))
+                }
+                data.readFully(requestBuffer, 0, length)
+                if (!handle(Reader(requestBuffer, length))) {
                     break
                 }
             }
@@ -298,7 +304,9 @@ class SftpSubsystem(
         val handle = handleOf(packet) as? FileHandle ?: throw badHandle()
         val offset = packet.long()
         val length = packet.int().coerceIn(0, MAX_READ)
-        val buffer = ByteBuffer.allocate(length)
+        val reply = readPacket ?: ByteArray(DATA_HEADER_SIZE + MAX_READ).also { readPacket = it }
+        // The file data is read straight into the packet, behind the room left for its header.
+        val buffer = ByteBuffer.wrap(reply, DATA_HEADER_SIZE, length)
         handle.channel.position(offset)
         var total = 0
         while (buffer.hasRemaining()) {
@@ -312,15 +320,19 @@ class SftpSubsystem(
             status(id, EOF)
             return
         }
-        send(Writer(DATA).int(id).bytes(buffer.array(), 0, total))
+        ByteBuffer.wrap(reply, 0, DATA_HEADER_SIZE)
+            .putInt(DATA_HEADER_SIZE - 4 + total).put(DATA.toByte()).putInt(id).putInt(total)
+        synchronized(output) {
+            output.write(reply, 0, DATA_HEADER_SIZE + total)
+            output.flush()
+        }
     }
 
     private fun write(id: Int, packet: Reader) {
         requireWritable()
         val handle = handleOf(packet) as? FileHandle ?: throw badHandle()
         val offset = packet.long()
-        val data = packet.bytes()
-        val buffer = ByteBuffer.wrap(data)
+        val buffer = packet.bytesView()
         if (!handle.append) {
             handle.channel.position(offset)
         }
@@ -496,13 +508,9 @@ class SftpSubsystem(
     }
 
     private fun send(writer: Writer) {
-        val bytes = writer.toByteArray()
         synchronized(output) {
-            DataOutputStream(output).apply {
-                writeInt(bytes.size)
-                write(bytes)
-                flush()
-            }
+            writer.writeTo(output)
+            output.flush()
         }
     }
 
@@ -532,20 +540,20 @@ class SftpSubsystem(
         }
     }
 
-    private class Reader(private val data: ByteArray) {
+    private class Reader(private val data: ByteArray, private val limit: Int) {
         private var position = 0
 
         fun byte(): Int = data[position++].toInt() and 0xFF
 
         fun int(): Int {
-            if (position + 4 > data.size) throw IOException("Bad message")
+            if (position + 4 > limit) throw IOException("Bad message")
             val value = ByteBuffer.wrap(data, position, 4).int
             position += 4
             return value
         }
 
         fun long(): Long {
-            if (position + 8 > data.size) throw IOException("Bad message")
+            if (position + 8 > limit) throw IOException("Bad message")
             val value = ByteBuffer.wrap(data, position, 8).long
             position += 8
             return value
@@ -553,18 +561,33 @@ class SftpSubsystem(
 
         fun bytes(): ByteArray {
             val length = int()
-            if (length < 0 || position + length > data.size) throw IOException("Bad message")
+            if (length < 0 || position + length > limit) throw IOException("Bad message")
             return data.copyOfRange(position, position + length).also { position += length }
+        }
+
+        /** Like [bytes], but without a copy: the buffer is only valid until the next request. */
+        fun bytesView(): ByteBuffer {
+            val length = int()
+            if (length < 0 || position + length > limit) throw IOException("Bad message")
+            return ByteBuffer.wrap(data, position, length).also { position += length }
         }
 
         fun string(): String = String(bytes(), StandardCharsets.UTF_8)
     }
 
     private class Writer(type: Int) {
-        private val buffer = ByteArrayOutputStream()
+        private class ExposedBuffer : ByteArrayOutputStream(256) {
+            fun writePacketTo(output: OutputStream) {
+                ByteBuffer.wrap(buf, 0, 4).putInt(count - 4)
+                output.write(buf, 0, count)
+            }
+        }
+
+        private val buffer = ExposedBuffer()
         private val out = DataOutputStream(buffer)
 
         init {
+            out.writeInt(0) // The length of the packet, filled in when it is written.
             out.writeByte(type)
         }
 
@@ -587,12 +610,15 @@ class SftpSubsystem(
             int(attrs.modified.toInt())
         }
 
-        fun toByteArray(): ByteArray = buffer.toByteArray()
+        fun writeTo(output: OutputStream) = buffer.writePacketTo(output)
     }
 
     companion object {
         private const val MAX_PACKET = 1 shl 20
         private const val MAX_READ = 1 shl 18
+        // length (4), type (1), request id (4) and data length (4) of a DATA packet.
+        private const val DATA_HEADER_SIZE = 13
+        private const val INITIAL_REQUEST_BUFFER = 64 * 1024
         private const val MAX_ENTRIES = 64
         private const val MAX_HANDLES = 256
 
