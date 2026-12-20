@@ -32,6 +32,7 @@
     <bool name="pref_default_value_sftp_server_writable">true</bool>
     <string name="pref_key_sftp_server_host_key">key_sftp_server_host_key</string>
     <string name="pref_key_sftp_server_host_key_regenerate">key_sftp_server_host_key_regenerate</string>
+    <string name="pref_key_sftp_server_tdls_hint">key_sftp_server_tdls_hint</string>
     <string name="pref_key_ftp_server_state">key_ftp_server_state</string>
     <bool name="pref_visible_ftp_server_add_tile">false</bool>
     <string name="pref_key_ftp_server_anonymous_login">key_ftp_server_anonymous_login</string>

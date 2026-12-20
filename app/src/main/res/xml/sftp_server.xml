@@ -69,4 +69,15 @@
             android:summary="@string/sftp_server_host_key_regenerate_summary"
             android:dependency="@string/pref_key_sftp_server_state" />
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/sftp_server_tips_category_title">
+
+        <Preference
+            android:key="@string/pref_key_sftp_server_tdls_hint"
+            android:title="@string/sftp_server_tdls_hint_title"
+            android:summary="@string/sftp_server_tdls_hint_summary"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

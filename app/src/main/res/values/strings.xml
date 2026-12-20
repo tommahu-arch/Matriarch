@@ -810,6 +810,9 @@
     <string name="sftp_server_host_key_menu_copy">Copy fingerprint</string>
     <string name="sftp_server_host_key_regenerate_title">Create new host key</string>
     <string name="sftp_server_host_key_regenerate_summary">Clients will warn that the key changed</string>
+    <string name="sftp_server_tips_category_title">Tips</string>
+    <string name="sftp_server_tdls_hint_title">Slow between two phones or tablets?</string>
+    <string name="sftp_server_tdls_hint_summary">If transfers between two Wi-Fi devices on the same network are many times slower than to a computer, the devices may be talking to each other over a direct Wi-Fi link (TDLS) instead of through the router. The traffic then never shows on the router.\n\nOn an OpenWrt router, setting tdls_prohibit to 1 on the Wi-Fi network made such a transfer about 8 times faster in testing:\n\nuci set wireless.default_radio0.tdls_prohibit=1\nuci commit wireless\nwifi reload\n\nOther routers may have a similar setting.</string>
     <string name="sftp_server_host_key_regenerate_message">Create a new host key? Every client that connected before will warn that the key changed and has to trust the new one.</string>
     <string name="sftp_server_host_key_regenerate_done">A new host key is created when the server starts</string>
     <string name="sftp_server_no_login">Set a password or add an authorized key first</string>
