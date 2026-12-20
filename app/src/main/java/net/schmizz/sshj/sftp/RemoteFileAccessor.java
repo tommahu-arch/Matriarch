@@ -21,6 +21,20 @@ public class RemoteFileAccessor {
     }
 
     @NonNull
+    public static Promise<Response, SFTPException> asyncWrite(@NonNull RemoteFile file, long offset,
+                                                              @NonNull byte[] data, int dataOffset,
+                                                              int length) throws IOException {
+        return file.asyncWrite(offset, data, dataOffset, length);
+    }
+
+    public static void checkWriteResponse(@NonNull RemoteFile file,
+                                          @NonNull Promise<Response, SFTPException> promise)
+            throws IOException {
+        promise.retrieve(file.requester.getTimeoutMs(), java.util.concurrent.TimeUnit.MILLISECONDS)
+                .ensureStatusPacketIsOK();
+    }
+
+    @NonNull
     public static SFTPEngine getRequester(@NonNull RemoteFile file) {
         return file.requester;
     }
