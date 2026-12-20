@@ -118,6 +118,7 @@ dependencies {
     // behind. These constraints raise them to the newest stable release (checked 2026-12-19; the Software
     // dependencies screen shows what is behind again). Remove an entry if it ever causes a conflict.
     constraints {
+        implementation('org.slf4j:jcl-over-slf4j:2.0.20') { because('Apache SSHD asks for 1.7.36; keep it level with slf4j-api') }
         implementation('androidx.viewpager2:viewpager2:1.1.0') { because('stable; was 1.1.0-beta02') }
         implementation('org.jetbrains.kotlin:kotlin-bom:2.5.0') { because('the Kotlin version this app is built with; was 1.8.22') }
         implementation('androidx.annotation:annotation:1.11.0') { because('newest stable; was 1.10.0') }
@@ -258,7 +259,9 @@ dependencies {
 // The list of third-party libraries compiled into the app, read by the "Software dependencies" screen
 // (assets/dependencies.json). Versions held back on purpose are given a reason here; it is shown on the
 // screen and keeps them from raising the warning in the drawer.
-def pinnedDependencies = [:]
+def pinnedDependencies = [
+        'com.github.bitfireAT:dav4jvm': 'built from a commit on purpose: it has the fix we need but not the later commit we must avoid (see the dependencies block); release 5.0.0 changed the API, so moving to it means reworking the WebDAV provider'
+]
 // Libraries with no release for years that are complete, not abandoned: shown as "Final release" instead of
 // "Obsolete" (a move to another name still counts as obsolete). Key group:name to the reason.
 def finalReleases = [

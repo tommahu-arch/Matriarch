@@ -57,6 +57,9 @@ class DependencyResult(
             movedTo != null -> DependencyStatus.OBSOLETE
             isStale && dependency.finalReason != null -> DependencyStatus.FINAL
             isStale -> DependencyStatus.OBSOLETE
+            // A commit build cannot be compared with releases, but a recorded reason makes it a decision.
+            VersionComparator.isCommit(dependency.version) && dependency.pin != null ->
+                DependencyStatus.HELD_BACK
             hasNewer && dependency.pin == null -> DependencyStatus.UPDATE
             hasNewer -> DependencyStatus.HELD_BACK
             latest == null || VersionComparator.isCommit(dependency.version) ->
