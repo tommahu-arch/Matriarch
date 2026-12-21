@@ -49,7 +49,8 @@ object DependencyCheck {
                     item.optBoolean("direct"),
                     item.optString("pin").takeIf { pin -> pin.isNotEmpty() && pin != "null" },
                     item.optString("note").takeIf { note -> note.isNotEmpty() && note != "null" },
-                    item.optString("final").takeIf { it.isNotEmpty() && it != "null" }
+                    item.optString("final").takeIf { it.isNotEmpty() && it != "null" },
+                    item.optString("github").takeIf { it.isNotEmpty() && it != "null" }
                 )
             }
         } catch (e: Exception) {

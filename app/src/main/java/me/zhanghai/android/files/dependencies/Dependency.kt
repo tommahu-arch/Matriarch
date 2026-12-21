@@ -16,7 +16,9 @@ data class Dependency(
     /** What the library is for, what could replace it and how hard that is. */
     val note: String? = null,
     /** Why a library nobody has published in years is complete rather than abandoned, if it is. */
-    val finalReason: String? = null
+    val finalReason: String? = null,
+    /** `owner/repo` on GitHub for native components that are not in a Maven repository. */
+    val githubRepo: String? = null
 ) {
     val key: String
         get() = "$group:$name"

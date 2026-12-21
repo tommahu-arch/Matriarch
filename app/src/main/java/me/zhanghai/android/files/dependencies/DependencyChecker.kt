@@ -82,7 +82,31 @@ object DependencyChecker {
             else -> listOf(CENTRAL, GOOGLE, JITPACK)
         }
 
+    /** The newest release of a native component, from GitHub (only the repository name is sent). */
+    private fun lookUpGitHub(dependency: Dependency, repo: String): Lookup =
+        try {
+            val body = get("https://api.github.com/repos/$repo/releases/latest")
+            if (body == null) {
+                Lookup(null, null, null, "No release found for $repo")
+            } else {
+                val json = JSONObject(body)
+                val tag = json.getString("tag_name").removePrefix("v")
+                val published = json.optString("published_at").takeIf { it.isNotEmpty() }?.let {
+                    try {
+                        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+                            .apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(it)?.time
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+                Lookup(tag, published, null, null)
+            }
+        } catch (e: Exception) {
+            Lookup(null, null, null, e.message ?: e.toString())
+        }
+
     private fun lookUp(dependency: Dependency): Lookup {
+        dependency.githubRepo?.let { return lookUpGitHub(dependency, it) }
         val path = "${dependency.group.replace('.', '/')}/${dependency.name}"
         var error: String? = null
         for (repository in repositoriesOf(dependency.group)) {
@@ -154,7 +178,8 @@ object DependencyChecker {
         dependencies: List<Dependency>,
         pool: java.util.concurrent.ExecutorService
     ): Map<String, List<Vulnerability>> {
-        val queried = dependencies.filter { !VersionComparator.isCommit(it.version) }
+        // Native components have no Maven coordinates, so OSV cannot be asked about them.
+        val queried = dependencies.filter { it.githubRepo == null && !VersionComparator.isCommit(it.version) }
         val queries = JSONArray()
         queried.forEach {
             queries.put(

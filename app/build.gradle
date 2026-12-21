@@ -262,6 +262,7 @@ dependencies {
 // (assets/dependencies.json). Versions held back on purpose are given a reason here; it is shown on the
 // screen and keeps them from raising the warning in the drawer.
 def pinnedDependencies = [
+        'native:libarchive': 'bundled in the libarchive wrapper (me.zhanghai.android.libarchive:library 1.1.7), which ships 3.8.8; a newer libarchive needs a new wrapper release or building it ourselves',
         'com.github.bitfireAT:dav4jvm': 'built from a commit on purpose: it has the fix we need but not the later commit we must avoid (see the dependencies block); release 5.0.0 changed the API, so moving to it means reworking the WebDAV provider'
 ]
 // Libraries with no release for years that are complete, not abandoned: shown as "Final release" instead of
@@ -302,11 +303,22 @@ def dependencyNotes = [
         'me.zhanghai.android.fastscroll:library'                     : 'By the original author of Material Files; stable. Keep.',
         'androidx.drawerlayout:drawerlayout'                         : 'Final release of a stable AndroidX library; nothing to do.',
 ]
+// Native components that are not Gradle dependencies: built from source or bundled inside a library. `github` is the
+// repository whose latest release the Software dependencies screen compares with.
+def nativeComponents = [
+        [name: '7-Zip', version: file('../sevenzip/SEVENZIP_VERSION').text.trim(), github: 'ip7z/7zip',
+         note: 'Native archive engine (7z, WIM, SquashFS, split archives...). Built by sevenzip/build.sh without its unRAR code. LGPL 2.1+. Update: change sevenzip/SEVENZIP_VERSION and rebuild.'],
+        [name: 'rclone', version: file('../rclone/RCLONE_VERSION').text.trim().replaceFirst(/^v/, ''), github: 'rclone/rclone',
+         note: 'Cloud storage backends as a Go library (rclone/build.sh). MIT. Update: change rclone/RCLONE_VERSION and rebuild.'],
+        [name: 'libarchive', version: '3.8.8', github: 'libarchive/libarchive',
+         note: 'C library inside me.zhanghai.android.libarchive:library 1.1.7 (zip, tar, RAR reading...). BSD. Only a new release of that wrapper updates it.'],
+]
 def dependencyAssetsDir = layout.buildDirectory.dir('generated/dependencyAssets')
 def generateDependencyList = tasks.register('generateDependencyList') {
     inputs.property('pinned', pinnedDependencies)
     inputs.property('notes', dependencyNotes)
     inputs.property('finals', finalReleases)
+    inputs.property('natives', nativeComponents)
     outputs.dir(dependencyAssetsDir)
     doLast {
         def root = project.configurations.getByName('releaseRuntimeClasspath')
@@ -339,6 +351,10 @@ def generateDependencyList = tasks.register('generateDependencyList') {
                     queue << it.selected
                 }
             }
+        }
+        nativeComponents.each {
+            found["native:${it.name}".toString()] = [group: 'native', name: it.name, version: it.version, direct: true,
+                                                      pin: pinnedDependencies["native:${it.name}".toString()], note: it.note, final: null, github: it.github]
         }
         def file = dependencyAssetsDir.get().file('dependencies.json').asFile
         file.parentFile.mkdirs()

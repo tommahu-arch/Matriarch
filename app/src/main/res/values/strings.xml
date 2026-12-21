@@ -1180,6 +1180,7 @@
     <string name="about_fork_notice">Matriarch is a personal fork of Material Files by Hai Zhang, licensed under the GPL-3.0. It is not affiliated with or endorsed by the original author, who is not responsible for it; please report problems with Matriarch to the fork, not to Material Files.</string>
     <string name="about_credits_title">Credits</string>
     <string name="about_fork_authors">Matriarch is made by tommahu and Claude.</string>
+    <string name="about_sevenzip_title">Archives are read and written by 7-Zip, licensed LGPL 2.1+ (built without its unRAR code)</string>
     <string name="about_arcticons_title">File and folder icons are from Arcticons, licensed CC BY-SA 4.0</string>
     <string name="about_original_github_title">Material Files on GitHub</string>
     <string name="about_author_name_title">Hai Zhang</string>
