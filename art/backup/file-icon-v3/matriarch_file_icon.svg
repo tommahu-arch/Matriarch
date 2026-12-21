@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 tommahu and Claude. The page of the file icon, traced from the owner's
+     Matriarch_Files3-1024.png (756 x 968). The capsule (#E9F1F2) is where the app puts the file's extension. Its outline
+     is open at the left: the page's border is its left border, so that there is one line there, not two. In the app the
+     page is coloured per file type (here #F7FBFB, the fold a darker shade), see ExtensionFileIconDrawable. The previous
+     design (712 x 968) is in art/backup/file-icon-v2/. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 968" width="756" height="968">
+  <path d="M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z" fill="#F7FBFB"/>
+  <path d="M6.5,567H593A76,128 0 0 1 593,823H6.5Z" fill="#E9F1F2"/>
+  <path d="M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5V181L574,6.5Z" fill="#C5D3D6"/>
+  <path d="M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5ZM570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5M6.5,567H593A76,128 0 0 1 593,823H6.5" fill="none" stroke="#081218" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
