@@ -9,6 +9,9 @@ Modified since December 2026:
 
 - Its own application ID (`io.matriarch.files`), name and icon, so it installs beside Material Files.
 - Firebase Analytics and Crashlytics removed.
+- Rclone remotes in Add storage: rclone runs as a library and serves the remote as WebDAV on localhost, which the
+  built-in WebDAV client reads (set up remotes with the in-app wizard, edit or import an `rclone.conf`; arm64 only).
+  Rclone is MIT licensed.
 - Material 3 is the only style, with an accent colour you choose (default `#6BA57E`) or the system colours. The
   accent colour needs Android 12; older versions get the default Material 3 colours.
 - The Screenshots bookmark finds the folder the device really uses (Samsung: `DCIM/Screenshots`).

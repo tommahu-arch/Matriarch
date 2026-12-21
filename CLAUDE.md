@@ -124,6 +124,14 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   does not match) so that the app chooser can list apps; the chooser queries with sample `content://` and `file://` URIs
   for the same reason. The screen has a search (extensions, types, app names, built-in group names). Not applied to the grid's corner icon,
   the file job conflict dialog or the properties screen.
+- Text editor (owner request 2026-12-20; `associations/TextEditor.kt`, `settings/TextEditorPreference.kt`, Settings > Behavior > Text editor,
+  `Settings.TEXT_EDITOR` = package or empty for automatic): automatic picks the first installed of QuickEdit Pro
+  `com.rhmsoft.edit.pro` / `com.rhmsoft.edit` (the owner uses Pro, "QuickEdit+"). A tap on a `text/plain` file, or on a file of no known
+  type whose first 8 KiB look like text (no NUL, <2% control characters, `looksLikeText`, read on IO), opens it in that app
+  unless a File associations rule names an app for the extension. The item menu has "Edit" above "Open with" for regular files of
+  text-like or unknown type (`isEditable`, a type guess only: no content read per row), not in archives or pickers; it sends
+  ACTION_EDIT with `text/plain`. The manifest `<queries>` lists the two packages and EDIT intents. Not covered: text-like types
+  such as html/xml/json still open in their own app on a tap.
 - Sort menu (owner request 2026-12-19, after MiXplorer): `action_view_sort` holds eight single-choice items (by + order,
   `sort_*_icon_control_normal_24dp` drawn by hand) and two checkables, folders first and only for this folder. List/grid
   items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so that
@@ -262,6 +270,38 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   server page has a "Tips" entry saying so (English only). Not the cause, tested: Samsung sharing features, Bluetooth, MAC
   randomisation, Wi-Fi power saving (this Samsung has no setting), AP isolation (off). The channel width (HE80, with
   neighbouring 5 GHz networks) was never changed or tried.
+- Rclone remotes (owner request 2026-12-21; `rclone/` build dir, `app/.../rclone/`, `storage/RcloneRemote.kt`, `AddRcloneRemoteDialog*`,
+  "Add storage > Rclone remote", 0.0.52): no FUSE without root, so rclone runs as a library (`librclone.so`, Go c-shared, built by
+  `rclone/build.sh` from the tag in `rclone/RCLONE_VERSION`; Go toolchain in `~/compile/rclone-spike/toolchain`, `GOPATH` and `GOMODCACHE`
+  next to it; output in the gitignored `app/src/main/jniLibs/`, so run it before `assembleRelease` after a fresh checkout) and serves a remote with
+  `serve/start` type webdav on `127.0.0.1:<port>` (38500-38999, random per remote) with a random password; the storage is a WebDAV path
+  (`RcloneRemote.path`), so the WebDAV provider does everything else. Backends are the import list in `rclone/wrapper/librclone.go`
+  (trimmed to ~35 common ones, 59 MB .so, APK 11 -> 30 MB; only arm64 built by default, `ABIS=` for more, other ABIs show "not included");
+  `wrapper/jni.c` is the JNI shim (bytes in and out), `wrapper/reload.go` the rc call `matriarch/reloadconfig`. The library does not read
+  `RCLONE_CONFIG` itself: `Rclone.ensureLoaded` sets HOME/TMPDIR/cache env before loading (Go reads the environment at load), then
+  `config/setpath` and a reload. The server is started in `WebDavServerAuthenticator.prepare`, called from `Client.getClient` before the
+  connection (the authenticator is a network interceptor, so it runs after connecting: too late). `RcloneService` (foreground, specialUse,
+  Stop action) keeps the process alive and stops the servers after 15 idle minutes (a single request longer than that is not counted).
+  Config: the user imports an `rclone.conf` made on a computer (`RcloneConfig`, merged by section name, encrypted configs refused) into
+  `noBackupFilesDir/rclone/rclone.conf`, NOT encrypted (rclone rewrites OAuth tokens there). The file picker is launched from the dialog
+  activity, not the fragment: the fragment's dialog did not come back after the picker. Tested 2026-12-21 on the SM-X946B with an `http`
+  remote (listing works); NOT tested: real cloud remotes, uploads, large transfers, speed, the idle stop. Not done: sign-in inside the app,
+  read-only option, thumbnails, upgrade check for rclone in the dependency screen. Config editor (0.0.53-0.0.54,
+  `rclone/RcloneConfigEditorActivity.kt`, "Edit config" in the Add dialog, behind `CredentialGate`): the whole rclone.conf as text; Save runs
+  `RcloneConfig.validate` (no encrypted file, every line `key = value` inside a section, every remote has a type, no duplicate names), writes
+  it, reloads rclone and stops the servers so edits apply to the next request; "Add remote" lists the compiled-in backends from
+  `config/providers` and inserts a stub with the required options; Import appends a file, Export writes the text. Tested 2026-12-21 on the
+  SM-X946B (add remote, save, validation error, remote still opens after save). Wizard (0.0.55, `rclone/RcloneWizardActivity.kt`,
+  "New remote…" first in the Add dialog's list): picks a backend from `config/providers`, builds the form from the option metadata
+  (examples as dropdowns, passwords masked, bool as switch, advanced folded, s3-style `Provider` rules filter options), then runs
+  `config/create` with `nonInteractive` and answers the returned questions in dialogs (`config/update` with `continue`, `state`,
+  `result`). OAuth: rclone itself starts its server on 127.0.0.1:53682 and waits; a watcher thread polls rc `config/oauthstatus` for
+  `authUrl` and opens it in the user's browser (rc `config/oauthstop` cancels); `RcloneServers.hold()` keeps `RcloneService` alive
+  meanwhile. A failed or cancelled create deletes the half-made remote. Tested 2026-12-21 (0.0.56) on the SM-X946B with Google Drive (own Desktop-app OAuth client): browser sign-in, Shared Drive question,
+  listing, opening files (streamed through `FileProvider` proxy descriptors) all work. 0.0.55's question dialogs were broken (a message plus `setItems`
+  shows no list; `android.R.string.yes`/`no` read "OK"/"Cancel"), fixed in 0.0.56 with a bool dialog of own Yes/No buttons and a list view. Not tested:
+  uploads, large transfers, other providers. The test storage "dl" (http remote to downloads.rclone.org)
+  may still be on the tablet.
 - Software dependencies (owner request 2026-12-19; `dependencies/`, drawer item above "About", `DependenciesActivity`): the
   list of compiled-in libraries (`assets/dependencies.json`, group, name, version, direct, pin reason) is generated by the
   Gradle task `generateDependencyList` at the end of `app/build.gradle` from `releaseRuntimeClasspath`; versions held

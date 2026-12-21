@@ -7,6 +7,8 @@ package me.zhanghai.android.files.storage
 
 import me.zhanghai.android.files.provider.webdav.client.Authentication
 import me.zhanghai.android.files.provider.webdav.client.Authenticator
+import me.zhanghai.android.files.provider.webdav.client.PasswordAuthentication
+import me.zhanghai.android.files.rclone.RcloneServers
 import me.zhanghai.android.files.provider.webdav.client.Authority
 import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.settings.Settings
@@ -15,7 +17,20 @@ import me.zhanghai.android.files.util.valueCompat
 object WebDavServerAuthenticator : Authenticator {
     private val transientServers = mutableSetOf<WebDavServer>()
 
+    override fun prepare(authority: Authority) {
+        RcloneRemote.find(authority)?.let {
+            CredentialGate.ensureUnlocked()
+            RcloneServers.ensureRunning(it)
+        }
+    }
+
     override fun getAuthentication(authority: Authority): Authentication? {
+        RcloneRemote.find(authority)?.let {
+            CredentialGate.ensureUnlocked()
+            // Starts rclone's server for the remote if it is not running; throws an IOException.
+            RcloneServers.ensureRunning(it)
+            return PasswordAuthentication(it.password)
+        }
         val transient = synchronized(transientServers) {
             transientServers.find { it.authority == authority }
         }

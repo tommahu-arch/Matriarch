@@ -65,6 +65,18 @@
             android:layout_gravity="end|bottom"
             android:duplicateParentState="true"
             android:src="@drawable/checkable_badge_18dp" />
+
+        <!-- A pair of scissors on files that have been cut and are waiting to be pasted. -->
+        <me.zhanghai.android.files.ui.DisabledAlphaImageView
+            android:id="@+id/cutBadgeImage"
+            android:layout_width="@dimen/badge_size"
+            android:layout_height="@dimen/badge_size"
+            android:layout_gravity="end|top"
+            android:background="@drawable/badge_background_18dp"
+            android:duplicateParentState="true"
+            android:padding="2dp"
+            android:src="@drawable/cut_icon_control_normal_24dp"
+            android:visibility="gone" />
     </FrameLayout>
 
     <LinearLayout

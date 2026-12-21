@@ -60,6 +60,7 @@ object Client {
 
     @Throws(IOException::class)
     private fun getClient(authority: Authority): OkHttpClient {
+        authenticator.prepare(authority)
         synchronized(clients) {
             var client = clients[authority]
             if (client == null) {

@@ -13,6 +13,11 @@
         android:title="@string/file_item_action_open_parent_folder" />
 
     <item
+        android:id="@+id/action_edit"
+        android:icon="@drawable/edit_icon"
+        android:title="@string/file_item_action_edit" />
+
+    <item
         android:id="@+id/action_open_with"
         android:icon="@drawable/open_with_icon_control_normal_24dp"
         android:title="@string/file_item_action_open_with" />

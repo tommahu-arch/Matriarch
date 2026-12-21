@@ -63,6 +63,11 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import me.zhanghai.android.files.associations.FileAssociations
+import me.zhanghai.android.files.associations.TextEditor
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
 import me.zhanghai.android.files.compat.setGroupDividerEnabledCompat
 import me.zhanghai.android.files.compat.setOptionalIconsVisibleCompat
@@ -1493,6 +1498,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onPasteStateChanged(pasteState: PasteState) {
+        adapter.replaceCutPaths(
+            if (pasteState.copy) emptySet() else pasteState.files.mapTo(mutableSetOf()) { it.path }
+        )
         updateBottomToolbar()
     }
 
@@ -1691,7 +1699,49 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             ChecksumVerifyDialogFragment.show(file.path, this)
             return
         }
+        if (shouldOpenInTextEditor(file)) {
+            openInTextEditorIfText(file)
+            return
+        }
         openFileWithIntent(file, false)
+    }
+
+    // Plain text and files of no known type go to the text editor of the settings (the latter after a look at their
+    // content), unless a file association rule names an app for the extension.
+    private fun shouldOpenInTextEditor(file: FileItem): Boolean {
+        val mimeType = file.mimeType
+        return file.attributes.isRegularFile && !file.path.isArchivePath &&
+            (mimeType == MimeType.GENERIC || mimeType == MimeType.TEXT_PLAIN) &&
+            FileAssociations.forFileName(file.name)?.app == null
+    }
+
+    private fun openInTextEditorIfText(file: FileItem) {
+        if (file.mimeType == MimeType.TEXT_PLAIN) {
+            startActivitySafe(TextEditor.intentFor(requireContext(), file.path, false))
+            return
+        }
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val isText = withContext(Dispatchers.IO) {
+                try {
+                    TextEditor.looksLikeText(file.path)
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            if (!isAdded) {
+                return@launch
+            }
+            if (isText) {
+                startActivitySafe(TextEditor.intentFor(context, file.path, false))
+            } else {
+                openFileWithIntent(file, false)
+            }
+        }
+    }
+
+    override fun editFile(file: FileItem) {
+        startActivitySafe(TextEditor.intentFor(requireContext(), file.path, true))
     }
 
     private fun openApk(file: FileItem) {

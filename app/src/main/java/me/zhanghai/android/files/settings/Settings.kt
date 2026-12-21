@@ -240,6 +240,10 @@ object Settings {
             R.string.pref_key_file_associations, R.string.pref_default_value_file_associations
         )
 
+    /** The package of the text editor, or empty for automatic, see TextEditor. */
+    val TEXT_EDITOR: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_text_editor, R.string.pref_default_value_text_editor)
+
     val ROOT_STRATEGY: SettingLiveData<RootStrategy> =
         EnumSettingLiveData(
             R.string.pref_key_root_strategy, R.string.pref_default_value_root_strategy,

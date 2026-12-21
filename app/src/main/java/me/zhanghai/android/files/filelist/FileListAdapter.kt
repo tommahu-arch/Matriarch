@@ -32,6 +32,8 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.associations.FileAssociations
+import me.zhanghai.android.files.associations.TextEditor
+import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -40,6 +42,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.ui.ExtensionFileIconDrawable
 import me.zhanghai.android.files.ui.FontHelper
 import me.zhanghai.android.files.ui.setTextSizePercent
 import me.zhanghai.android.files.util.isMaterial3Theme
@@ -81,6 +84,17 @@ class FileListAdapter(
         }
 
     private val selectedFiles = fileItemSetOf()
+
+    private var cutPaths: Set<Path> = emptySet()
+
+    /** The files that have been cut and wait to be pasted; they show a pair of scissors. */
+    fun replaceCutPaths(paths: Set<Path>) {
+        val changed = cutPaths + paths - (cutPaths intersect paths)
+        cutPaths = paths
+        for (path in changed) {
+            filePositionMap[path]?.let { notifyItemChanged(it, PAYLOAD_STATE_CHANGED) }
+        }
+    }
 
     private val filePositionMap = mutableMapOf<Path, Int>()
 
@@ -258,6 +272,7 @@ class FileListAdapter(
         }
         holder.nameText.setTextSizePercent(Settings.FILE_NAME_TEXT_SIZE.valueCompat)
         holder.descriptionText?.setTextSizePercent(Settings.FILE_DETAILS_TEXT_SIZE.valueCompat)
+        holder.cutBadgeImage.isVisible = path in cutPaths
         if (payloads.isNotEmpty()) {
             return
         }
@@ -282,7 +297,12 @@ class FileListAdapter(
         val customIcon = if (isDirectory) {
             null
         } else {
+            // Without a rule, every file gets the owner's page icon with its extension (owner request 2026-12-20).
             FileAssociations.iconFor(holder.itemView.context, file.name)
+                ?: ExtensionFileIconDrawable(
+                    holder.itemView.context, ExtensionFileIconDrawable.extensionOf(file.name),
+                    file.mimeType.icon
+                )
         }
         holder.iconImage.apply {
             isVisible = true
@@ -372,6 +392,7 @@ class FileListAdapter(
                     R.drawable.copy_icon_control_normal_24dp
                 }
             )
+        menu.findItem(R.id.action_edit).isVisible = !hasPickOptions && !isArchivePath && TextEditor.isEditable(file)
         menu.findItem(R.id.action_delete).isVisible = !isReadOnly
         menu.findItem(R.id.action_rename).isVisible = !isReadOnly
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
@@ -382,6 +403,10 @@ class FileListAdapter(
             when (it.itemId) {
                 R.id.action_open_parent_folder -> {
                     listener.openParentFolder(file)
+                    true
+                }
+                R.id.action_edit -> {
+                    listener.editFile(file)
                     true
                 }
                 R.id.action_open_with -> {
@@ -478,6 +503,7 @@ class FileListAdapter(
         val thumbnailImage: ImageView,
         val appIconBadgeImage: ImageView,
         val badgeImage: ImageView,
+        val cutBadgeImage: ImageView,
         val nameText: TextView,
         val descriptionText: TextView?,
         val menuButton: ImageButton,
@@ -494,6 +520,7 @@ class FileListAdapter(
             binding.thumbnailImage,
             binding.appIconBadgeImage,
             binding.badgeImage,
+            binding.cutBadgeImage,
             binding.nameText,
             binding.descriptionText,
             binding.menuButton,
@@ -511,6 +538,7 @@ class FileListAdapter(
             binding.thumbnailImage,
             binding.appIconBadgeImage,
             binding.badgeImage,
+            binding.cutBadgeImage,
             binding.nameText,
             null,
             binding.menuButton
@@ -525,6 +553,7 @@ class FileListAdapter(
         fun selectFiles(files: FileItemSet, selected: Boolean)
         fun openFile(file: FileItem)
         fun openFileWith(file: FileItem)
+        fun editFile(file: FileItem)
         fun openParentFolder(file: FileItem)
         fun cutFile(file: FileItem)
         fun copyFile(file: FileItem)

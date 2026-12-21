@@ -7,12 +7,14 @@ package me.zhanghai.android.files.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.util.AttributeSet
-import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec.EXACTLY
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowInsets
 
@@ -33,15 +35,28 @@ class SplitLayout @JvmOverloads constructor(
     /** Called when the divider is pressed and held, with the divider as the anchor for a menu. */
     var onDividerLongPress: ((View) -> Unit)? = null
 
-    private val gestureDetector = GestureDetector(
-        context,
-        object : GestureDetector.SimpleOnGestureListener() {
-            override fun onLongPress(event: MotionEvent) {
-                divider.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                onDividerLongPress?.invoke(divider)
-            }
+    /** A 1 px view put under the finger, so that the menu opens where the divider was pressed. */
+    private val menuAnchor = View(context)
+    private var anchorX = 0
+    private var anchorY = 0
+
+    private var downX = 0f
+    private var downY = 0f
+    private var isDragging = false
+
+    // Moving further than this starts a drag; a press that stays within it can become a long
+    // press. The system's touch slop is too small for a thick finger on a divider.
+    private val dragSlop = (DRAG_SLOP_DP * resources.displayMetrics.density).toInt()
+
+    private val longPressRunnable = Runnable {
+        if (!isDragging) {
+            divider.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            anchorX = downX.toInt().coerceIn(0, (width - 1).coerceAtLeast(0))
+            anchorY = downY.toInt().coerceIn(0, (height - 1).coerceAtLeast(0))
+            menuAnchor.layout(anchorX, anchorY, anchorX + 1, anchorY + 1)
+            onDividerLongPress?.invoke(menuAnchor)
         }
-    )
+    }
 
     private val first: View
         get() = getChildAt(0)
@@ -60,11 +75,36 @@ class SplitLayout @JvmOverloads constructor(
     override fun onFinishInflate() {
         super.onFinishInflate()
 
+        addView(menuAnchor, LayoutParams(1, 1))
+
         divider.setOnTouchListener { _, event ->
-            gestureDetector.onTouchEvent(event)
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> parent.requestDisallowInterceptTouchEvent(true)
-                MotionEvent.ACTION_MOVE -> dragDividerTo(event)
+                MotionEvent.ACTION_DOWN -> {
+                    parent.requestDisallowInterceptTouchEvent(true)
+                    val location = IntArray(2)
+                    getLocationOnScreen(location)
+                    downX = event.rawX - location[0]
+                    downY = event.rawY - location[1]
+                    isDragging = false
+                    postDelayed(longPressRunnable, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!isDragging) {
+                        val location = IntArray(2)
+                        getLocationOnScreen(location)
+                        val dx = event.rawX - location[0] - downX
+                        val dy = event.rawY - location[1] - downY
+                        if (dx * dx + dy * dy > dragSlop * dragSlop) {
+                            isDragging = true
+                            removeCallbacks(longPressRunnable)
+                        }
+                    }
+                    if (isDragging) {
+                        dragDividerTo(event)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    removeCallbacks(longPressRunnable)
             }
             true
         }
@@ -109,6 +149,7 @@ class SplitLayout @JvmOverloads constructor(
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         setMeasuredDimension(width, height)
+        menuAnchor.measure(exact(1), exact(1))
         if (!isSplit) {
             first.measure(MeasureSpec.makeMeasureSpec(width, EXACTLY), exact(height))
             return
@@ -132,6 +173,7 @@ class SplitLayout @JvmOverloads constructor(
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val width = right - left
         val height = bottom - top
+        menuAnchor.layout(anchorX, anchorY, anchorX + 1, anchorY + 1)
         if (!isSplit) {
             first.layout(0, 0, width, height)
             return
@@ -160,6 +202,10 @@ class SplitLayout @JvmOverloads constructor(
         val top = insets.systemWindowInsetTop
         val right = insets.systemWindowInsetRight
         val bottom = insets.systemWindowInsetBottom
+        if (statusBarInset != top) {
+            statusBarInset = top
+            invalidate()
+        }
         if (isSideBySide) {
             first.dispatchApplyWindowInsets(insets.replaceSystemWindowInsets(left, top, 0, bottom))
             second.dispatchApplyWindowInsets(insets.replaceSystemWindowInsets(0, top, right, bottom))
@@ -172,7 +218,24 @@ class SplitLayout @JvmOverloads constructor(
         return insets.consumeSystemWindowInsets()
     }
 
+    private var statusBarInset = 0
+    private val backgroundPaint = Paint()
+
+    // The second pane's bar is painted under the status bar; the first pane leaves that strip in
+    // the window background, so the second one is covered the same way.
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (isSplit && isSideBySide && statusBarInset > 0) {
+            val attrs = context.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+            backgroundPaint.color = attrs.getColor(0, 0)
+            attrs.recycle()
+            val start = first.right.toFloat()
+            canvas.drawRect(start, 0f, width.toFloat(), statusBarInset.toFloat(), backgroundPaint)
+        }
+    }
+
     companion object {
+        private const val DRAG_SLOP_DP = 20
         private const val MIN_SHARE = 0.2f
         private const val DIVIDER_DP = 16
         private const val HANDLE_LENGTH_DP = 48

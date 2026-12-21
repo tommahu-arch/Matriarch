@@ -106,6 +106,11 @@ class AddStorageDialogFragment : AppCompatDialogFragment() {
                 PCloudSignInActivity::class.createIntent()
             ),
             StorageType(
+                R.string.storage_add_storage_rclone,
+                R.drawable.add_storage_cloud_icon_control_normal_24dp,
+                AddRcloneRemoteDialogActivity::class.createIntent()
+            ),
+            StorageType(
                 R.string.storage_add_storage_ftp_server,
                 R.drawable.add_storage_folder_shared_icon_control_normal_24dp,
                 EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args())

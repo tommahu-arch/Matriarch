@@ -75,6 +75,8 @@
     <string name="pref_key_bookmark_icons">key_bookmark_icons</string>
     <string name="pref_key_file_associations">key_file_associations</string>
     <string name="pref_default_value_file_associations">[]</string>
+    <string name="pref_key_text_editor">key_text_editor</string>
+    <string name="pref_default_value_text_editor"></string>
     <string name="pref_key_standard_directories_merged">key_standard_directories_merged</string>
     <string name="pref_key_root_strategy">key_root_strategy</string>
     <string name="pref_default_value_root_strategy">1</string>

@@ -71,6 +71,53 @@
     <string name="notification_channel_file_job_name">File operations</string>
     <string name="notification_channel_file_job_description">Display and control file operations</string>
     <string name="notification_channel_ftp_server_name">FTP server</string>
+    <string name="rclone_editor_title">Rclone configuration</string>
+    <string name="storage_add_rclone_edit">Edit config</string>
+    <string name="rclone_editor_add_remote">Add remote…</string>
+    <string name="rclone_editor_export">Export…</string>
+    <string name="rclone_editor_remote_name">Name of the remote</string>
+    <string name="rclone_editor_remote_name_taken_format">There is already a remote called %1$s</string>
+    <string name="rclone_editor_saved">Configuration saved</string>
+    <string name="rclone_editor_exported">Configuration exported</string>
+    <string name="rclone_editor_discard_title">Discard changes?</string>
+    <string name="rclone_editor_discard">Discard</string>
+    <string name="rclone_editor_secrets_warning">This file holds passwords and tokens.</string>
+    <string name="rclone_wizard_title">New rclone remote</string>
+    <string name="rclone_wizard_new_remote">New remote…</string>
+    <string name="rclone_wizard_name">Name of the remote</string>
+    <string name="rclone_wizard_create">Create</string>
+    <string name="rclone_wizard_show_advanced">Show advanced options</string>
+    <string name="rclone_wizard_hide_advanced">Hide advanced options</string>
+    <string name="rclone_wizard_required">Required</string>
+    <string name="rclone_wizard_name_invalid">Use letters, digits and . _ - + only</string>
+    <string name="rclone_wizard_working">Working…</string>
+    <string name="rclone_wizard_waiting_browser">Waiting for you to sign in in the browser. Come back here when the page says it succeeded.</string>
+    <string name="rclone_wizard_open_browser">Open the browser again</string>
+    <string name="rclone_wizard_cancel">Cancel</string>
+    <string name="rclone_wizard_no_browser">No web browser found; open this address in one: %1$s</string>
+    <string name="rclone_wizard_done_format">Remote %1$s created</string>
+    <string name="rclone_wizard_failed_format">Could not create the remote: %1$s</string>
+    <string name="rclone_wizard_question_error_format">%1$s\n\n%2$s</string>
+    <string name="rclone_wizard_yes">Yes</string>
+    <string name="rclone_wizard_no">No</string>
+    <string name="notification_channel_rclone_name">Rclone</string>
+    <string name="notification_channel_rclone_description">Shown while rclone serves a remote to the file manager</string>
+    <string name="rclone_service_title">Rclone</string>
+    <plurals name="rclone_service_text">
+        <item quantity="one">Serving %d remote</item>
+        <item quantity="other">Serving %d remotes</item>
+    </plurals>
+    <string name="rclone_service_stop">Stop</string>
+    <string name="storage_add_storage_rclone">Rclone remote</string>
+    <string name="storage_add_rclone_empty">No remotes yet. Make a configuration with “rclone config” on a computer (for sign-in with a browser, use “rclone authorize”), then import its rclone.conf file here.</string>
+    <string name="storage_add_rclone_import">Import rclone.conf</string>
+    <plurals name="storage_add_rclone_imported_format">
+        <item quantity="one">Imported %d remote</item>
+        <item quantity="other">Imported %d remotes</item>
+    </plurals>
+    <string name="storage_rclone_description_format">Rclone: %1$s</string>
+    <string name="storage_edit_rclone_remote_title">Edit rclone remote</string>
+    <string name="storage_edit_rclone_remote_path">Folder in the remote (empty for all)</string>
     <string name="notification_channel_pcloud_sign_in_name">pCloud sign-in</string>
     <string name="notification_channel_pcloud_sign_in_description">Shown while signing in to pCloud in the browser</string>
     <string name="notification_channel_ftp_server_description">Display and control the FTP server</string>
@@ -929,6 +976,12 @@
         <item>130%</item>
         <item>150%</item>
     </string-array>
+    <string name="settings_text_editor_title">Text editor</string>
+    <string name="settings_text_editor_automatic">Automatic (%1$s)</string>
+    <string name="settings_text_editor_none">Automatic (none found, Android decides)</string>
+    <string name="settings_text_editor_choose_title">Text editor</string>
+    <string name="settings_text_editor_automatic_choice">Automatic</string>
+    <string name="file_item_action_edit">Edit</string>
     <string name="settings_file_associations_title">File associations</string>
     <string name="settings_file_associations_summary">Icon, type and default app for each file extension</string>
     <string name="file_associations_add">Add</string>
