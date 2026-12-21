@@ -21,8 +21,8 @@ android {
         //noinspection OldTargetApi
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
-        versionCode 1058
-        versionName '0.0.58'
+        versionCode 1059
+        versionName '0.0.59'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
