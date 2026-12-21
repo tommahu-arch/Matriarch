@@ -88,6 +88,11 @@ fun DavResource.putCompat(
         // don't overwrite anything existing
         builder.header("If-None-Match", "*")
     }
+    // The date of the file being copied, for servers that take it on the PUT (rclone, Nextcloud,
+    // ownCloud); the others ignore the header. A PROPPATCH afterwards is refused by most.
+    me.zhanghai.android.files.provider.common.SourceTimes.lastModified.get()
+        ?.toMillis()?.div(1000)?.takeIf { it > 0 }
+        ?.let { builder.header("X-OC-Mtime", it.toString()) }
     // Add custom headers
     for ((key, value) in headers) {
         builder.header(key, value)

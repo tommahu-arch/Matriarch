@@ -24,6 +24,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.okHttpClient
 import me.zhanghai.android.files.provider.common.DeferredUploadProgress
 import me.zhanghai.android.files.provider.common.LocalWatchService
+import me.zhanghai.android.files.provider.common.SourceTimes
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -335,7 +336,12 @@ internal object PCloudClient {
             execute(
                 newRequest(
                     path.authority, "uploadfile", "path" to parent.toString(), "filename" to name,
-                    "nopartial" to "1", "mtime" to (System.currentTimeMillis() / 1000).toString()
+                    "nopartial" to "1",
+                    // The date of the file being copied, if the copy gave one, else now.
+                    "mtime" to (
+                        SourceTimes.lastModified.get()?.toMillis()?.div(1000)?.takeIf { it > 0 }
+                            ?: (System.currentTimeMillis() / 1000)
+                        ).toString()
                 ).post(body).build()
             )
         } catch (e: PCloudApiException) {

@@ -34,6 +34,10 @@ internal data class WebDavFileAttributes(
         fun from(response: Response, path: WebDavPath): WebDavFileAttributes =
             when {
                 response.isSuccess() -> {
+                    if (response.lastModifiedTime == null) {
+                        // Seen on new files of rclone remotes: say what the server sent.
+                        System.err.println("WebDAV: no usable getlastmodified for $path: ${response.properties}")
+                    }
                     val lastModifiedTime = FileTime.from(response.lastModifiedTime ?: Instant.EPOCH)
                     val lastAccessTime = lastModifiedTime
                     val creationTime =

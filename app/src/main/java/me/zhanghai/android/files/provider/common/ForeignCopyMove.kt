@@ -48,45 +48,49 @@ internal object ForeignCopyMove {
                 } else {
                     emptyArray()
                 }
-                source.newInputStream(*openOptions).use { inputStream ->
-                    val outputStream = target.newOutputStream(
-                        StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
-                    )
-                    var successful = false
-                    // pCloud uploads only when the output is closed: count write and upload as halves.
-                    val deferred = if (target is me.zhanghai.android.files.provider.pcloud.PCloudPath) {
-                        DeferredUploadProgress(copyOptions.progressListener, sourceAttributes.size())
-                    } else {
-                        null
-                    }
-                    try {
-                        inputStream.copyTo(
-                            outputStream, copyOptions.progressIntervalMillis,
-                            deferred?.writeListener ?: copyOptions.progressListener
+                SourceTimes.withLastModified(
+                    sourceAttributes.lastModifiedTime().takeIf { it != FileTime::class.EPOCH }
+                ) {
+                    source.newInputStream(*openOptions).use { inputStream ->
+                        val outputStream = target.newOutputStream(
+                            StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
                         )
-                        successful = true
-                    } finally {
+                        var successful = false
+                        // pCloud uploads only when the output is closed: count write and upload as halves.
+                        val deferred = if (target is me.zhanghai.android.files.provider.pcloud.PCloudPath) {
+                            DeferredUploadProgress(copyOptions.progressListener, sourceAttributes.size())
+                        } else {
+                            null
+                        }
                         try {
-                            if (!successful) {
-                                deferred?.abort()
-                            }
-                            DeferredUploadProgress.current.set(deferred)
+                            inputStream.copyTo(
+                                outputStream, copyOptions.progressIntervalMillis,
+                                deferred?.writeListener ?: copyOptions.progressListener
+                            )
+                            successful = true
+                        } finally {
                             try {
-                                outputStream.close()
-                                if (successful) {
-                                    deferred?.finish()
+                                if (!successful) {
+                                    deferred?.abort()
+                                }
+                                DeferredUploadProgress.current.set(deferred)
+                                try {
+                                    outputStream.close()
+                                    if (successful) {
+                                        deferred?.finish()
+                                    }
+                                } finally {
+                                    DeferredUploadProgress.current.remove()
                                 }
                             } finally {
-                                DeferredUploadProgress.current.remove()
-                            }
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    target.deleteIfExists()
-                                } catch (e: IOException) {
-                                    e.printStackTrace()
-                                } catch (e: UnsupportedOperationException) {
-                                    e.printStackTrace()
+                                if (!successful) {
+                                    try {
+                                        target.deleteIfExists()
+                                    } catch (e: IOException) {
+                                        e.printStackTrace()
+                                    } catch (e: UnsupportedOperationException) {
+                                        e.printStackTrace()
+                                    }
                                 }
                             }
                         }

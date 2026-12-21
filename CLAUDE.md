@@ -247,6 +247,14 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   Local safe copies: `provider/linux/PartFileJournal.kt` records each `.matriarch-<hex>.part` path in
   `noBackupFilesDir/active_part_files` before creating it and removes it when done; the start-up sweep wipes what is listed
   (only names of that pattern). Copies run in the root process are not recorded.
+- Dates of copies to pCloud and WebDAV (2026-12-21; `provider/common/SourceTimes.kt`): `Client.setLastModifiedTime` (WebDAV PROPPATCH
+  of getlastmodified) has been disabled since upstream (`if (true) return`), and rclone's server answers it with 403
+  `cannot-modify-protected-property` (tested with a local `rclone serve webdav`); pCloud has no call to set a date. Both
+  take the date on the upload instead: pCloud `uploadfile` `mtime`, WebDAV `X-OC-Mtime` on the PUT (tested: rclone
+  honours it, a plain PUT gets "now"). `ForeignCopyMove` sets `SourceTimes.lastModified` around opening, writing and
+  closing the target and `PCloudClient.upload` / `putCompat` read it. Not tested on a device. Still unexplained: new
+  files on a Drive remote showing 01-Jan-70 in listings (not reproduced with a local remote); `WebDavFileAttributes`
+  now logs the properties it got when `getlastmodified` is missing ("WebDAV: no usable getlastmodified"), look for it in logcat.
 - File job pause and notifications (0.0.58; `FileJob.setPaused`/`waitWhilePaused`, `pausePoint` in `FileJobs.kt`): jobs with byte progress
   have Pause/Resume next to Cancel (`FileJobReceiver`); the thread holds at its next progress report (200 ms), paused time is
   left out of the speeds. A long pause in the middle of a remote upload can drop the connection. Exit cancels all notifications
