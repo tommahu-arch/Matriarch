@@ -28,6 +28,37 @@ interface SevenZipOutput {
     fun write(buffer: ByteArray, offset: Int, length: Int)
 }
 
+/** The archive being created: random access, as 7-Zip goes back to write headers. */
+interface SevenZipSeekableOutput : SevenZipOutput {
+    /** [origin] is 0 (from start), 1 (from current) or 2 (from end). Returns the new position. */
+    fun seek(offset: Long, origin: Int): Long
+
+    fun setSize(size: Long)
+}
+
+/** The items of an archive being created. Paths use `/` and are relative; sizes and times are those of the data. */
+interface SevenZipUpdateSource {
+    fun itemCount(): Int
+
+    fun path(index: Int): String
+
+    fun isDirectory(index: Int): Boolean
+
+    fun size(index: Int): Long
+
+    /** 100 ns ticks since 1601, or 0 when unknown. */
+    fun modifiedTime(index: Int): Long
+
+    /** Windows attribute bits, plus the Unix mode shifted left by 16 with 0x8000 set. */
+    fun attributes(index: Int): Int
+
+    /** The data of a file; it must be seekable (some formats read it twice). Null leaves the item out. */
+    fun openItem(index: Int): SevenZipInput?
+
+    /** Called when 7-Zip is done with the item; [result] is 0 on success. */
+    fun closeItem(index: Int, result: Int)
+}
+
 interface SevenZipCallbacks {
     /** The password, or null if the user has none or cancelled. */
     fun password(): String?
@@ -144,6 +175,22 @@ object SevenZipNative {
 
     @JvmStatic
     external fun archiveLong(handle: Long, propId: Int): Long
+
+    /**
+     * Creates an archive of format [formatName] (as in [formats], when it can create) into [output]. [propertyNames] and
+     * [propertyValues] are 7-Zip's options: "x" level, "m" method, "he" encrypt names, "em" zip encryption, "s" solid,
+     * "mt" threads... (an empty value is a flag). [password] encrypts when not null.
+     */
+    @JvmStatic
+    external fun create(
+        formatName: String,
+        output: SevenZipSeekableOutput,
+        source: SevenZipUpdateSource,
+        propertyNames: Array<String>,
+        propertyValues: Array<String>,
+        password: String?,
+        callbacks: SevenZipCallbacks
+    )
 
     /** Extracts [indices] (all items if null) into [sink], or only tests them. Throws on failure. */
     @JvmStatic

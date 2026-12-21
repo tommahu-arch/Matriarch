@@ -47,6 +47,8 @@ jmethodID mInRead, mInSeek, mInSize;
 jmethodID mOutWrite;
 jmethodID mCbPassword, mCbProgress, mCbVolume;
 jmethodID mSinkOpen, mSinkClose;
+jmethodID mOutSeek, mOutSetSize;
+jmethodID mSrcCount, mSrcPath, mSrcIsDir, mSrcSize, mSrcTime, mSrcAttr, mSrcOpen, mSrcClose;
 
 // Error codes of SevenZipException.
 enum {
@@ -459,6 +461,217 @@ Z7_COM7F_IMF(CExtractCallback::SetOperationResult(Int32 operationResult)) {
 }
 
 Z7_COM7F_IMF(CExtractCallback::CryptoGetTextPassword(BSTR *password)) { return askPassword(_ctx, password); }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Seekable output (the archive being created) backed by a Kotlin SevenZipSeekableOutput.
+
+class CJavaOutFileStream Z7_final : public IOutStream, public CMyUnknownImp {
+    Z7_COM_UNKNOWN_IMP_2(ISequentialOutStream, IOutStream)
+    Z7_IFACE_COM7_IMP(ISequentialOutStream)
+    Z7_IFACE_COM7_IMP(IOutStream)
+
+    static const jsize kChunk = 256 * 1024;
+    Context *_ctx;
+    jobject _output;  // global ref
+    jbyteArray _buffer;  // global ref
+
+public:
+    CJavaOutFileStream(JNIEnv *env, jobject output, Context *ctx) : _ctx(ctx) {
+        _output = env->NewGlobalRef(output);
+        jbyteArray local = env->NewByteArray(kChunk);
+        _buffer = static_cast<jbyteArray>(env->NewGlobalRef(local));
+        env->DeleteLocalRef(local);
+    }
+    ~CJavaOutFileStream() {
+        JNIEnv *env = getEnv();
+        env->DeleteGlobalRef(_output);
+        env->DeleteGlobalRef(_buffer);
+    }
+};
+
+Z7_COM7F_IMF(CJavaOutFileStream::Write(const void *data, UInt32 size, UInt32 *processedSize)) {
+    if (processedSize != nullptr) {
+        *processedSize = 0;
+    }
+    JNIEnv *env = getEnv();
+    const Byte *p = static_cast<const Byte *>(data);
+    UInt32 done = 0;
+    while (done < size) {
+        const jsize n = static_cast<jsize>(size - done < static_cast<UInt32>(kChunk) ? size - done : kChunk);
+        env->SetByteArrayRegion(_buffer, 0, n, reinterpret_cast<const jbyte *>(p + done));
+        env->CallVoidMethod(_output, mOutWrite, _buffer, static_cast<jint>(0), static_cast<jint>(n));
+        if (env->ExceptionCheck()) {
+            if (processedSize != nullptr) {
+                *processedSize = done;
+            }
+            return capture(env, _ctx);
+        }
+        done += static_cast<UInt32>(n);
+    }
+    if (processedSize != nullptr) {
+        *processedSize = done;
+    }
+    return S_OK;
+}
+
+Z7_COM7F_IMF(CJavaOutFileStream::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition)) {
+    JNIEnv *env = getEnv();
+    const jlong position = env->CallLongMethod(_output, mOutSeek, static_cast<jlong>(offset),
+                                               static_cast<jint>(seekOrigin));
+    if (env->ExceptionCheck()) {
+        return capture(env, _ctx);
+    }
+    if (position < 0) {
+        return E_FAIL;
+    }
+    if (newPosition != nullptr) {
+        *newPosition = static_cast<UInt64>(position);
+    }
+    return S_OK;
+}
+
+Z7_COM7F_IMF(CJavaOutFileStream::SetSize(UInt64 newSize)) {
+    JNIEnv *env = getEnv();
+    env->CallVoidMethod(_output, mOutSetSize, static_cast<jlong>(newSize));
+    if (env->ExceptionCheck()) {
+        return capture(env, _ctx);
+    }
+    return S_OK;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Update callback: tells 7-Zip which items go into a new archive, from a Kotlin SevenZipUpdateSource.
+
+class CUpdateCallback Z7_final : public IArchiveUpdateCallback, public ICryptoGetTextPassword2,
+                                 public CMyUnknownImp {
+    Z7_COM_UNKNOWN_IMP_2(IArchiveUpdateCallback, ICryptoGetTextPassword2)
+    Z7_IFACE_COM7_IMP(IProgress)
+    Z7_IFACE_COM7_IMP(IArchiveUpdateCallback)
+    Z7_IFACE_COM7_IMP(ICryptoGetTextPassword2)
+
+    Context *_ctx;
+    jobject _source;  // global ref
+    const std::wstring *_password;
+    UInt64 _total = 0;
+    UInt32 _current = 0;
+
+public:
+    CUpdateCallback(JNIEnv *env, jobject source, Context *ctx, const std::wstring *password)
+        : _ctx(ctx), _password(password) {
+        _source = env->NewGlobalRef(source);
+    }
+    ~CUpdateCallback() { getEnv()->DeleteGlobalRef(_source); }
+};
+
+Z7_COM7F_IMF(CUpdateCallback::SetTotal(UInt64 size)) {
+    _total = size;
+    return S_OK;
+}
+
+Z7_COM7F_IMF(CUpdateCallback::SetCompleted(const UInt64 *completeValue)) {
+    return reportProgress(_ctx, completeValue != nullptr ? *completeValue : 0, _total);
+}
+
+Z7_COM7F_IMF(CUpdateCallback::GetUpdateItemInfo(UInt32, Int32 *newData, Int32 *newProps, UInt32 *indexInArchive)) {
+    if (newData != nullptr) *newData = 1;
+    if (newProps != nullptr) *newProps = 1;
+    if (indexInArchive != nullptr) *indexInArchive = static_cast<UInt32>(-1);
+    return S_OK;
+}
+
+Z7_COM7F_IMF(CUpdateCallback::GetProperty(UInt32 index, PROPID propID, PROPVARIANT *value)) {
+    memset(value, 0, sizeof(*value));
+    JNIEnv *env = getEnv();
+    const jint i = static_cast<jint>(index);
+    switch (propID) {
+        case kpidPath: {
+            jstring path = static_cast<jstring>(env->CallObjectMethod(_source, mSrcPath, i));
+            if (env->ExceptionCheck()) return capture(env, _ctx);
+            std::wstring w = toWide(env, path);
+            env->DeleteLocalRef(path);
+            value->vt = VT_BSTR;
+            value->bstrVal = SysAllocStringLen(w.c_str(), static_cast<UINT>(w.size()));
+            return value->bstrVal != nullptr || w.empty() ? S_OK : E_OUTOFMEMORY;
+        }
+        case kpidIsDir: {
+            const jboolean dir = env->CallBooleanMethod(_source, mSrcIsDir, i);
+            if (env->ExceptionCheck()) return capture(env, _ctx);
+            value->vt = VT_BOOL;
+            value->boolVal = dir ? VARIANT_TRUE : VARIANT_FALSE;
+            return S_OK;
+        }
+        case kpidIsAnti:
+            value->vt = VT_BOOL;
+            value->boolVal = VARIANT_FALSE;
+            return S_OK;
+        case kpidSize: {
+            const jlong size = env->CallLongMethod(_source, mSrcSize, i);
+            if (env->ExceptionCheck()) return capture(env, _ctx);
+            value->vt = VT_UI8;
+            value->uhVal.QuadPart = static_cast<UInt64>(size < 0 ? 0 : size);
+            return S_OK;
+        }
+        case kpidAttrib: {
+            const jint attributes = env->CallIntMethod(_source, mSrcAttr, i);
+            if (env->ExceptionCheck()) return capture(env, _ctx);
+            value->vt = VT_UI4;
+            value->ulVal = static_cast<UInt32>(attributes);
+            return S_OK;
+        }
+        case kpidMTime: {
+            const jlong ticks = env->CallLongMethod(_source, mSrcTime, i);
+            if (env->ExceptionCheck()) return capture(env, _ctx);
+            if (ticks > 0) {
+                value->vt = VT_FILETIME;
+                value->filetime.dwLowDateTime = static_cast<DWORD>(static_cast<uint64_t>(ticks) & 0xFFFFFFFFu);
+                value->filetime.dwHighDateTime = static_cast<DWORD>(static_cast<uint64_t>(ticks) >> 32);
+            }
+            return S_OK;
+        }
+        default:
+            return S_OK;  // VT_EMPTY: not defined
+    }
+}
+
+Z7_COM7F_IMF(CUpdateCallback::GetStream(UInt32 index, ISequentialInStream **inStream)) {
+    *inStream = nullptr;
+    _current = index;
+    JNIEnv *env = getEnv();
+    const jint i = static_cast<jint>(index);
+    const jboolean dir = env->CallBooleanMethod(_source, mSrcIsDir, i);
+    if (env->ExceptionCheck()) return capture(env, _ctx);
+    if (dir) {
+        return S_OK;
+    }
+    jobject input = env->CallObjectMethod(_source, mSrcOpen, i);
+    if (env->ExceptionCheck()) return capture(env, _ctx);
+    if (input == nullptr) {
+        return S_FALSE;  // the source could not be opened: leave it out
+    }
+    CJavaInStream *stream = new CJavaInStream(env, input, _ctx);
+    env->DeleteLocalRef(input);
+    CMyComPtr<ISequentialInStream> ptr(stream);
+    *inStream = ptr.Detach();
+    return S_OK;
+}
+
+Z7_COM7F_IMF(CUpdateCallback::SetOperationResult(Int32 operationResult)) {
+    JNIEnv *env = getEnv();
+    env->CallVoidMethod(_source, mSrcClose, static_cast<jint>(_current), static_cast<jint>(operationResult));
+    if (env->ExceptionCheck()) return capture(env, _ctx);
+    return S_OK;
+}
+
+Z7_COM7F_IMF(CUpdateCallback::CryptoGetTextPassword2(Int32 *passwordIsDefined, BSTR *password)) {
+    *password = nullptr;
+    if (_password == nullptr) {
+        *passwordIsDefined = 0;
+        return S_OK;
+    }
+    *passwordIsDefined = 1;
+    *password = SysAllocStringLen(_password->c_str(), static_cast<UINT>(_password->size()));
+    return *password != nullptr || _password->empty() ? S_OK : E_OUTOFMEMORY;
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Formats supported by the library.
@@ -874,6 +1087,120 @@ jint nExtract(JNIEnv *env, jclass, jlong handle, jintArray indices, jboolean tes
     return -1;
 }
 
+// Creates an archive of [formatName] into [output] from [source]. [names]/[values] are 7-Zip properties such as
+// "x"="9", "m"="LZMA2", "he"="on", "em"="AES256" (an empty value is a flag without value).
+void nCreate(JNIEnv *env, jclass, jstring formatName, jobject output, jobject source, jobjectArray names,
+             jobjectArray values, jstring password, jobject callbacks) {
+    Context ctx;
+    ctx.callbacks = env->NewGlobalRef(callbacks);
+    struct Cleanup {
+        JNIEnv *env;
+        Context *ctx;
+        ~Cleanup() {
+            env->DeleteGlobalRef(ctx->callbacks);
+            if (ctx->pending != nullptr) env->DeleteGlobalRef(ctx->pending);
+        }
+    } cleanup{env, &ctx};
+
+    const std::wstring wanted = toWide(env, formatName);
+    const Format *format = nullptr;
+    for (const Format &f : formats()) {
+        if (f.name == wanted) format = &f;
+    }
+    if (format == nullptr || !format->canUpdate) {
+        throwSevenZip(env, ERR_UNSUPPORTED, "7-Zip cannot create this format");
+        return;
+    }
+    CMyComPtr<IOutArchive> archive;
+    if (CreateObject(&format->clsid, &IID_IOutArchive, reinterpret_cast<void **>(&archive)) != S_OK) {
+        throwSevenZip(env, ERR_UNSUPPORTED, "7-Zip cannot create this format");
+        return;
+    }
+    CMyComPtr<ISetProperties> setProperties;
+    archive.QueryInterface(IID_ISetProperties, &setProperties);
+    const jsize propertyCount = names != nullptr ? env->GetArrayLength(names) : 0;
+    if (propertyCount > 0) {
+        if (setProperties == nullptr) {
+            throwSevenZip(env, ERR_UNSUPPORTED, "This format has no options");
+            return;
+        }
+        std::vector<std::wstring> nameStrings(static_cast<size_t>(propertyCount));
+        std::vector<std::wstring> valueStrings(static_cast<size_t>(propertyCount));
+        std::vector<const wchar_t *> namePointers(static_cast<size_t>(propertyCount));
+        std::vector<PROPVARIANT> variants(static_cast<size_t>(propertyCount));
+        for (jsize i = 0; i < propertyCount; ++i) {
+            jstring n = static_cast<jstring>(env->GetObjectArrayElement(names, i));
+            jstring v = static_cast<jstring>(env->GetObjectArrayElement(values, i));
+            nameStrings[i] = toWide(env, n);
+            valueStrings[i] = toWide(env, v);
+            env->DeleteLocalRef(n);
+            env->DeleteLocalRef(v);
+        }
+        for (jsize i = 0; i < propertyCount; ++i) {
+            namePointers[i] = nameStrings[i].c_str();
+            memset(&variants[i], 0, sizeof(PROPVARIANT));
+            if (!valueStrings[i].empty()) {
+                // As 7-Zip's command line does: plain decimal numbers are numbers, the rest stays text.
+                const std::wstring &text = valueStrings[i];
+                bool digits = text.size() <= 9;
+                UInt32 number = 0;
+                for (wchar_t c : text) {
+                    if (c < L'0' || c > L'9') {
+                        digits = false;
+                        break;
+                    }
+                    number = number * 10 + static_cast<UInt32>(c - L'0');
+                }
+                if (digits) {
+                    variants[i].vt = VT_UI4;
+                    variants[i].ulVal = number;
+                } else {
+                    variants[i].vt = VT_BSTR;
+                    variants[i].bstrVal = SysAllocStringLen(text.c_str(), static_cast<UINT>(text.size()));
+                }
+            }
+        }
+        const HRESULT hr = setProperties->SetProperties(namePointers.data(), variants.data(),
+                                                        static_cast<UInt32>(propertyCount));
+        for (PROPVARIANT &v : variants) {
+            VariantClear(reinterpret_cast<VARIANTARG *>(&v));
+        }
+        if (hr != S_OK) {
+            throwSevenZip(env, ERR_UNSUPPORTED, "7-Zip rejected an option");
+            return;
+        }
+    }
+
+    std::wstring passwordText;
+    const bool hasPassword = password != nullptr;
+    if (hasPassword) passwordText = toWide(env, password);
+    jint count = env->CallIntMethod(source, mSrcCount);
+    if (env->ExceptionCheck()) {
+        capture(env, &ctx);
+        rethrow(env, &ctx);
+        return;
+    }
+    CMyComPtr<ISequentialOutStream> out(new CJavaOutFileStream(env, output, &ctx));
+    CMyComPtr<IArchiveUpdateCallback> callback(
+        new CUpdateCallback(env, source, &ctx, hasPassword ? &passwordText : nullptr));
+    const HRESULT hr = archive->UpdateItems(out, static_cast<UInt32>(count), callback);
+    callback.Release();
+    out.Release();
+    if (rethrow(env, &ctx)) {
+        return;
+    }
+    if (hr == S_OK) {
+        return;
+    }
+    if (hr == E_ABORT) {
+        throwSevenZip(env, ERR_CANCELLED, "Cancelled");
+    } else if (hr == E_OUTOFMEMORY) {
+        throwSevenZip(env, ERR_IO, "Out of memory");
+    } else {
+        throwSevenZip(env, ERR_DATA, "Creating the archive failed");
+    }
+}
+
 const JNINativeMethod kMethods[] = {
     {"formats", "()[Ljava/lang/String;", reinterpret_cast<void *>(nFormats)},
     {"open",
@@ -887,6 +1214,10 @@ const JNINativeMethod kMethods[] = {
     {"archiveString", "(JI)Ljava/lang/String;", reinterpret_cast<void *>(nArchiveString)},
     {"archiveLong", "(JI)J", reinterpret_cast<void *>(nArchiveLong)},
     {"extract", "(J[IZL" PKG "SevenZipExtractSink;)I", reinterpret_cast<void *>(nExtract)},
+    {"create",
+     "(Ljava/lang/String;L" PKG "SevenZipSeekableOutput;L" PKG "SevenZipUpdateSource;[Ljava/lang/String;"
+     "[Ljava/lang/String;Ljava/lang/String;L" PKG "SevenZipCallbacks;)V",
+     reinterpret_cast<void *>(nCreate)},
 };
 
 }  // namespace
@@ -904,7 +1235,9 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     jclass callbacks = env->FindClass(PKG "SevenZipCallbacks");
     jclass sink = env->FindClass(PKG "SevenZipExtractSink");
     jclass natives = env->FindClass(PKG "SevenZipNative");
-    if (!exception || !input || !output || !callbacks || !sink || !natives) {
+    jclass seekable = env->FindClass(PKG "SevenZipSeekableOutput");
+    jclass source = env->FindClass(PKG "SevenZipUpdateSource");
+    if (!exception || !input || !output || !callbacks || !sink || !natives || !seekable || !source) {
         return JNI_ERR;
     }
     gExceptionClass = static_cast<jclass>(env->NewGlobalRef(exception));
@@ -918,6 +1251,16 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     mCbVolume = env->GetMethodID(callbacks, "openVolume", "(Ljava/lang/String;)L" PKG "SevenZipInput;");
     mSinkOpen = env->GetMethodID(sink, "openItem", "(I)L" PKG "SevenZipOutput;");
     mSinkClose = env->GetMethodID(sink, "closeItem", "(II)V");
+    mOutSeek = env->GetMethodID(seekable, "seek", "(JI)J");
+    mOutSetSize = env->GetMethodID(seekable, "setSize", "(J)V");
+    mSrcCount = env->GetMethodID(source, "itemCount", "()I");
+    mSrcPath = env->GetMethodID(source, "path", "(I)Ljava/lang/String;");
+    mSrcIsDir = env->GetMethodID(source, "isDirectory", "(I)Z");
+    mSrcSize = env->GetMethodID(source, "size", "(I)J");
+    mSrcTime = env->GetMethodID(source, "modifiedTime", "(I)J");
+    mSrcAttr = env->GetMethodID(source, "attributes", "(I)I");
+    mSrcOpen = env->GetMethodID(source, "openItem", "(I)L" PKG "SevenZipInput;");
+    mSrcClose = env->GetMethodID(source, "closeItem", "(II)V");
     if (env->ExceptionCheck()) {
         return JNI_ERR;
     }
