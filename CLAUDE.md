@@ -238,7 +238,10 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - File job pause and notifications (0.0.58; `FileJob.setPaused`/`waitWhilePaused`, `pausePoint` in `FileJobs.kt`): jobs with byte progress
   have Pause/Resume next to Cancel (`FileJobReceiver`); the thread holds at its next progress report (200 ms), paused time is
   left out of the speeds. A long pause in the middle of a remote upload can drop the connection. Exit cancels all notifications
-  and the start-up removes leftover `file_job` channel notifications (a killed process cannot).
+  and the start-up removes leftover `file_job` channel notifications (a killed process cannot). `FileJobService` is
+  `START_NOT_STICKY` and stops itself (removing the foreground state) when the system restarts it with a null intent: a sticky
+  restart after Exit brought back a foreground notification with no job behind it, which no app-side `cancel` can remove
+  (foreground-flagged notifications ignore it) and whose Resume button did nothing (found 2026-12-21 with `dumpsys activity services`).
 - Updated 2026-12-19 and still to be tested on a device (owner deferred): SMBJ 0.15.0 (anonymous/guest SMB login was
   broken in 0.12-0.14, issue 792; if it fails again go back to 0.11.5 and add it to `pinnedDependencies`) and libsu 6.0.0
   (root mode, `LibSuFileServiceLauncher`). LicensesDialog 2.2.0 and the dependency icon were tested.

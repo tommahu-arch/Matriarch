@@ -23,6 +23,8 @@ import me.zhanghai.android.files.util.removeFirst
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.compat.removeFirstCompat
+import me.zhanghai.android.files.compat.stopForegroundCompat
+import androidx.core.app.ServiceCompat
 
 class FileJobService : Service() {
     private lateinit var wakeWifiLock: WakeWifiLock
@@ -48,7 +50,18 @@ class FileJobService : Service() {
 
     override fun onBind(intent: Intent): IBinder? = null
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // A null intent is the system restarting this service after the process was killed (Exit,
+        // a crash, the system). The jobs died with the process and nothing can resume them, but the
+        // system brings back the foreground state and its notification, which would sit there
+        // paused or stalled for good: end both.
+        if (intent == null && jobCount == 0) {
+            stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+        // Not sticky: restarting without the jobs helps nobody.
+        return START_NOT_STICKY
+    }
 
     private val jobCount: Int
         get() = synchronized(runningJobs) { runningJobs.size }
