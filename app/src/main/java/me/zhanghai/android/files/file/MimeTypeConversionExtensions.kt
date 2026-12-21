@@ -12,8 +12,8 @@ import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.asPathName
 
-/** The first volume of a split 7z archive, "name.7z.001" (the other volumes are not archives to open). */
-private val firstSevenZipVolume = Regex("""\.7z\.0*1$""", RegexOption.IGNORE_CASE)
+/** The first volume of a split archive, "name.7z.001" or "name.zip.001" (the other volumes are not archives to open). */
+private val firstSevenZipVolume = Regex("""\.0{2,}1$""", RegexOption.IGNORE_CASE)
 
 fun MimeType.Companion.guessFromPath(path: String): MimeType {
     val fileName = path.asPathName().fileName ?: return DIRECTORY
@@ -102,7 +102,12 @@ private val extensionToMimeTypeOverrideMap = mapOf(
     "tbz2" to "application/x-bzip-compressed-tar",
     "tb2" to "application/x-bzip-compressed-tar",
     "txz" to "application/x-xz-compressed-tar",
-    "tzst" to "application/x-zstd-compressed-tar"
+    "tzst" to "application/x-zstd-compressed-tar",
+    "br" to "application/x-brotli",
+    "exe" to "application/x-msdownload",
+    "msi" to "application/x-msi",
+    "vhd" to "application/x-vhd",
+    "vhdx" to "application/x-vhd"
 ).mapValues { it.value.asMimeType() }
 
 fun MimeType.Companion.forSpecialPosixFileType(type: PosixFileType): MimeType? =

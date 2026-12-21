@@ -231,6 +231,8 @@ dependencies {
     implementation 'me.zhanghai.android.appiconloader:appiconloader:1.5.0'
     implementation 'me.zhanghai.android.fastscroll:library:1.3.0'
     implementation 'me.zhanghai.android.libarchive:library:1.1.7'
+    // Matriarch: reads .br files (libarchive has no Brotli); pure Java, Apache-2.0.
+    implementation 'org.brotli:dec:0.1.2'
     implementation 'me.zhanghai.android.libselinux:library:2.1.1'
     implementation 'me.zhanghai.android.retrofile:library:1.2.0'
     implementation 'org.apache.ftpserver:ftpserver-core:1.2.1'
@@ -265,6 +267,7 @@ def pinnedDependencies = [
 // Libraries with no release for years that are complete, not abandoned: shown as "Final release" instead of
 // "Obsolete" (a move to another name still counts as obsolete). Key group:name to the reason.
 def finalReleases = [
+        'org.brotli:dec': 'Google\'s Java Brotli decoder; the format is frozen (RFC 7932), so the decoder is complete',
         'androidx.arch.core:core-common': 'finished AndroidX library; its last release is the stable one',
         'androidx.arch.core:core-runtime': 'finished AndroidX library; its last release is the stable one',
         'androidx.cardview:cardview': 'finished AndroidX library; complete since 2018',
@@ -289,6 +292,7 @@ def finalReleases = [
 // What is known about libraries that are old or abandoned: what they are used for, what could replace
 // them and how hard that is. Shown in the details of the "Software dependencies" screen.
 def dependencyNotes = [
+        'org.brotli:dec'                                             : 'Decodes .br files (libarchive cannot). Format is final; the newer Google artifact is the same code.',
         'com.caverock:androidsvg-aar'                                : 'Draws SVG files (Coil\'s SVG decoder is built on it). No successor with the same features; keep.',
         'com.davemorrissey.labs:subsampling-scale-image-view-androidx': 'Zoomable big images in the image viewer. Stable, no comparable alternative; keep.',
         'eu.agno3.jcifs:jcifs-ng'                                    : 'SMB1 and NetBIOS discovery of servers; SMB2/3 goes through SMBJ. Keep while the discovery is needed.',

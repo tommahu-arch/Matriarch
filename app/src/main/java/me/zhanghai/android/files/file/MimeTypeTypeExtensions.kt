@@ -49,7 +49,11 @@ private val supportedArchiveMimeTypes = mutableListOf(
     "application/x-xar",
     "application/x-xz-compressed-tar",
     "application/x-zstd-compressed-tar",
-    "application/vnd.ms-htmlhelp"
+    "application/vnd.ms-htmlhelp",
+    "application/x-brotli",
+    "application/x-msdownload",
+    "application/x-msi",
+    "application/x-vhd"
 ).map { it.asMimeType() }.toSet()
 
 val MimeType.isImage: Boolean

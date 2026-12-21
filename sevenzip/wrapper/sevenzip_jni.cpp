@@ -816,6 +816,17 @@ std::vector<size_t> candidates(const std::wstring &forced, const std::wstring &f
         return out;
     }
     std::vector<bool> used(all.size(), false);
+    // "a.zip.001": the volumes must be joined first. The zip reader would take the first volume for a whole archive
+    // (it reads forward through the local headers) and list only what that one volume holds.
+    const std::wstring lastExtension = extensionsOf(fileName).back();
+    if (lastExtension.size() >= 3 && lastExtension.find_first_not_of(L"0123456789") == std::wstring::npos) {
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (all[i].name == L"Split") {
+                out.push_back(i);
+                used[i] = true;
+            }
+        }
+    }
     for (const std::wstring &ext : extensionsOf(fileName)) {
         for (size_t i = 0; i < all.size(); ++i) {
             if (used[i]) continue;

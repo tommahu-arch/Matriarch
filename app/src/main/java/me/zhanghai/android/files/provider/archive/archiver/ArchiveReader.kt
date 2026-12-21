@@ -25,6 +25,9 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
 import java.io.IOException
+import me.zhanghai.android.libarchive.ArchiveException
+import java.io.InterruptedIOException
+import android.system.OsConstants
 import java.io.InputStream
 import java.nio.charset.Charset
 
@@ -91,9 +94,52 @@ object ArchiveReader {
 
     @Throws(IOException::class)
     private fun readEntries(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
-        if (SevenZipArchiveReader.handles(file)) {
-            return SevenZipArchiveReader.readEntries(file, passwords)
+        if (BrotliArchiveReader.handles(file)) {
+            return BrotliArchiveReader.readEntries(file)
         }
+        // Matriarch: formats both libraries read go to 7-Zip first (multi-volume, UDF...) with libarchive as the
+        // fallback; for the others (tar, rpm, deb...) libarchive goes first and 7-Zip catches what it cannot read.
+        if (SevenZipArchiveReader.handles(file)) {
+            try {
+                return SevenZipArchiveReader.readEntries(file, passwords)
+            } catch (e: IOException) {
+                if (!mayTryOther(e) || !isReadByLibarchive(file)) {
+                    throw e
+                }
+            }
+        } else if (SevenZipArchiveReader.isAvailable) {
+            try {
+                return readEntriesWithLibarchive(file, passwords)
+            } catch (e: ArchiveException) {
+                if (e.code == OsConstants.EINTR || e.message in PASSWORD_MESSAGES) {
+                    throw e
+                }
+                try {
+                    return SevenZipArchiveReader.readEntries(file, passwords)
+                } catch (other: IOException) {
+                    if (mayTryOther(other)) {
+                        throw e
+                    }
+                    throw other
+                }
+            }
+        }
+        return readEntriesWithLibarchive(file, passwords)
+    }
+
+    private val PASSWORD_MESSAGES = setOf("Incorrect passphrase", "Passphrase required for this entry")
+
+    /** Whether a failure of one reader says nothing about the other one (not a password or cancel). */
+    private fun mayTryOther(e: IOException): Boolean =
+        e !is InterruptedIOException && generateSequence<Throwable>(e) { it.cause }.none {
+            it is me.zhanghai.android.files.provider.common.UserActionRequiredException
+        }
+
+    private fun isReadByLibarchive(file: Path): Boolean =
+        file.fileName?.toString()?.lowercase()?.substringAfterLast('.', "") in setOf("iso", "cab")
+
+    @Throws(IOException::class)
+    private fun readEntriesWithLibarchive(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
         val charset = archiveFileNameCharset
         val (archive, closeable) = openArchive(file, passwords)
         return closeable.use {
@@ -107,6 +153,9 @@ object ArchiveReader {
 
     @Throws(IOException::class)
     fun newInputStream(file: Path, passwords: List<String>, entry: ReadArchive.Entry): InputStream? {
+        if (BrotliArchiveReader.handles(file)) {
+            return BrotliArchiveReader.newInputStream(file)
+        }
         if (entry.sevenZipIndex >= 0) {
             return SevenZipArchiveReader.newInputStream(file, passwords, entry)
         }

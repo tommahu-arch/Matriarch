@@ -9,7 +9,7 @@ Modified since December 2026:
 
 - Its own application ID (`io.matriarch.files`), name and icon, so it installs beside Material Files.
 - Firebase Analytics and Crashlytics removed.
-- Archives through 7-Zip 26.06 as a native library (LGPL; built without its unRAR-restricted code, so no RAR support from it): encrypted 7z (also with hidden file names), WIM/ESD/SWM, SquashFS, CramFS, ARJ, CHM, XAR, DMG, multi-volume `.7z.001`. The Create archive dialog offers zip, 7z, tar.gz/bz2/xz/zst with compression level, method, solid mode, password with AES-256/AES-128/ZipCrypto, file name encryption (7z), split volumes and a check after creating. libarchive still handles tar, RAR and the rest.
+- Archives through 7-Zip 26.06 as a native library (LGPL; built without its unRAR-restricted code, so no RAR support from it): encrypted 7z (also with hidden file names), WIM/ESD/SWM, SquashFS, CramFS, ARJ, CHM, XAR, DMG, multi-volume `.7z.001`. The Create archive dialog offers zip, 7z, tar.gz/bz2/xz/zst with compression level, method, solid mode, password with AES-256/AES-128/ZipCrypto, file name encryption (7z), split volumes and a check after creating. libarchive still handles tar, RAR and the rest. Also split zip (`.z01`, `.zip.001`), ISO/CAB/MSI/VHD and NSIS installers through 7-Zip, and Brotli `.br` files.
 - Rclone remotes in Add storage: rclone runs as a library and serves the remote as WebDAV on localhost, which the
   built-in WebDAV client reads (set up remotes with the in-app wizard, edit or import an `rclone.conf`; duplicate,
   edit and delete remotes from the Add storage list; arm64 only). Rclone is MIT licensed.

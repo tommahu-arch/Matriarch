@@ -32,10 +32,16 @@ import me.zhanghai.android.files.provider.common.newByteChannel
 object SevenZipArchiveReader {
     // Formats that 7-Zip reads and libarchive does not (or, for 7z, not with passwords or all methods).
     private val extensions = setOf(
-        "7z", "wim", "swm", "esd", "squashfs", "sqfs", "cramfs", "arj", "chm", "xar", "dmg"
+        "7z", "wim", "swm", "esd", "squashfs", "sqfs", "cramfs", "arj", "chm", "xar", "dmg",
+        // Read by libarchive too, but 7-Zip also does multi-volume CAB, UDF and the odd variants; libarchive is
+        // the fallback (see ArchiveReader).
+        "iso", "cab", "vhd", "vhdx", "msi",
+        // Installers: NSIS and self-extracting archives.
+        "exe"
     )
 
-    private val firstVolume = Regex("""\.7z\.0*1$""")
+    /** The first volume of a split archive: `name.7z.001`, `name.zip.001`, `name.001`. */
+    private val firstVolume = Regex("""\.0{2,}1$""")
 
     private const val UNIX_EXTENSION = 0x8000L
 
@@ -49,7 +55,22 @@ object SevenZipArchiveReader {
         }
     }
 
-    fun handles(file: Path): Boolean = handles(file.fileName?.toString() ?: return false)
+    fun handles(file: Path): Boolean {
+        val name = file.fileName?.toString() ?: return false
+        return handles(name) || isSplitZip(file, name)
+    }
+
+    /** The last volume of an Info-ZIP split archive: `name.zip` with `name.z01` beside it. */
+    private fun isSplitZip(file: Path, name: String): Boolean {
+        if (!isAvailable || !name.endsWith(".zip", ignoreCase = true)) {
+            return false
+        }
+        return try {
+            java8.nio.file.Files.exists(file.resolveSibling(name.dropLast(4) + (if (name.endsWith(".ZIP")) ".Z01" else ".z01")))
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     fun handles(fileName: String): Boolean {
         val name = fileName.lowercase()
@@ -210,7 +231,21 @@ object SevenZipArchiveReader {
         val input = ChannelInput(file.newByteChannel())
         val callbacks = ArchiveCallbacks(file, password, cancelled, onProgress)
         try {
-            val handle = SevenZipNative.open(input, file.fileName?.toString(), null, callbacks)
+            val fileName = file.fileName?.toString()
+            // An .exe is taken for an NSIS installer first: the PE reader would accept it and show only its resources.
+            val handle = if (fileName?.endsWith(".exe", ignoreCase = true) == true) {
+                try {
+                    SevenZipNative.open(input, fileName, "Nsis", callbacks)
+                } catch (e: SevenZipException) {
+                    if (e.code != SevenZipNative.ERROR_NOT_ARCHIVE && e.code != SevenZipNative.ERROR_UNSUPPORTED) {
+                        throw e
+                    }
+                    input.seek(0, 0)
+                    SevenZipNative.open(input, fileName, null, callbacks)
+                }
+            } else {
+                SevenZipNative.open(input, fileName, null, callbacks)
+            }
             return OpenArchive(handle, input, callbacks)
         } catch (t: Throwable) {
             callbacks.close()

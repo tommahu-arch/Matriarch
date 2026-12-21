@@ -15,7 +15,7 @@ seq 1 3000 > "$work/tree/dir/numbers.txt"
 : > "$work/tree/dir/empty.txt"
 printf 'unicode name\n' > "$work/tree/dir/ünï.txt"
 # A larger, hard to compress file so that the multi-volume archive really has several volumes.
-head -c 40000 /dev/urandom > "$work/tree/dir/random.bin"
+head -c 150000 /dev/urandom > "$work/tree/dir/random.bin"
 rm -f "$out"/*
 cd "$work/tree"
 "$z7" a -t7z -bso0 -bsp0 "$out/plain.7z" . > /dev/null
@@ -23,5 +23,13 @@ cd "$work/tree"
 "$z7" a -t7z -bso0 -bsp0 -psecret -mhe=on "$out/header-encrypted.7z" . > /dev/null
 "$z7" a -t7z -bso0 -bsp0 -v16k -mx=0 "$out/multi.7z" . > /dev/null
 "$z7" a -twim -bso0 -bsp0 "$out/image.wim" . > /dev/null
+"$z7" a -tzip -bso0 -bsp0 -v16k -mx=0 "$out/multi.zip" . > /dev/null
+# Info-ZIP's split archive: splitz.z01, splitz.z02, ... and splitz.zip last (needs "zip").
+if command -v zip > /dev/null; then zip -q -r -0 -s 64k "$out/splitz.zip" . ; fi
+# An ISO 9660 disc with Rock Ridge and Joliet (needs genisoimage or mkisofs).
+iso="$(command -v genisoimage || command -v mkisofs || true)"
+if [ -n "$iso" ]; then "$iso" -quiet -R -J -o "$out/disc.iso" . ; fi
+# A Brotli file (needs "brotli").
+if command -v brotli > /dev/null; then brotli -q 5 -c dir/numbers.txt > "$out/numbers.txt.br"; fi
 cp dir/random.bin "$out/random.bin.expected"
 ls -l "$out"

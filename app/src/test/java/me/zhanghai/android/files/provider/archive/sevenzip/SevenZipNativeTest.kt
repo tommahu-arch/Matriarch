@@ -130,6 +130,57 @@ class SevenZipNativeTest {
     private val expectedPaths = setOf("hello.txt", "dir", "dir/numbers.txt", "dir/empty.txt", "dir/ünï.txt", "dir/random.bin")
 
     @Test
+    fun readsSplitZipByNumberedVolumes() {
+        assumeTrue(available)
+        val callbacks = Callbacks(directory = fixture("multi.zip.001").parentFile)
+        withArchive("multi.zip.001", callbacks) { handle ->
+            val items = paths(handle)
+            assertEquals(expectedPaths, items.keys)
+            val sink = extractAll(handle)
+            assertArrayEquals(
+                fixture("random.bin.expected").readBytes(),
+                sink.data.getValue(items.getValue("dir/random.bin")).toByteArray()
+            )
+        }
+        assertTrue(callbacks.volumes.isNotEmpty())
+    }
+
+    @Test
+    fun readsInfoZipSplitArchive() {
+        assumeTrue(available)
+        val callbacks = Callbacks(directory = fixture("splitz.zip").parentFile)
+        withArchive("splitz.zip", callbacks) { handle ->
+            val items = paths(handle)
+            assertEquals(expectedPaths, items.keys)
+            val sink = extractAll(handle)
+            assertArrayEquals(
+                fixture("random.bin.expected").readBytes(),
+                sink.data.getValue(items.getValue("dir/random.bin")).toByteArray()
+            )
+        }
+        assertTrue("volumes asked for: ${callbacks.volumes}", callbacks.volumes.isNotEmpty())
+    }
+
+    @Test
+    fun readsIsoImage() {
+        assumeTrue(available)
+        withArchive("disc.iso", Callbacks()) { handle ->
+            assertTrue(paths(handle).keys.containsAll(setOf("hello.txt", "dir/numbers.txt")))
+            val items = paths(handle)
+            val sink = extractAll(handle)
+            assertEquals("Hello, 7-Zip!\n", String(sink.data.getValue(items.getValue("hello.txt")).toByteArray()))
+        }
+    }
+
+    @Test
+    fun brotliFilesDecode() {
+        val expected = (1..3000).joinToString("\n", postfix = "\n")
+        org.brotli.dec.BrotliInputStream(java.io.FileInputStream(fixture("numbers.txt.br"))).use {
+            assertEquals(expected, String(it.readBytes()))
+        }
+    }
+
+    @Test
     fun listsFormats() {
         assumeTrue(available)
         val names = SevenZipNative.formats().map { it.substringBefore('|') }
