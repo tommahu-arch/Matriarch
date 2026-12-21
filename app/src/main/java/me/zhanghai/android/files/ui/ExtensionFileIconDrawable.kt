@@ -124,7 +124,7 @@ class ExtensionFileIconDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        const val MAX_LENGTH = 5
+        const val MAX_LENGTH = 6
 
         /** The extension of a file name, or an empty string (no dot, or only a leading one, as in ".bashrc"). */
         fun extensionOf(fileName: String): String {
