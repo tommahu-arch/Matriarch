@@ -16,6 +16,7 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Build
 import androidx.core.graphics.PathParser
 import me.zhanghai.android.files.file.MimeTypeIcon
 
@@ -50,7 +51,12 @@ class ExtensionFileIconDrawable(
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = TEXT_COLOR
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        // The heaviest weight the font has (Black in Roboto) from Android 9; plain bold before.
+        typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Typeface.create(Typeface.DEFAULT, EXTENSION_FONT_WEIGHT, false)
+        } else {
+            Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
         textAlign = Paint.Align.CENTER
     }
     private val path = Path()
@@ -167,6 +173,7 @@ class ExtensionFileIconDrawable(
 
         private const val SIZE = 48
         private const val PAGE_HEIGHT_FRACTION = 44f / 48f
+        private const val EXTENSION_FONT_WEIGHT = 900
         private const val TEXT_COLOR = 0xFF081218.toInt()
         private const val REFERENCE_TEXT_SIZE = 100f
     }
