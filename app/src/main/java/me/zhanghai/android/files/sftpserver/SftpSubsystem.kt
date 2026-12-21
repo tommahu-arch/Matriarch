@@ -151,7 +151,10 @@ class SftpSubsystem(
         val type = packet.byte()
         if (type == INIT) {
             // Version 3, no extensions of ours.
-            send(Writer(VERSION).int(3).string("posix-rename@openssh.com").string("1"))
+            send(
+                    Writer(VERSION).int(3).string("posix-rename@openssh.com").string("1")
+                        .string("statvfs@openssh.com").string("2")
+                )
             return true
         }
         val id = packet.int()
@@ -416,8 +419,30 @@ class SftpSubsystem(
                 from.moveTo(to, StandardCopyOption.REPLACE_EXISTING)
                 status(id, OK)
             }
+            "statvfs@openssh.com" -> statvfs(id, resolve(packet.string()).second)
             else -> status(id, OP_UNSUPPORTED, "Unsupported request")
         }
+    }
+
+    // Free space for OpenSSH-style clients (including Matriarch's own SFTP storage), only for
+    // paths on this device's own file systems; remote and archive paths have none to report.
+    private fun statvfs(id: Int, path: Path) {
+        if (path !is me.zhanghai.android.files.provider.linux.LinuxPath) {
+            status(id, OP_UNSUPPORTED, "No file system information")
+            return
+        }
+        val stat = try {
+            android.system.Os.statvfs(path.toString())
+        } catch (e: android.system.ErrnoException) {
+            status(id, FAILURE, e.message ?: "statvfs failed")
+            return
+        }
+        send(
+            Writer(EXTENDED_REPLY).int(id).long(stat.f_bsize).long(stat.f_frsize)
+                .long(stat.f_blocks).long(stat.f_bfree).long(stat.f_bavail).long(stat.f_files)
+                .long(stat.f_ffree).long(stat.f_favail).long(stat.f_fsid).long(stat.f_flag)
+                .long(stat.f_namemax)
+        )
     }
 
     // Client path to the path under [home]; ".." never goes above the root.
@@ -649,6 +674,7 @@ class SftpSubsystem(
         private const val DATA = 103
         private const val NAME = 104
         private const val ATTRS = 105
+        private const val EXTENDED_REPLY = 201
 
         private const val OK = 0
         private const val EOF = 1

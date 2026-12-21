@@ -48,6 +48,36 @@ object Settings {
             R.string.pref_key_drawer_swipe_hint, R.bool.pref_default_value_drawer_swipe_hint
         )
 
+    /** A ring after each storage in the drawer shows the space used. */
+    val DRAWER_USAGE_RING: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_usage_ring, R.bool.pref_default_value_drawer_usage_ring
+        )
+
+    val DRAWER_USAGE_WARNING_PERCENT: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_usage_warning_percent,
+            R.string.pref_default_value_drawer_usage_warning_percent
+        )
+
+    val DRAWER_USAGE_CRITICAL_PERCENT: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_usage_critical_percent,
+            R.string.pref_default_value_drawer_usage_critical_percent
+        )
+
+    val DRAWER_USAGE_WARNING_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_usage_warning_color,
+            R.string.pref_default_value_drawer_usage_warning_color
+        )
+
+    val DRAWER_USAGE_CRITICAL_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_usage_critical_color,
+            R.string.pref_default_value_drawer_usage_critical_color
+        )
+
     val FILE_LIST_PERSISTENT_DRAWER_OPEN: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_file_list_persistent_drawer_open,

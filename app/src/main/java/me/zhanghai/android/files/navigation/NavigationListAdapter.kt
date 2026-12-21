@@ -23,6 +23,7 @@ import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
+import kotlin.math.roundToInt
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.FontHelper
@@ -245,6 +246,8 @@ class NavigationListAdapter(
                 binding.subtitleText.setTextSize(
                     TypedValue.COMPLEX_UNIT_SP, BODY_TEXT_SIZE_SP * captionPercent / 100f
                 )
+                // Also when the highlight moves, which changes the ring's colour.
+                bindUsageRing(binding, item)
                 if (payloads.isNotEmpty()) {
                     return
                 }
@@ -266,6 +269,49 @@ class NavigationListAdapter(
             ViewType.DIVIDER -> {}
         }
     }
+
+    fun notifyUsageChanged() {
+        notifyItemRangeChanged(0, itemCount, PAYLOAD_USAGE_CHANGED)
+    }
+
+    /**
+     * The ring after a storage (owner request 2026-12-21): the space used, in the text colour until
+     * it reaches the warning threshold, then in the warning and the critical colour.
+     */
+    private fun bindUsageRing(binding: NavigationItemBinding, item: NavigationItem) {
+        val fraction = if (Settings.DRAWER_USAGE_RING.valueCompat) item.getUsageFraction() else null
+        if (fraction == null) {
+            binding.usageRing.visibility = View.GONE
+            return
+        }
+        val percent = (fraction * 100).roundToInt()
+        val warning = Settings.DRAWER_USAGE_WARNING_PERCENT.valueCompat.toIntOrNull() ?: 75
+        val critical = Settings.DRAWER_USAGE_CRITICAL_PERCENT.valueCompat.toIntOrNull() ?: 85
+        // The highlighted row takes the primary text colour whatever the level: the warning
+        // colours are barely readable on the highlight.
+        val checked = item.isChecked(listener)
+        val states = if (checked) CHECKED_STATE else UNCHECKED_STATE
+        val textColor = viewAttributes.itemTextColor?.getColorForState(states, binding.titleText.currentTextColor)
+            ?: binding.titleText.currentTextColor
+        val color = if (checked) {
+            textColor
+        } else {
+            when {
+                percent >= critical -> parseColor(Settings.DRAWER_USAGE_CRITICAL_COLOR.valueCompat)
+                percent >= warning -> parseColor(Settings.DRAWER_USAGE_WARNING_COLOR.valueCompat)
+                else -> null
+            } ?: textColor
+        }
+        binding.usageRing.setUsage(fraction, color)
+        binding.usageRing.visibility = View.VISIBLE
+    }
+
+    private fun parseColor(hex: String): Int? =
+        try {
+            Color.parseColor(hex)
+        } catch (e: IllegalArgumentException) {
+            null
+        }
 
     private fun bindActions(holder: ItemHolder, item: NavigationItem) {
         val binding = holder.binding
@@ -316,6 +362,9 @@ class NavigationListAdapter(
     companion object {
         private const val BUTTON_WIDTH_DP = 48f
         private val PAYLOAD_CHECKED_CHANGED = Any()
+        private val PAYLOAD_USAGE_CHANGED = Any()
+        private val CHECKED_STATE = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked)
+        private val UNCHECKED_STATE = intArrayOf(android.R.attr.state_enabled)
 
         private const val BODY_TEXT_SIZE_SP = 14f
     }

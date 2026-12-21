@@ -433,6 +433,15 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `Settings.BOOKMARK_DIRECTORIES`. Peek hint: `Settings.DRAWER_SWIPE_HINT` (default on, Settings > Interface): once per app start the first
   swipeable row slides open and shut when the drawer is on screen; the user's first real swipe turns the setting off. Tested on the
   SM-X946B by adb gestures and by the owner. Bookmark separators are still removed in Settings > Bookmarks.
+- Usage ring (owner request 2026-12-21; `ui/UsageRingView.kt`, `NavigationListAdapter.bindUsageRing`, `settings/UsageRingPreferences.kt`, Settings
+  top level): optional (`Settings.DRAWER_USAGE_RING`, default off) ring after each storage row, filled clockwise from the top as far as the
+  space used, no track, the rounded whole percentage in the middle without a % sign. Text colour below the warning threshold, then the
+  warning and critical colours; the highlighted row always takes the primary text colour (the warning colours are unreadable on the
+  highlight). Thresholds and colours are editable: warning from 75 % `#DFC187`, critical from 85 % `#AC5E5E` (`UsagePercentPreference` takes
+  1-100, `UsageColorPreference` `#RRGGBB`). `NavigationItem.getUsageFraction`: local paths by statfs, network storages through
+  `StorageSpace.peek` (a failed query is retried after 2 minutes, but only when the row is bound again). The phone's own SFTP server
+  answers `statvfs@openssh.com` for paths on the device (`SftpSubsystem.statvfs`), so a Matriarch SFTP storage shows space too; other
+  Android SFTP servers usually do not. Tested on the SM-X946B against the SM-S918B.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

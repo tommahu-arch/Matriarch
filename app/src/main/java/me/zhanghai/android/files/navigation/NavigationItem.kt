@@ -28,6 +28,9 @@ abstract class NavigationItem {
 
     open fun getSubtitle(context: Context): String? = null
 
+    /** Space used as a fraction from 0 to 1 for the drawer's usage ring, null when unknown. */
+    open fun getUsageFraction(): Float? = null
+
     open fun isChecked(listener: Listener): Boolean = false
 
     abstract fun onClick(listener: Listener)

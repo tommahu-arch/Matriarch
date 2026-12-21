@@ -80,7 +80,9 @@ Modified since December 2026:
   selection and select by extension.
 - pCloud as a native storage (Add storage > pCloud): sign in on pCloud's own page, browse, download, upload,
   rename, copy and move on the server, with previews made by pCloud's servers.
-- The drawer shows free space for pCloud, WebDAV, rclone (Google Drive and others), SFTP and SMB storages. - Drawer rows: swipe a storage, SD card or bookmark right for remove, change name and icon, and settings; a long press drags
+- The drawer shows free space for pCloud, WebDAV, rclone (Google Drive and others), SFTP and SMB storages. - Optional usage ring after each storage in the drawer (Settings): the space used, in the text colour until a warning
+  threshold (75 %, gold) and a critical one (85 %, red), both editable. Matriarch's SFTP server reports free space.
+- Drawer rows: swipe a storage, SD card or bookmark right for remove, change name and icon, and settings; a long press drags
   it to a new place. A short peek hint shows the swipe once per start until you have used it (switch in Settings).
 - Saved passwords, keys and tokens are encrypted under a master key that your fingerprint (or screen lock) releases
   once each time the app starts; before that, nothing can read them. The rclone configuration is stored encrypted too.

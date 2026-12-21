@@ -68,6 +68,13 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         val viewLifecycleOwner = viewLifecycleOwner
         NavigationItemListLiveData.observe(viewLifecycleOwner) { onNavigationItemsChanged(it) }
         listener.observeCurrentPath(viewLifecycleOwner) { onCurrentPathChanged(it) }
+        for (setting in listOf(
+            Settings.DRAWER_USAGE_RING, Settings.DRAWER_USAGE_WARNING_PERCENT,
+            Settings.DRAWER_USAGE_CRITICAL_PERCENT, Settings.DRAWER_USAGE_WARNING_COLOR,
+            Settings.DRAWER_USAGE_CRITICAL_COLOR
+        )) {
+            setting.observe(viewLifecycleOwner) { adapter.notifyUsageChanged() }
+        }
         Settings.DRAWER_CAPTION_TEXT_SIZE.observe(viewLifecycleOwner) {
             adapter.notifyCheckedChanged()
         }

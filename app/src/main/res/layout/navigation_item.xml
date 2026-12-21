@@ -88,5 +88,12 @@
                 android:ellipsize="end"
                 android:maxLines="1" />
         </LinearLayout>
+
+        <me.zhanghai.android.files.ui.UsageRingView
+            android:id="@+id/usageRing"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:visibility="gone" />
     </me.zhanghai.android.files.ui.CheckableForegroundLinearLayout>
 </FrameLayout>

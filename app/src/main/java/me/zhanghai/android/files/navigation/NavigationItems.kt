@@ -179,6 +179,12 @@ private class PathStorageItem(
     override fun getTitle(context: Context): String =
         Settings.STORAGE_NAMES.valueCompat[storage.id] ?: storage.getName(context)
 
+    override fun getUsageFraction(): Float? =
+        usedFraction(
+            storage.linuxPath?.let { getLocalSpace(it) }
+                ?: StorageSpace.peek(storage)?.let { it.free to it.total }
+        )
+
     override fun getSubtitle(context: Context): String? =
         storage.linuxPath?.let { getStorageSubtitle(it, context) }
             ?: StorageSpace.peek(storage)?.let { formatStorageSpace(it.free, it.total, context) }
@@ -338,13 +344,19 @@ private class StorageVolumeItem(
         )
     }
 
+    override fun getUsageFraction(): Float? = usedFraction(getLocalSpace(storageVolume.pathCompat))
+
     override fun getSubtitle(context: Context): String? =
         getStorageSubtitle(storageVolume.pathCompat, context)
 
     override fun getName(context: Context): String = getTitle(context)
 }
 
-private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
+private fun getStorageSubtitle(linuxPath: String, context: Context): String? =
+    getLocalSpace(linuxPath)?.let { (free, total) -> formatStorageSpace(free, total, context) }
+
+/** Free and total bytes of a local path, or null when they cannot be known. */
+private fun getLocalSpace(linuxPath: String): Pair<Long, Long>? {
     var totalSpace = JavaFile.getTotalSpace(linuxPath)
     val freeSpace: Long
     when {
@@ -360,10 +372,12 @@ private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
         }
         else -> freeSpace = 0
     }
-    if (totalSpace == 0L) {
-        return null
-    }
-    return formatStorageSpace(freeSpace, totalSpace, context)
+    return if (totalSpace == 0L) null else freeSpace to totalSpace
+}
+
+private fun usedFraction(space: Pair<Long, Long>?): Float? {
+    val (free, total) = space ?: return null
+    return if (total > 0) ((total - free).toFloat() / total).coerceIn(0f, 1f) else null
 }
 
 private fun formatStorageSpace(freeSpace: Long, totalSpace: Long, context: Context): String {

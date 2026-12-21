@@ -817,6 +817,14 @@
     <string name="navigation_storage_subtitle_format">%1$s free of %2$s</string>
     <string name="settings_drawer_swipe_hint_title">Swipe hint in the drawer</string>
     <string name="settings_drawer_swipe_hint_summary">Shows the actions behind a storage or bookmark once each time the app starts, until you swipe one yourself</string>
+    <string name="settings_drawer_usage_ring_title">Usage ring in the drawer</string>
+    <string name="settings_drawer_usage_ring_summary">A ring after each storage shows the space used, with the percentage in the middle</string>
+    <string name="settings_drawer_usage_warning_percent_title">Warning from (%)</string>
+    <string name="settings_drawer_usage_critical_percent_title">Critical from (%)</string>
+    <string name="settings_drawer_usage_warning_color_title">Warning colour</string>
+    <string name="settings_drawer_usage_critical_color_title">Critical colour</string>
+    <string name="settings_drawer_usage_percent_error">Enter a whole number from 1 to 100</string>
+    <string name="settings_drawer_usage_color_error">Enter a colour as #RRGGBB</string>
     <string name="drawer_action_remove">Remove</string>
     <string name="drawer_action_amend">Change name and icon</string>
     <string name="drawer_action_setup">Settings</string>
