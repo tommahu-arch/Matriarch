@@ -22,6 +22,7 @@ import at.bitfire.dav4jvm.exception.ServiceUnavailableException
 import at.bitfire.dav4jvm.exception.UnauthorizedException
 import at.bitfire.dav4jvm.property.webdav.CreationDate
 import at.bitfire.dav4jvm.property.webdav.GetContentLength
+import at.bitfire.dav4jvm.PropertyRegistry
 import at.bitfire.dav4jvm.property.webdav.GetLastModified
 import at.bitfire.dav4jvm.property.webdav.ResourceType
 import java.io.IOException
@@ -50,6 +51,11 @@ object Client {
         GetContentLength.NAME,
         GetLastModified.NAME
     )
+
+    init {
+        // dav4jvm's own parser of getlastmodified fails for Mondays, see LastModifiedFactory.
+        PropertyRegistry.register(LastModifiedFactory)
+    }
 
     @Volatile
     lateinit var authenticator: Authenticator

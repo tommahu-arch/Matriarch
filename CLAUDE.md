@@ -252,9 +252,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `cannot-modify-protected-property` (tested with a local `rclone serve webdav`); pCloud has no call to set a date. Both
   take the date on the upload instead: pCloud `uploadfile` `mtime`, WebDAV `X-OC-Mtime` on the PUT (tested: rclone
   honours it, a plain PUT gets "now"). `ForeignCopyMove` sets `SourceTimes.lastModified` around opening, writing and
-  closing the target and `PCloudClient.upload` / `putCompat` read it. Not tested on a device. Still unexplained: new
-  files on a Drive remote showing 01-Jan-70 in listings (not reproduced with a local remote); `WebDavFileAttributes`
-  now logs the properties it got when `getlastmodified` is missing ("WebDAV: no usable getlastmodified"), look for it in logcat.
+  closing the target and `PCloudClient.upload` / `putCompat` read it. Not tested on a device. Explained and fixed 2026-12-21 (the 01-Jan-70 dates on Drive remotes): dav4jvm's own `getlastmodified` parser failed on every Monday on the SM-X946B (the server's dates were fine, checked by dumping the raw PROPFIND answer), so those entries fell back to the epoch; `webdav/client/LastModifiedFactory.kt`, registered in `Client`, replaces it (weekday ignored) and was confirmed on the tablet. `WebDavFileAttributes` still logs "WebDAV: no usable getlastmodified" if a date cannot be read.
 - File job pause and notifications (0.0.58; `FileJob.setPaused`/`waitWhilePaused`, `pausePoint` in `FileJobs.kt`): jobs with byte progress
   have Pause/Resume next to Cancel (`FileJobReceiver`); the thread holds at its next progress report (200 ms), paused time is
   left out of the speeds. A long pause in the middle of a remote upload can drop the connection. Exit cancels all notifications
