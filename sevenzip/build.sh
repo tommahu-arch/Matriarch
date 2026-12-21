@@ -50,9 +50,17 @@ for abi in $abis; do
     (cd "$src/CPP/7zip/Bundles/Format7zF" && make -f makefile.gcc -j"$(nproc)" \
         CC="$toolchain/$triple$api-clang" CXX="$toolchain/$triple$api-clang++" \
         DISABLE_RAR=1 USE_CLANG=1 O="$obj" LIB2=-ldl \
-        LFLAGS_NOEXECSTACK="-z noexecstack -Wl,-z,max-page-size=16384 -static-libstdc++" >"$obj.log" 2>&1) \
+        LFLAGS_NOEXECSTACK="-z noexecstack -Wl,-z,max-page-size=16384 -static-libstdc++ -Wl,-soname,lib7zip.so" >"$obj.log" 2>&1) \
         || { tail -30 "$obj.log"; echo "build failed for $abi" >&2; exit 1; }
     cp "$obj/7z.so" "$out/lib7zip.so"
     ls -l "$out/lib7zip.so"
+    # The JNI bridge (libsevenzipjni.so) links against lib7zip.so and carries the few 7-Zip sources it needs.
+    "$toolchain/$triple$api-clang++" -std=gnu++17 -O2 -fPIC -shared -fvisibility=hidden -DNDEBUG -D_REENTRANT \
+        -D_FILE_OFFSET_BITS=64 -Wall -Wno-unused-parameter -I"$src/CPP" -I"$src/C" \
+        "$root/sevenzip/wrapper/sevenzip_jni.cpp" "$src/CPP/Common/MyWindows.cpp" \
+        -L"$out" -l7zip -static-libstdc++ -Wl,-z,max-page-size=16384 -Wl,-z,noexecstack -Wl,--exclude-libs,ALL -Wl,-s \
+        -o "$out/libsevenzipjni.so" 2>"$obj-jni.log" \
+        || { cat "$obj-jni.log" | head -60; echo "JNI bridge failed for $abi" >&2; exit 1; }
+    ls -l "$out/libsevenzipjni.so"
 done
 echo "Built 7-Zip $version for: $abis"
