@@ -100,6 +100,7 @@ import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveCreateOptions
+import me.zhanghai.android.files.provider.common.UserActionRequiredException
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -962,6 +963,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val throwable = (stateful as? Failure)?.throwable
         if (throwable != null) {
             throwable.printStackTrace()
+            // Matriarch: an archive that needs a password asks for it here, then loads again.
+            if (!hasFiles && promptForArchivePassword(throwable)) {
+                return
+            }
             val error = throwable.toString()
             if (hasFiles) {
                 showToast(error)
@@ -979,6 +984,33 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
         }
+    }
+
+    private var passwordPromptedFor: Throwable? = null
+
+    private fun promptForArchivePassword(throwable: Throwable): Boolean {
+        var exception: Throwable? = throwable
+        while (exception != null && exception !is UserActionRequiredException) {
+            exception = exception.cause
+        }
+        if (exception == null || passwordPromptedFor === throwable) {
+            return false
+        }
+        passwordPromptedFor = throwable
+        val action = exception.getUserAction(
+            object : kotlin.coroutines.Continuation<Boolean> {
+                override val context = kotlin.coroutines.EmptyCoroutineContext
+
+                override fun resumeWith(result: Result<Boolean>) {
+                    if (result.getOrNull() == true) {
+                        viewLifecycleOwner.lifecycleScope.launch { viewModel.reload() }
+                    }
+                }
+            },
+            requireContext()
+        )
+        startActivity(action.intent)
+        return true
     }
 
     private fun getSubtitle(files: List<FileItem>): String {

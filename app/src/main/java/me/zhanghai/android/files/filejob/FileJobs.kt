@@ -286,6 +286,29 @@ private fun FileJob.throwIfInterrupted() {
 private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes: Int): ScanInfo {
     val scanInfo = ScanInfo()
     for (source in sources) {
+        // Matriarch: an archive that asks for a password is retried once it is given.
+        while (true) {
+            try {
+                scanTree(source!!, scanInfo, notificationTitleRes)
+                break
+            } catch (e: InterruptedIOException) {
+                throw e
+            } catch (e: IOException) {
+                val action = generateSequence<Throwable>(e) { it.cause }
+                    .filterIsInstance<UserActionRequiredException>().firstOrNull()
+                if (action == null || !showUserAction(action)) {
+                    throw e
+                }
+            }
+        }
+    }
+    postScanNotification(scanInfo, notificationTitleRes)
+    return scanInfo
+}
+
+@Throws(IOException::class)
+private fun FileJob.scanTree(source: Path, scanInfo: ScanInfo, @PluralsRes notificationTitleRes: Int) {
+    run {
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
             @Throws(IOException::class)
             override fun preVisitDirectory(
@@ -311,8 +334,6 @@ private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes:
             }
         })
     }
-    postScanNotification(scanInfo, notificationTitleRes)
-    return scanInfo
 }
 
 @Throws(IOException::class)
