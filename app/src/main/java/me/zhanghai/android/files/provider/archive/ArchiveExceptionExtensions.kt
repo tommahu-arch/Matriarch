@@ -38,6 +38,8 @@ class ArchiveExceptionInputStream(
             super.read()
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
+        } catch (e: ArchivePasswordRequiredException) {
+            throw e.forFile(file)
         }
 
     @Throws(IOException::class)
@@ -46,6 +48,8 @@ class ArchiveExceptionInputStream(
             super.read(b)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
+        } catch (e: ArchivePasswordRequiredException) {
+            throw e.forFile(file)
         }
 
     @Throws(IOException::class)
@@ -54,6 +58,8 @@ class ArchiveExceptionInputStream(
             super.read(b, off, len)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
+        } catch (e: ArchivePasswordRequiredException) {
+            throw e.forFile(file)
         }
 
     @Throws(IOException::class)
@@ -61,6 +67,8 @@ class ArchiveExceptionInputStream(
         super.skip(n)
     } catch (e: ArchiveException) {
         throw e.toFileSystemOrInterruptedIOException(file)
+    } catch (e: ArchivePasswordRequiredException) {
+        throw e.forFile(file)
     }
 
     @Throws(IOException::class)
@@ -69,6 +77,8 @@ class ArchiveExceptionInputStream(
             super.available()
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
+        } catch (e: ArchivePasswordRequiredException) {
+            throw e.forFile(file)
         }
 
     @Throws(IOException::class)
@@ -77,6 +87,8 @@ class ArchiveExceptionInputStream(
             super.close()
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
+        } catch (e: ArchivePasswordRequiredException) {
+            throw e.forFile(file)
         }
     }
 
@@ -86,6 +98,8 @@ class ArchiveExceptionInputStream(
             super.reset()
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
+        } catch (e: ArchivePasswordRequiredException) {
+            throw e.forFile(file)
         }
     }
 }

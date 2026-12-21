@@ -84,6 +84,8 @@ internal class ArchiveFileSystem(
                 ArchiveReader.newInputStream(archiveFile, passwords, entry)
             } catch (e: ArchiveException) {
                 throw e.toFileSystemOrInterruptedIOException(file)
+            } catch (e: ArchivePasswordRequiredException) {
+                throw e.forFile(file)
             } ?: throw NoSuchFileException(file.toString())
             ArchiveExceptionInputStream(inputStream, file)
         }
@@ -138,6 +140,8 @@ internal class ArchiveFileSystem(
                 ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
             } catch (e: ArchiveException) {
                 throw e.toFileSystemOrInterruptedIOException(file)
+            } catch (e: ArchivePasswordRequiredException) {
+                throw e.forFile(file)
             }
             entries = entriesAndTree.first
             tree = entriesAndTree.second

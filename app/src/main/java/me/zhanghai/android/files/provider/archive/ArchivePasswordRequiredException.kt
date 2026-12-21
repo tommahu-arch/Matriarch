@@ -18,9 +18,13 @@ import kotlin.coroutines.resume
 
 class ArchivePasswordRequiredException(
     private val file: Path,
-    reason: String?
+    private val reason: String?
 ) :
     UserActionRequiredException(file.toString(), null, reason) {
+
+    /** The same exception for the path inside the archive file system, which the password dialog needs. */
+    fun forFile(newFile: Path): ArchivePasswordRequiredException =
+        if (newFile == file) this else ArchivePasswordRequiredException(newFile, reason).also { it.initCause(this) }
 
     override fun getUserAction(continuation: Continuation<Boolean>, context: Context): UserAction {
         return UserAction(
