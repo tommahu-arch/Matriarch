@@ -405,7 +405,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   dav4jvm, or not found) > up to date. `DependencyCheck` keeps the result in `filesDir/dependency_check.json`; at app
   start it re-checks if older than a day (`Settings.DEPENDENCY_CHECK`, default on; only library names and versions
   leave the device). The drawer icon becomes the white, rounded warning triangle (tinted like the other drawer icons) while a
-  library is vulnerable or has an unpinned update. Native components (2026-12-21: 7-Zip, rclone, libarchive; `nativeComponents` in `app/build.gradle`, group `native`, versions read from `sevenzip/SEVENZIP_VERSION` and `rclone/RCLONE_VERSION`, libarchive's hand-written) are compared with the latest GitHub release (`Dependency.githubRepo`, `DependencyChecker.lookUpGitHub`; only the repo name is sent; no OSV for them); libarchive is pinned because only the wrapper can change it. Not covered: code copied into the tree (dav4jvm sources, `libs/*.jar`), other native libraries,
+  library is vulnerable or has an unpinned update. Native components (2026-12-21: 7-Zip, rclone, libarchive; `nativeComponents` in `app/build.gradle`, group `native`, versions read from `sevenzip/SEVENZIP_VERSION` and `rclone/RCLONE_VERSION`, libarchive's hand-written) are compared with the latest GitHub release (`Dependency.githubRepo`, `DependencyChecker.lookUpGitHub`; only the repo name is sent; no OSV for them); libarchive's version is read from `libarchive/LIBARCHIVE_VERSION`. Not covered: code copied into the tree (dav4jvm sources, `libs/*.jar`), other native libraries,
   `coreLibraryDesugaring`, build plugins.
 - Storage space and shortcut appearance (owner request 2026-12-21; `storage/StorageSpace.kt`, `navigation/StorageAppearanceDialog*.kt`,
   `NavigationItems.kt`): the drawer subtitle of network storages shows free/total space. `StorageSpace.peek` never blocks: it returns the
@@ -458,6 +458,15 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   deletes the archive. The dialog remembers its choices (`Settings.CREATE_ARCHIVE_OPTIONS`, never the password). `proguard-rules.pro` keeps the
   `sevenzip` package (JNI looks up methods by name). Host unit tests need `sevenzip/build-host.sh` and the fixtures from `make-test-fixtures.sh`
   (skipped otherwise). Routing added 2026-12-21: any `name.001` (also `.zip.001`; the bridge tries the Split format first for numbered volumes, because the zip reader would take the first volume for a whole archive), Info-ZIP split zips (`name.zip` with `name.z01` beside it, `SevenZipArchiveReader.isSplitZip`), iso, cab, vhd, vhdx, msi and `.exe` (NSIS is tried first by forced format "Nsis", else the PE reader). `ArchiveReader.readEntries`: 7-Zip-first formats fall back to libarchive (iso, cab) when 7-Zip fails; everything else is libarchive first and falls back to 7-Zip when libarchive fails other than for a password or cancel. Brotli `.br`: `archiver/BrotliArchiveReader.kt` (org.brotli:dec, pure Java, one entry named without `.br`, size shown as 0; `.tar.br` is not unpacked further). Host tests cover split zip (both kinds), ISO and Brotli; NSIS, CAB and SquashFS have no fixture (no tool to make them here). Not tested on a device yet. Not done: RAR passwords and multi-volume (needs the unRAR code, whose licence forbids it), (the About screen credits 7-Zip, `about_sevenzip_title`).
+- libarchive build (owner request 2026-12-22): the Maven wrapper `me.zhanghai.android.libarchive:library` 1.1.7 (last release 2026-09-19) bundles
+  libarchive 3.8.8, while 3.8.9-3.8.11 fix many out-of-bounds and use-after-free bugs in the readers (xar, iso9660, cab, zip, tar, pax, warc,
+  cpio, uu). `libarchive/build.sh` builds the same wrapper from source (zhanghai/libarchive-android at the commit in `libarchive/WRAPPER_REF`,
+  with its other bundled libraries as that commit pins them, which are newer than 1.1.7's) with the libarchive tag in
+  `libarchive/LIBARCHIVE_VERSION` (3.8.11) into the git-ignored `libarchive/libarchive.aar`, which `app/build.gradle` uses through `files()`
+  (so run it before `assembleRelease` after a fresh checkout, like `sevenzip/build.sh`). Same Java classes (`Archive`, `ArchiveEntry`,
+  `ArchiveException`), so no app code changed. To update: change the tag, rebuild. Check after a build that archives still open (zip, tar, RAR,
+  7z fallback). The wrapper is Apache-2.0, libarchive BSD; the About licences list no longer contains the wrapper's Maven entry (the Software
+  dependencies screen has a native "libarchive" entry instead).
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

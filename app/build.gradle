@@ -230,7 +230,10 @@ dependencies {
     implementation 'io.coil-kt:coil-video'
     implementation 'me.zhanghai.android.appiconloader:appiconloader:1.5.0'
     implementation 'me.zhanghai.android.fastscroll:library:1.3.0'
-    implementation 'me.zhanghai.android.libarchive:library:1.1.7'
+    // Matriarch: the libarchive wrapper (same classes as me.zhanghai.android.libarchive:library) built by libarchive/build.sh
+    // with a newer libarchive than its latest release bundles; see libarchive/LIBARCHIVE_VERSION.
+    implementation files('../libarchive/libarchive.aar')
+    implementation 'androidx.annotation:annotation:1.11.0'
     // Matriarch: reads .br files (libarchive has no Brotli); pure Java, Apache-2.0.
     implementation 'org.brotli:dec:0.1.2'
     implementation 'me.zhanghai.android.libselinux:library:2.1.1'
@@ -262,7 +265,6 @@ dependencies {
 // (assets/dependencies.json). Versions held back on purpose are given a reason here; it is shown on the
 // screen and keeps them from raising the warning in the drawer.
 def pinnedDependencies = [
-        'native:libarchive': 'bundled in the libarchive wrapper (me.zhanghai.android.libarchive:library 1.1.7), which ships 3.8.8; a newer libarchive needs a new wrapper release or building it ourselves',
         'com.github.bitfireAT:dav4jvm': 'built from a commit on purpose: it has the fix we need but not the later commit we must avoid (see the dependencies block); release 5.0.0 changed the API, so moving to it means reworking the WebDAV provider'
 ]
 // Libraries with no release for years that are complete, not abandoned: shown as "Final release" instead of
@@ -310,8 +312,8 @@ def nativeComponents = [
          note: 'Native archive engine (7z, WIM, SquashFS, split archives...). Built by sevenzip/build.sh without its unRAR code. LGPL 2.1+. Update: change sevenzip/SEVENZIP_VERSION and rebuild.'],
         [name: 'rclone', version: file('../rclone/RCLONE_VERSION').text.trim().replaceFirst(/^v/, ''), github: 'rclone/rclone',
          note: 'Cloud storage backends as a Go library (rclone/build.sh). MIT. Update: change rclone/RCLONE_VERSION and rebuild.'],
-        [name: 'libarchive', version: '3.8.8', github: 'libarchive/libarchive',
-         note: 'C library inside me.zhanghai.android.libarchive:library 1.1.7 (zip, tar, RAR reading...). BSD. Only a new release of that wrapper updates it.'],
+        [name: 'libarchive', version: file('../libarchive/LIBARCHIVE_VERSION').text.trim().replaceFirst(/^v/, ''), github: 'libarchive/libarchive',
+         note: 'Archive reader/writer (zip, tar, RAR reading...) with the JNI wrapper of zhanghai/libarchive-android, built by libarchive/build.sh (Apache-2.0 wrapper, BSD library). Update: change libarchive/LIBARCHIVE_VERSION and rebuild.'],
 ]
 def dependencyAssetsDir = layout.buildDirectory.dir('generated/dependencyAssets')
 def generateDependencyList = tasks.register('generateDependencyList') {

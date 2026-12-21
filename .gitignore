@@ -11,3 +11,5 @@
 /rclone/build/
 /app/src/main/jniLibs/
 /sevenzip/build/
+/libarchive/build/
+/libarchive/libarchive.aar
