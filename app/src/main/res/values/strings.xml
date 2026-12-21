@@ -815,6 +815,14 @@
     <string name="storage_edit_webdav_server_add">Add</string>
 
     <string name="navigation_storage_subtitle_format">%1$s free of %2$s</string>
+    <string name="settings_drawer_swipe_hint_title">Swipe hint in the drawer</string>
+    <string name="settings_drawer_swipe_hint_summary">Shows the actions behind a storage or bookmark once each time the app starts, until you swipe one yourself</string>
+    <string name="drawer_action_remove">Remove</string>
+    <string name="drawer_action_amend">Change name and icon</string>
+    <string name="drawer_action_setup">Settings</string>
+    <string name="drawer_remove_title">Remove %1$s?</string>
+    <string name="drawer_remove_storage_message">The shortcut and its saved connection details are removed. Files on the storage are not touched.</string>
+    <string name="drawer_remove_bookmark_message">The bookmark is removed. The folder itself is not touched.</string>
     <string name="storage_appearance_title">Storage shortcut</string>
     <string name="storage_appearance_move_up">Move up</string>
     <string name="storage_appearance_move_down">Move down</string>

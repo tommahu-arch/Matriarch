@@ -34,6 +34,32 @@ abstract class NavigationItem {
 
     open fun onLongClick(listener: Listener): Boolean = false
 
+    /** A bookmark separator: drawn as a divider but still a row that can be moved. */
+    open val isSeparator: Boolean
+        get() = false
+
+    /** Whether swiping the row right shows the remove, amend and setup actions. */
+    open val isSwipeable: Boolean
+        get() = false
+
+    open val canRemove: Boolean
+        get() = false
+
+    open val hasSetup: Boolean
+        get() = false
+
+    /** Rows of the same group can be reordered among themselves by a long press and drag. */
+    open val dragGroup: Int
+        get() = DRAG_NONE
+
+    open fun onRemove(listener: Listener) {}
+
+    /** Change the name and icon. */
+    open fun onAmend(listener: Listener) {}
+
+    /** Configure the storage or the bookmark's path. */
+    open fun onSetup(listener: Listener) {}
+
     interface Listener {
         val currentPath: Path
         fun navigateTo(path: Path)
@@ -43,5 +69,12 @@ abstract class NavigationItem {
         val isSplitView: Boolean
         fun toggleSplitView()
         fun requestExit()
+        fun confirmRemove(title: String, message: String, onConfirm: () -> Unit)
+    }
+
+    companion object {
+        const val DRAG_NONE = 0
+        const val DRAG_STORAGES = 1
+        const val DRAG_BOOKMARKS = 2
     }
 }

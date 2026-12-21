@@ -32,6 +32,9 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
+import me.zhanghai.android.files.storage.Storages
+import me.zhanghai.android.files.storage.PrimaryStorageVolume
+import me.zhanghai.android.files.storage.DeviceStorage
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StorageSpace
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
@@ -53,12 +56,8 @@ val navigationItems: List<NavigationItem?>
             val bookmarkDirectoryItems = bookmarkDirectoryItems
             if (bookmarkDirectoryItems.isNotEmpty()) {
                 add(null)
-                // A separator is a null item, a divider; never two in a row.
-                for (item in bookmarkDirectoryItems) {
-                    if (item != null || lastOrNull() != null) {
-                        add(item)
-                    }
-                }
+                // A separator is a SeparatorItem, drawn as a divider but a row of its own.
+                addAll(bookmarkDirectoryItems)
             }
             if (lastOrNull() != null) {
                 add(null)
@@ -91,43 +90,52 @@ private val storageEntries: List<StorageEntry>
         return entries
     }
 
-/** Moves a storage or removable volume up (-1) or down (1) in the drawer. */
-fun moveStorageEntry(key: Long, delta: Int) {
-    val entries = storageEntries
-    val from = entries.indexOfFirst { it.key == key }
-    val to = from + delta
-    if (from < 0 || to !in entries.indices) {
-        return
-    }
-    val a = entries[from]
-    val b = entries[to]
+/**
+ * Saves the order the user dragged the drawer's rows into: the storages and SD cards (a card's
+ * place is its index in its group, the storages' relative order goes into [Settings.STORAGES]) and
+ * the bookmarks with their separators. Rows that are not shown keep their place.
+ */
+fun saveDrawerOrder(items: List<NavigationItem?>) {
+    val storageRows = items.filterNotNull().filter { it.dragGroup == NavigationItem.DRAG_STORAGES }
     val positions = mutableMapOf<Long, Int>()
-    entries.forEachIndexed { index, entry -> if (entry.isVolume) positions[entry.key] = index }
-    if (!a.isVolume && !b.isVolume) {
-        val storages = Settings.STORAGES.valueCompat.toMutableList()
-        val x = storages.indexOfFirst { it.id == a.key }
-        val y = storages.indexOfFirst { it.id == b.key }
-        if (x >= 0 && y >= 0) {
-            storages[x] = storages[y].also { storages[y] = storages[x] }
+    val storageIds = mutableListOf<Long>()
+    storageRows.forEachIndexed { index, row ->
+        if (row is StorageVolumeItem) positions[row.key] = index else storageIds += row.id
+    }
+    if (storageRows.isNotEmpty()) {
+        val storages = reorderById(Settings.STORAGES.valueCompat, storageIds) { it.id }
+        if (storages != Settings.STORAGES.valueCompat) {
             Settings.STORAGES.putValue(storages)
         }
-    } else {
-        // A volume swaps places with its neighbour; the storages keep their order.
-        if (a.isVolume) positions[a.key] = to
-        if (b.isVolume) positions[b.key] = from
+        if (positions != Settings.VOLUME_POSITIONS.valueCompat) {
+            Settings.VOLUME_POSITIONS.putValue(positions)
+        }
     }
-    if (positions != Settings.VOLUME_POSITIONS.valueCompat) {
-        Settings.VOLUME_POSITIONS.putValue(positions)
+    val bookmarkIds = items.filterNotNull().filter { it.dragGroup == NavigationItem.DRAG_BOOKMARKS }
+        .map { if (it is SeparatorItem) it.bookmarkId else it.id }
+    if (bookmarkIds.isNotEmpty()) {
+        val bookmarks = reorderById(Settings.BOOKMARK_DIRECTORIES.valueCompat, bookmarkIds) { it.id }
+        if (bookmarks != Settings.BOOKMARK_DIRECTORIES.valueCompat) {
+            Settings.BOOKMARK_DIRECTORIES.putValue(bookmarks)
+        }
     }
 }
 
+/** [list] with the entries named in [order] put in that order, the others staying where they are. */
+private fun <T> reorderById(list: List<T>, order: List<Long>, id: (T) -> Long): List<T> {
+    val byId = list.associateBy(id)
+    val wanted = order.mapNotNull { byId[it] }.iterator()
+    val named = order.toSet()
+    return list.map { if (id(it) in named && wanted.hasNext()) wanted.next() else it }
+}
+
 private fun storageAppearanceIntent(
-    key: Long, isVolume: Boolean, title: String, defaultName: String, @DrawableRes defaultIconRes: Int,
-    editIntent: Intent?
+    key: Long, title: String, defaultName: String, currentName: String?,
+    @DrawableRes defaultIconRes: Int, bookmark: BookmarkDirectory?
 ): Intent =
     StorageAppearanceDialogActivity::class.createIntent().putArgs(
         StorageAppearanceDialogFragment.Args(
-            key, isVolume, title, defaultName, defaultIconRes, editIntent
+            key, title, defaultName, currentName, defaultIconRes, bookmark
         )
     )
 
@@ -168,7 +176,8 @@ private class PathStorageItem(
         @DrawableRes
         get() = storage.iconRes
 
-    override fun getTitle(context: Context): String = storage.getName(context)
+    override fun getTitle(context: Context): String =
+        Settings.STORAGE_NAMES.valueCompat[storage.id] ?: storage.getName(context)
 
     override fun getSubtitle(context: Context): String? =
         storage.linuxPath?.let { getStorageSubtitle(it, context) }
@@ -182,15 +191,38 @@ private class PathStorageItem(
         get() = BookmarkIcons.load(application, Settings.BOOKMARK_ICONS.valueCompat[storage.id]) == null ||
             BookmarkIcons.isTinted(Settings.BOOKMARK_ICONS.valueCompat[storage.id])
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isSwipeable: Boolean
+        get() = true
+
+    override val canRemove: Boolean
+        get() = storage !is DeviceStorage
+
+    override val hasSetup: Boolean
+        get() = storage !is PrimaryStorageVolume
+
+    override val dragGroup: Int
+        get() = DRAG_STORAGES
+
+    override fun onRemove(listener: Listener) {
+        val context = application
+        listener.confirmRemove(
+            context.getString(R.string.drawer_remove_title, getTitle(context)),
+            context.getString(R.string.drawer_remove_storage_message)
+        ) { Storages.remove(storage) }
+    }
+
+    override fun onAmend(listener: Listener) {
         val context = application
         listener.launchIntent(
             storageAppearanceIntent(
-                storage.id, false, getTitle(context), storage.getDefaultName(context), iconRes,
-                storage.createEditIntent()
+                storage.id, getTitle(context), storage.getName(context),
+                Settings.STORAGE_NAMES.valueCompat[storage.id], iconRes, null
             )
         )
-        return true
+    }
+
+    override fun onSetup(listener: Listener) {
+        listener.launchIntent(storage.createEditIntent())
     }
 
     override fun getName(context: Context): String = getTitle(context)
@@ -210,7 +242,8 @@ private class IntentStorageItem(
         @DrawableRes
         get() = storage.iconRes
 
-    override fun getTitle(context: Context): String = storage.getName(context)
+    override fun getTitle(context: Context): String =
+        Settings.STORAGE_NAMES.valueCompat[storage.id] ?: storage.getName(context)
 
     override fun onClick(listener: Listener) {
         listener.launchIntent(storage.createIntent()!!)
@@ -225,15 +258,38 @@ private class IntentStorageItem(
         get() = BookmarkIcons.load(application, Settings.BOOKMARK_ICONS.valueCompat[storage.id]) == null ||
             BookmarkIcons.isTinted(Settings.BOOKMARK_ICONS.valueCompat[storage.id])
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isSwipeable: Boolean
+        get() = true
+
+    override val canRemove: Boolean
+        get() = storage !is DeviceStorage
+
+    override val hasSetup: Boolean
+        get() = storage !is PrimaryStorageVolume
+
+    override val dragGroup: Int
+        get() = DRAG_STORAGES
+
+    override fun onRemove(listener: Listener) {
+        val context = application
+        listener.confirmRemove(
+            context.getString(R.string.drawer_remove_title, getTitle(context)),
+            context.getString(R.string.drawer_remove_storage_message)
+        ) { Storages.remove(storage) }
+    }
+
+    override fun onAmend(listener: Listener) {
         val context = application
         listener.launchIntent(
             storageAppearanceIntent(
-                storage.id, false, getTitle(context), storage.getDefaultName(context), iconRes,
-                storage.createEditIntent()
+                storage.id, getTitle(context), storage.getName(context),
+                Settings.STORAGE_NAMES.valueCompat[storage.id], iconRes, null
             )
         )
-        return true
+    }
+
+    override fun onSetup(listener: Listener) {
+        listener.launchIntent(storage.createEditIntent())
     }
 }
 
@@ -266,14 +322,20 @@ private class StorageVolumeItem(
     override fun getTitle(context: Context): String =
         Settings.STORAGE_NAMES.valueCompat[key] ?: storageVolume.getDescriptionCompat(context)
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isSwipeable: Boolean
+        get() = true
+
+    override val dragGroup: Int
+        get() = DRAG_STORAGES
+
+    override fun onAmend(listener: Listener) {
         val context = application
         listener.launchIntent(
             storageAppearanceIntent(
-                key, true, getTitle(context), storageVolume.getDescriptionCompat(context), iconRes, null
+                key, getTitle(context), storageVolume.getDescriptionCompat(context),
+                Settings.STORAGE_NAMES.valueCompat[key], iconRes, null
             )
         )
-        return true
     }
 
     override fun getSubtitle(context: Context): String? =
@@ -428,12 +490,33 @@ internal fun getExternalStorageDirectory(relativePath: String): String =
     @Suppress("DEPRECATION")
     Environment.getExternalStoragePublicDirectory(relativePath).path
 
-private val bookmarkDirectoryItems: List<NavigationItem?>
+private val bookmarkDirectoryItems: List<NavigationItem>
     @Size(min = 0)
     get() = Settings.BOOKMARK_DIRECTORIES.valueCompat.map {
-        if (it.isSeparator) null
+        if (it.isSeparator) SeparatorItem(it)
         else BookmarkDirectoryItem(it.copy(path = ScreenshotDirectory.resolve(it.path)))
     }
+
+private class SeparatorItem(private val bookmarkDirectory: BookmarkDirectory) : NavigationItem() {
+    override val id: Long
+        get() = bookmarkDirectory.id
+
+    override val iconRes: Int?
+        get() = null
+
+    override val isSeparator: Boolean
+        get() = true
+
+    override val dragGroup: Int
+        get() = DRAG_BOOKMARKS
+
+    val bookmarkId: Long
+        get() = bookmarkDirectory.id
+
+    override fun getTitle(context: Context): String = ""
+
+    override fun onClick(listener: Listener) {}
+}
 
 private class BookmarkDirectoryItem(
     private val bookmarkDirectory: BookmarkDirectory
@@ -460,12 +543,43 @@ private class BookmarkDirectoryItem(
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override val isSwipeable: Boolean
+        get() = true
+
+    override val canRemove: Boolean
+        get() = true
+
+    override val hasSetup: Boolean
+        get() = true
+
+    override val dragGroup: Int
+        get() = DRAG_BOOKMARKS
+
+    override fun onRemove(listener: Listener) {
+        val context = application
+        listener.confirmRemove(
+            context.getString(R.string.drawer_remove_title, getTitle(context)),
+            context.getString(R.string.drawer_remove_bookmark_message)
+        ) { BookmarkDirectories.remove(bookmarkDirectory) }
+    }
+
+    override fun onAmend(listener: Listener) {
+        val context = application
+        // The stored bookmark, not the copy with the screenshot folder resolved.
+        val stored = Settings.BOOKMARK_DIRECTORIES.valueCompat
+            .firstOrNull { it.id == bookmarkDirectory.id } ?: bookmarkDirectory
+        listener.launchIntent(
+            storageAppearanceIntent(
+                stored.id, getTitle(context), stored.defaultName, stored.customName, iconRes, stored
+            )
+        )
+    }
+
+    override fun onSetup(listener: Listener) {
         listener.launchIntent(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
-                .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))
+                .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory, true))
         )
-        return true
     }
 }
 

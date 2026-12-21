@@ -17,11 +17,21 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.valueCompat
 
 class NavigationFragment : Fragment(), NavigationItem.Listener {
     private lateinit var binding: NavigationFragmentBinding
 
     private lateinit var adapter: NavigationListAdapter
+
+    private lateinit var swipeHelper: DrawerSwipeHelper
+
+    private var swipeHintScheduled = false
+
+    companion object {
+        // Per process: the hint shows once each time the app starts.
+        private var swipeHintDone = false
+    }
 
     lateinit var listener: Listener
 
@@ -44,6 +54,16 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         adapter = NavigationListAdapter(this, context)
         binding.recyclerView.adapter = adapter
+        swipeHelper = DrawerSwipeHelper(binding.recyclerView) {
+            // The user found the swipe: the hint has done its job.
+            if (Settings.DRAWER_SWIPE_HINT.valueCompat) {
+                Settings.DRAWER_SWIPE_HINT.putValue(false)
+            }
+        }
+        adapter.swipeHelper = swipeHelper
+        androidx.recyclerview.widget.ItemTouchHelper(
+            DrawerReorderCallback(adapter, swipeHelper) { saveDrawerOrder(it) }
+        ).attachToRecyclerView(binding.recyclerView)
 
         val viewLifecycleOwner = viewLifecycleOwner
         NavigationItemListLiveData.observe(viewLifecycleOwner) { onNavigationItemsChanged(it) }
@@ -55,6 +75,47 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
 
     private fun onNavigationItemsChanged(navigationItems: List<NavigationItem?>) {
         adapter.replace(navigationItems)
+        scheduleSwipeHint()
+    }
+
+    /**
+     * Once per app start, while the hint is on: when the drawer shows, the first row that has
+     * actions slides open and shut. The drawer may be closed when the list first loads, so this
+     * looks again every half second until the drawer is on screen.
+     */
+    private fun scheduleSwipeHint() {
+        if (swipeHintDone || swipeHintScheduled || !Settings.DRAWER_SWIPE_HINT.valueCompat) {
+            return
+        }
+        swipeHintScheduled = true
+        val check = object : Runnable {
+            override fun run() {
+                val view = view ?: return
+                if (!Settings.DRAWER_SWIPE_HINT.valueCompat) {
+                    swipeHintScheduled = false
+                    return
+                }
+                val location = IntArray(2)
+                binding.recyclerView.getLocationOnScreen(location)
+                val onScreen = binding.recyclerView.isShown && location[0] >= -2 &&
+                    binding.recyclerView.width > 0
+                val position = adapter.list.indexOfFirst { it?.isSwipeable == true }
+                val holder = if (position >= 0) {
+                    binding.recyclerView.findViewHolderForAdapterPosition(position)
+                        as? NavigationListAdapter.ItemHolder
+                } else {
+                    null
+                }
+                if (onScreen && holder != null) {
+                    swipeHintDone = true
+                    swipeHintScheduled = false
+                    swipeHelper.peek(holder)
+                } else {
+                    view.postDelayed(this, 500)
+                }
+            }
+        }
+        binding.root.postDelayed(check, 500)
     }
 
     private fun onCurrentPathChanged(path: Path) {
@@ -89,6 +150,17 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
 
     override fun requestExit() {
         ExitHelper.confirm(requireActivity())
+    }
+
+    override fun confirmRemove(title: String, message: String, onConfirm: () -> Unit) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(me.zhanghai.android.files.R.string.drawer_action_remove) { _, _ ->
+                onConfirm()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     interface Listener {

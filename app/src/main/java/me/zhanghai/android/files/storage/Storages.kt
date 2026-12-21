@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.storage
 
+import me.zhanghai.android.files.security.SftpPassphrases
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.removeFirst
 import me.zhanghai.android.files.util.valueCompat
@@ -35,8 +36,16 @@ object Storages {
     }
 
     fun remove(storage: Storage) {
+        if (storage is SftpServer) {
+            SftpPassphrases.setAsking(storage.id, false)
+        }
         val bookmarkDirectories = Settings.STORAGES.valueCompat.toMutableList()
             .apply { removeFirst { it.id == storage.id } }
         Settings.STORAGES.putValue(bookmarkDirectories)
+        // What the drawer remembered about this shortcut: its icon and the name given there.
+        me.zhanghai.android.files.navigation.BookmarkDirectories.setIcon(storage.id, null)
+        if (storage.id in Settings.STORAGE_NAMES.valueCompat) {
+            Settings.STORAGE_NAMES.putValue(Settings.STORAGE_NAMES.valueCompat - storage.id)
+        }
     }
 }

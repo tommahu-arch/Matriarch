@@ -68,12 +68,21 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
                 binding.pathLayout.setEndIconOnClickListener { onEditPath() }
                 binding.pathEdit.doAfterTextChanged { binding.pathLayout.error = null }
                 updateIcon()
+                if (args.pathOnly) {
+                    // Opened from the drawer's gear: only the folder is configured here.
+                    binding.nameLayout.visibility = android.view.View.GONE
+                    binding.iconLayout.visibility = android.view.View.GONE
+                }
                 binding.iconLayout.setOnClickListener { pickIconLauncher.launchSafe(Unit, this@EditBookmarkDirectoryDialogFragment) }
                 setView(binding.root)
             }
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.cancel() }
-            .setNeutralButton(R.string.remove) { _, _ -> remove() }
+            .apply {
+                if (!args.pathOnly) {
+                    setNeutralButton(R.string.remove) { _, _ -> remove() }
+                }
+            }
             .create()
             .apply {
                 window!!.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
@@ -133,8 +142,12 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
     }
 
     private fun save() {
-        val customName = binding.nameEdit.text.toString()
-            .takeIf { it.isNotEmpty() && it != binding.nameLayout.placeholderText }
+        val customName = if (args.pathOnly) {
+            args.bookmarkDirectory.customName
+        } else {
+            binding.nameEdit.text.toString()
+                .takeIf { it.isNotEmpty() && it != binding.nameLayout.placeholderText }
+        }
         val text = binding.pathEdit.text.toString().trim()
         val path = text.toPathOrNull()
         if (text.isEmpty() || path == null) {
@@ -164,7 +177,11 @@ class EditBookmarkDirectoryDialogFragment : AppCompatDialogFragment() {
     }
 
     @Parcelize
-    class Args(val bookmarkDirectory: BookmarkDirectory) : ParcelableArgs
+    class Args(
+        val bookmarkDirectory: BookmarkDirectory,
+        /** Only the path can be changed (the drawer's gear); name and icon have their own dialog. */
+        val pathOnly: Boolean = false
+    ) : ParcelableArgs
 
     @Parcelize
     private class State(var icon: String?) : ParcelableState

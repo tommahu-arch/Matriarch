@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
+import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.Px
 import androidx.annotation.StyleRes
@@ -147,6 +148,11 @@ class NavigationListAdapter(
         )
     }
 
+    /** Set by the fragment; closes an open row when a tap lands on it, resets rows when bound. */
+    var swipeHelper: DrawerSwipeHelper? = null
+
+    fun itemAt(position: Int): NavigationItem? = list.getOrNull(position)
+
     fun notifyCheckedChanged() {
         notifyItemRangeChanged(0, itemCount, PAYLOAD_CHECKED_CHANGED)
     }
@@ -158,7 +164,8 @@ class NavigationListAdapter(
         getItem(position)?.id ?: list.subList(0, position).count { it == null }.toLong()
 
     override fun getItemViewType(position: Int): Int {
-        val viewType = if (getItem(position) != null) ViewType.ITEM else ViewType.DIVIDER
+        val item = getItem(position)
+        val viewType = if (item != null && !item.isSeparator) ViewType.ITEM else ViewType.DIVIDER
         return viewType.ordinal
     }
 
@@ -241,8 +248,15 @@ class NavigationListAdapter(
                 if (payloads.isNotEmpty()) {
                     return
                 }
-                binding.itemLayout.setOnClickListener { item.onClick(listener) }
-                binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
+                val itemHolder = holder as ItemHolder
+                binding.itemLayout.setOnClickListener {
+                    // A tap on an open row only closes it.
+                    if (swipeHelper?.closeIfOpen() != true) item.onClick(listener)
+                }
+                // A long press starts dragging the row (DrawerReorderCallback), so no listener here.
+                binding.itemLayout.setOnLongClickListener(null)
+                binding.itemLayout.isLongClickable = false
+                bindActions(itemHolder, item)
                 binding.iconImage.imageTintList =
                     if (item.isIconTinted) viewAttributes.itemIconTint else null
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
@@ -253,7 +267,54 @@ class NavigationListAdapter(
         }
     }
 
+    private fun bindActions(holder: ItemHolder, item: NavigationItem) {
+        val binding = holder.binding
+        val density = binding.root.resources.displayMetrics.density
+        holder.isSwipeable = item.isSwipeable
+        binding.removeButton.visibility = if (item.canRemove) View.VISIBLE else View.GONE
+        binding.setupButton.visibility = if (item.hasSetup) View.VISIBLE else View.GONE
+        binding.amendButton.visibility = View.VISIBLE
+        val buttons = listOf(binding.removeButton, binding.amendButton, binding.setupButton)
+            .count { it.visibility == View.VISIBLE }
+        holder.revealWidth = if (item.isSwipeable) {
+            (buttons * BUTTON_WIDTH_DP * density).toInt() +
+                binding.root.resources.getDimensionPixelSize(R.dimen.drawer_actions_start_padding)
+        } else {
+            0
+        }
+        binding.removeButton.setOnClickListener {
+            swipeHelper?.close(true)
+            item.onRemove(listener)
+        }
+        binding.amendButton.setOnClickListener {
+            swipeHelper?.close(true)
+            item.onAmend(listener)
+        }
+        binding.setupButton.setOnClickListener {
+            swipeHelper?.close(true)
+            item.onSetup(listener)
+        }
+        swipeHelper?.reset(holder)
+        // The same three actions for TalkBack, which has no swipe to the side.
+        holder.accessibilityActionIds.forEach {
+            androidx.core.view.ViewCompat.removeAccessibilityAction(binding.itemLayout, it)
+        }
+        holder.accessibilityActionIds.clear()
+        if (item.isSwipeable) {
+            val context = binding.root.context
+            fun add(label: Int, action: () -> Unit) {
+                holder.accessibilityActionIds += androidx.core.view.ViewCompat.addAccessibilityAction(
+                    binding.itemLayout, context.getString(label)
+                ) { _, _ -> action(); true }
+            }
+            if (item.canRemove) add(R.string.drawer_action_remove) { item.onRemove(listener) }
+            add(R.string.drawer_action_amend) { item.onAmend(listener) }
+            if (item.hasSetup) add(R.string.drawer_action_setup) { item.onSetup(listener) }
+        }
+    }
+
     companion object {
+        private const val BUTTON_WIDTH_DP = 48f
         private val PAYLOAD_CHECKED_CHANGED = Any()
 
         private const val BODY_TEXT_SIZE_SP = 14f
@@ -282,9 +343,12 @@ class NavigationListAdapter(
         DIVIDER
     }
 
-    private class ItemHolder(val binding: NavigationItemBinding) : RecyclerView.ViewHolder(
-        binding.root
-    )
+    class ItemHolder(val binding: NavigationItemBinding) : RecyclerView.ViewHolder(binding.root) {
+        var isSwipeable = false
+        /** Width of the visible action buttons, how far the row slides when opened. */
+        var revealWidth = 0
+        val accessibilityActionIds = mutableListOf<Int>()
+    }
 
     private class DividerHolder(
         val binding: NavigationDividerItemBinding

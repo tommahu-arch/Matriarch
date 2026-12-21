@@ -8,7 +8,6 @@ package me.zhanghai.android.files.navigation
 
 import android.app.Dialog
 import android.content.DialogInterface
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDialogFragment
@@ -28,13 +27,12 @@ import me.zhanghai.android.files.util.launchSafe
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.setTextWithSelection
-import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 
 /**
- * What a long press on a storage in the drawer opens (owner request 2026-12-21): the icon for every
- * storage, the name for removable storage (a server or device storage is renamed in its own
- * settings, reached from here), and the place in the drawer's list.
+ * The pencil on a drawer row (owner request 2026-12-21): the label and icon of a storage, an SD
+ * card or a bookmark. Storages and cards keep the label in [Settings.STORAGE_NAMES] (it wins over
+ * the name from the storage's own settings), a bookmark in its own custom name.
  */
 class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
     private val pickIconLauncher =
@@ -43,7 +41,6 @@ class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
     private val args by args<Args>()
 
     private var icon: String? = null
-    private var nameCleared = false
 
     private lateinit var binding: StorageAppearanceDialogBinding
 
@@ -52,7 +49,6 @@ class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
 
         val state = savedInstanceState?.getState<State>()
         icon = if (state != null) state.icon else Settings.BOOKMARK_ICONS.valueCompat[args.key]
-        nameCleared = state?.nameCleared ?: false
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
@@ -60,26 +56,17 @@ class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
             .setTitle(args.title)
             .apply {
                 binding = StorageAppearanceDialogBinding.inflate(context.layoutInflater)
-                if (args.isVolume) {
-                    binding.nameLayout.placeholderText = args.defaultName
-                    if (savedInstanceState == null) {
-                        binding.nameEdit.setTextWithSelection(
-                            Settings.STORAGE_NAMES.valueCompat[args.key] ?: ""
-                        )
-                    }
-                } else {
-                    binding.nameLayout.visibility = android.view.View.GONE
+                binding.nameLayout.placeholderText = args.defaultName
+                if (savedInstanceState == null) {
+                    binding.nameEdit.setTextWithSelection(args.currentName ?: "")
                 }
                 updateIcon()
                 binding.iconLayout.setOnClickListener {
                     pickIconLauncher.launchSafe(Unit, this@StorageAppearanceDialogFragment)
                 }
-                binding.moveUpButton.setOnClickListener { moveStorageEntry(args.key, -1) }
-                binding.moveDownButton.setOnClickListener { moveStorageEntry(args.key, 1) }
                 binding.resetButton.setOnClickListener {
                     discardIfNew(icon)
                     icon = null
-                    nameCleared = true
                     binding.nameEdit.setText("")
                     updateIcon()
                 }
@@ -87,21 +74,12 @@ class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
             }
             .setPositiveButton(android.R.string.ok) { _, _ -> save() }
             .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.cancel() }
-            .apply {
-                args.editIntent?.let {
-                    setNeutralButton(R.string.storage_appearance_edit_settings) { _, _ ->
-                        discardIfNew(icon)
-                        requireContext().startActivitySafe(it)
-                        finish()
-                    }
-                }
-            }
             .create()
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putState(State(icon, nameCleared))
+        outState.putState(State(icon))
     }
 
     private fun onPickIconResult(result: String?) {
@@ -133,11 +111,16 @@ class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
         if (icon != Settings.BOOKMARK_ICONS.valueCompat[args.key]) {
             BookmarkDirectories.setIcon(args.key, icon)
         }
-        if (args.isVolume) {
-            val name = binding.nameEdit.text.toString().trim()
+        val name = binding.nameEdit.text.toString().trim()
+            .takeIf { it.isNotEmpty() && it != args.defaultName }
+        val bookmark = args.bookmark
+        if (bookmark != null) {
+            if (name != bookmark.customName) {
+                BookmarkDirectories.replace(bookmark.copy(customName = name))
+            }
+        } else {
             val names = Settings.STORAGE_NAMES.valueCompat.toMutableMap()
-            if (name.isEmpty() || name == args.defaultName) names.remove(args.key)
-            else names[args.key] = name
+            if (name == null) names.remove(args.key) else names[args.key] = name
             if (names != Settings.STORAGE_NAMES.valueCompat) {
                 Settings.STORAGE_NAMES.putValue(names)
             }
@@ -154,16 +137,17 @@ class StorageAppearanceDialogFragment : AppCompatDialogFragment() {
 
     @Parcelize
     class Args(
-        /** [me.zhanghai.android.files.storage.Storage.id] or the key of a removable volume. */
+        /** The storage's id, the removable volume's key or the bookmark's id. */
         val key: Long,
-        val isVolume: Boolean,
         val title: String,
+        /** What the row is called without a label of ours. */
         val defaultName: String,
+        val currentName: String?,
         val defaultIconRes: Int,
-        /** Opens the storage's own settings, null for removable storage. */
-        val editIntent: Intent?
+        /** Set for a bookmark, whose name is part of it. */
+        val bookmark: BookmarkDirectory?
     ) : ParcelableArgs
 
     @Parcelize
-    private class State(var icon: String?, var nameCleared: Boolean) : ParcelableState
+    private class State(var icon: String?) : ParcelableState
 }

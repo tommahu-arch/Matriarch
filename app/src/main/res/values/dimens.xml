@@ -53,4 +53,6 @@
     <!-- Reduce fast scroll thumb touch target size because we have the popup menu beside it. -->
     <dimen name="afs_min_touch_target_size">24dp</dimen>
     <dimen name="delete_dialog_row_height">36dp</dimen>
+    <!-- Keeps the drawer's action buttons off the edge where the back gesture is. -->
+    <dimen name="drawer_actions_start_padding">20dp</dimen>
 </resources>

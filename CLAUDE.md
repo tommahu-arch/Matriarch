@@ -419,6 +419,20 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   move up/down. SD cards are movable: `Settings.VOLUME_POSITIONS` holds each volume's absolute index among the drawer's storages
   (`storageEntries`, `moveStorageEntry`); moving two storages past each other swaps them in `Settings.STORAGES`. Tested on the
   SM-X946B (pCloud, SFTP, SMB, Drive, SD card). Not covered: hiding an SD card, free space for FTP.
+- Drawer rows (owner request 2026-12-21, replaces the long-press dialog; `navigation/DrawerSwipeHelper.kt`, `DrawerReorderCallback.kt`,
+  `NavigationListAdapter.kt`, `StorageAppearanceDialog*.kt`): swipe a storage, SD card or bookmark right and its actions slide in from the
+  left (`navigation_item.xml`: `actionsLayout` moves with the row, so no opaque backing is needed): remove (trash, `NavigationItem.canRemove`;
+  not for internal storage, root, SD cards; asks first through `Listener.confirmRemove`), amend (pencil: label and icon,
+  `StorageAppearanceDialogFragment`; storages and SD cards keep the label in `Settings.STORAGE_NAMES`, which wins over the storage's own
+  name, a bookmark in its own custom name; icon in `Settings.BOOKMARK_ICONS`) and setup (gear, `hasSetup`: the storage's own edit screen,
+  or a bookmark's path through `EditBookmarkDirectoryDialogFragment.Args.pathOnly`). Swipe left stays the drawer's. The swipe is our own
+  `OnItemTouchListener` (not ItemTouchHelper, which dismisses rows); the buttons start 20 dp in (`drawer_actions_start_padding`) because the
+  system back gesture ate taps at the screen edge. TalkBack gets the same actions as custom actions. A long press drags a row within its group
+  (`NavigationItem.dragGroup`: storages with SD cards, or bookmarks with their separators, which are real rows now, `SeparatorItem`, so two in
+  a row both show); `saveDrawerOrder` writes `Settings.STORAGES`, `Settings.VOLUME_POSITIONS` (a card's index in its group) and
+  `Settings.BOOKMARK_DIRECTORIES`. Peek hint: `Settings.DRAWER_SWIPE_HINT` (default on, Settings > Interface): once per app start the first
+  swipeable row slides open and shut when the drawer is on screen; the user's first real swipe turns the setting off. Tested on the
+  SM-X946B by adb gestures and by the owner. Bookmark separators are still removed in Settings > Bookmarks.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed
