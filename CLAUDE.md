@@ -377,7 +377,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   Remove leaves the section in the config). Duplicate copies the section under a new name (`RcloneConfig.duplicate`); "Sign in with another
   account" (only offered for remotes with a `token`) leaves the `token` out and starts `RcloneWizardActivity` in reconnect mode
   (`EXTRA_RECONNECT_NAME`: `config/update` with `config_refresh_token=true`, the same as `rclone config reconnect`; the copy is deleted again if
-  the sign-in fails). The second-account sign-in is NOT tested (needs a second account). Findings, Google Drive, SM-X946B, 2026-12-21: a 3 GB
+  the sign-in fails). The second-account sign-in is NOT tested (needs a second account). Each remote of an OAuth type (`OAUTH_TYPES` in the dialog) has a "Sign in again" button (2026-12-21, for a remote imported without its token) that starts the same reconnect flow on the remote itself; not tested on a device. Findings, Google Drive, SM-X946B, 2026-12-21: a 3 GB
   upload completes intact with the default chunk size (25 and 44 MB/s in two runs: Drive's speed varies a lot, so one run proves little), download
   37 MB/s. One upload with `chunk_size = 128M` in the remote's section stalled at ~2.4 GB with no error; killing the app then left a file
   on Drive that was exactly the first 2,457,527,805 bytes of the source (hash found by hashing every prefix), i.e. rclone commits what it has

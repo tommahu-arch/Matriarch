@@ -54,11 +54,13 @@ class AddRcloneRemoteDialogFragment : AppCompatDialogFragment() {
                 val view = super.getView(position, convertView, parent)
                 val remote = getItem(position)!!
                 val nameText = view.findViewById<TextView>(R.id.nameText)
+                val signInButton = view.findViewById<ImageButton>(R.id.signInButton)
                 val editConfigButton = view.findViewById<ImageButton>(R.id.editConfigButton)
                 val duplicateButton = view.findViewById<ImageButton>(R.id.duplicateButton)
                 val deleteButton = view.findViewById<ImageButton>(R.id.deleteButton)
                 if (remote === newRow) {
                     nameText.setText(R.string.rclone_wizard_new_remote)
+                    signInButton.visibility = View.GONE
                     editConfigButton.visibility = View.GONE
                     duplicateButton.visibility = View.GONE
                     deleteButton.visibility = View.GONE
@@ -69,6 +71,8 @@ class AddRcloneRemoteDialogFragment : AppCompatDialogFragment() {
                         if (remote.type.isNotEmpty()) append(" (${remote.type})")
                         if (used) append(" · ").append(getString(R.string.rclone_remote_in_use))
                     }
+                    signInButton.visibility = if (remote.type in OAUTH_TYPES) View.VISIBLE else View.GONE
+                    signInButton.setOnClickListener { signIn(remote) }
                     editConfigButton.visibility = View.VISIBLE
                     duplicateButton.visibility = View.VISIBLE
                     editConfigButton.setOnClickListener { editConfig(remote) }
@@ -127,6 +131,20 @@ class AddRcloneRemoteDialogFragment : AppCompatDialogFragment() {
 
     private fun add(remote: RcloneConfig.Remote) {
         Storages.addOrReplace(RcloneRemote(null, null, remote.name, ""))
+        finish()
+    }
+
+    /**
+     * Signs in again in the browser (rclone's `config reconnect`): for a remote imported without its token, or whose
+     * token is no longer accepted.
+     */
+    private fun signIn(remote: RcloneConfig.Remote) {
+        startActivitySafe(
+            CredentialGate.protect(
+                RcloneWizardActivity::class.createIntent()
+                    .putExtra(RcloneWizardActivity.EXTRA_RECONNECT_NAME, remote.name)
+            )
+        )
         finish()
     }
 
@@ -262,5 +280,13 @@ class AddRcloneRemoteDialogFragment : AppCompatDialogFragment() {
         super.onCancel(dialog)
 
         finish()
+    }
+
+    private companion object {
+        /** Backends that sign in through the browser. */
+        val OAUTH_TYPES = setOf(
+            "drive", "dropbox", "onedrive", "box", "pcloud", "googlephotos", "gcs", "yandex", "hidrive",
+            "jottacloud", "mailru", "pikpak", "premiumizeme", "putio", "sharefile", "zoho"
+        )
     }
 }

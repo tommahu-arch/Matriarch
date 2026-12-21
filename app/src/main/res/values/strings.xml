@@ -111,6 +111,7 @@
     <string name="exit_anyway">Exit anyway</string>
     <string name="rclone_wizard_yes">Yes</string>
     <string name="rclone_wizard_no">No</string>
+    <string name="rclone_remote_sign_in">Sign in again</string>
     <string name="rclone_remote_duplicate">Duplicate</string>
     <string name="rclone_remote_duplicate_title_format">Duplicate %1$s</string>
     <string name="rclone_remote_duplicate_name">Name of the copy</string>

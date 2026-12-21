@@ -25,6 +25,14 @@
         android:textAppearance="?textAppearanceBodyLarge" />
 
     <ImageButton
+        android:id="@+id/signInButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rclone_remote_sign_in"
+        android:src="@drawable/refresh_icon_control_normal_24dp" />
+
+    <ImageButton
         android:id="@+id/editConfigButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
