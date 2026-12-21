@@ -27,6 +27,10 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.storage.Storages
+import me.zhanghai.android.files.storage.RcloneRemote
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.app.AppActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -366,6 +370,10 @@ class RcloneWizardActivity : AppActivity() {
                 }
                 // A server that is running keeps the old sign-in of a remote that signed in again.
                 RcloneServers.stopAll()
+                // The remote gets its drawer entry unless it already has one (signing in again keeps it).
+                if (Settings.STORAGES.valueCompat.filterIsInstance<RcloneRemote>().none { it.remoteName == name }) {
+                    Storages.addOrReplace(RcloneRemote(null, null, name, ""))
+                }
                 runOnUiThread {
                     isWorking = false
                     Toast.makeText(
