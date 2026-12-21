@@ -98,8 +98,29 @@
     <string name="rclone_wizard_done_format">Remote %1$s created</string>
     <string name="rclone_wizard_failed_format">Could not create the remote: %1$s</string>
     <string name="rclone_wizard_question_error_format">%1$s\n\n%2$s</string>
+    <string name="navigation_exit">Exit</string>
+    <string name="exit_title">Exit Matriarch?</string>
+    <string name="exit_message">This closes all windows and stops the background services (rclone, FTP and SFTP servers).</string>
+    <plurals name="exit_running_jobs_format">
+        <item quantity="one">%d file operation is still running and will be stopped. A copy to remote storage may be left incomplete.</item>
+        <item quantity="other">%d file operations are still running and will be stopped. Copies to remote storage may be left incomplete.</item>
+    </plurals>
+    <string name="exit_confirm">Exit</string>
+    <string name="exit_anyway">Exit anyway</string>
     <string name="rclone_wizard_yes">Yes</string>
     <string name="rclone_wizard_no">No</string>
+    <string name="rclone_remote_duplicate">Duplicate</string>
+    <string name="rclone_remote_duplicate_title_format">Duplicate %1$s</string>
+    <string name="rclone_remote_duplicate_name">Name of the copy</string>
+    <string name="rclone_remote_duplicate_signin">Sign in with another account</string>
+    <string name="rclone_remote_duplicate_signin_hint">Without it the copy uses the same account, for another folder or other options.</string>
+    <string name="rclone_remote_name_invalid">Use letters, digits and . _ - + only</string>
+    <string name="rclone_remote_name_taken">There is already a remote with this name</string>
+    <string name="rclone_remote_in_use">in use</string>
+    <string name="rclone_remote_delete_title_format">Delete %1$s?</string>
+    <string name="rclone_remote_delete_message">This removes the remote and its sign-in from the rclone configuration. Nothing is deleted in the cloud.</string>
+    <string name="rclone_remote_delete_in_use_format">%2$s uses this remote and will be removed too.\n\n%1$s</string>
+    <string name="storage_edit_rclone_config">Edit configuration</string>
     <string name="notification_channel_rclone_name">Rclone</string>
     <string name="notification_channel_rclone_description">Shown while rclone serves a remote to the file manager</string>
     <string name="rclone_service_title">Rclone</string>
@@ -176,6 +197,8 @@
         <item quantity="other">Moving %1$,d files to “%2$s”</item>
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
+    <string name="file_job_transfer_speed_notification_format">%1$s/s now · %2$s/s avg</string>
+    <string name="file_job_transfer_speed_average_notification_format">%1$s/s avg</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="one">Preparing to delete %1$,d file</item>
@@ -1122,6 +1145,19 @@
     <string name="checksum_verify_summary_format">%1$,d OK · %2$,d failed · %3$,d missing · %4$,d unreadable</string>
     <string name="checksum_verify_malformed_format">%1$,d lines in the checksum file could not be understood</string>
     <string name="checksum_verify_empty">The checksum file contains no entries</string>
+    <string name="checksum_verify_button">Verify</string>
+    <string name="checksum_verify_stop">Stop</string>
+    <plurals name="checksum_verify_listed_format">
+        <item quantity="one">%1$,d file listed</item>
+        <item quantity="other">%1$,d files listed</item>
+    </plurals>
+    <string name="checksum_verify_copy_hash">Copy hash</string>
+    <string name="checksum_verify_check_one">Verify this file</string>
+    <string name="checksum_verify_row_running">Checking…</string>
+    <string name="checksum_verify_row_match">Matches</string>
+    <string name="checksum_verify_row_differs_format">Differs, computed:\n%1$s</string>
+    <string name="checksum_verify_row_missing">File missing</string>
+    <string name="checksum_verify_row_error_format">Error: %1$s</string>
     <string name="checksum_verify_failed_prefix">FAILED</string>
     <string name="checksum_verify_missing_prefix">MISSING</string>
     <string name="checksum_verify_error_prefix">ERROR</string>

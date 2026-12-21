@@ -87,6 +87,10 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         listener.toggleSplitView()
     }
 
+    override fun requestExit() {
+        ExitHelper.confirm(requireActivity())
+    }
+
     interface Listener {
         val currentPath: Path
         fun navigateTo(path: Path)

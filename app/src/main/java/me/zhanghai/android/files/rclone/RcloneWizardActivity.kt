@@ -64,6 +64,18 @@ class RcloneWizardActivity : AppActivity() {
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         content = findViewById(R.id.content)
         RcloneServers.hold()
+        val reconnectName = intent.getStringExtra(EXTRA_RECONNECT_NAME)
+        if (reconnectName != null) {
+            // An existing remote signs in again (a copy made for another account, or a lost token).
+            runFlow(
+                reconnectName, "config/update",
+                JSONObject().put("name", reconnectName)
+                    .put("parameters", JSONObject().put("config_refresh_token", "true"))
+                    .put("opt", JSONObject().put("nonInteractive", true).put("obscure", true)),
+                deleteOnFailure = intent.getBooleanExtra(EXTRA_DELETE_ON_FAILURE, false)
+            )
+            return
+        }
         Thread {
             try {
                 val array = Rclone.call("config/providers").getJSONArray("providers")
@@ -314,10 +326,16 @@ class RcloneWizardActivity : AppActivity() {
             return
         }
         val type = provider!!.getString("Name")
-        runCreate(name, type, parameters)
+        runFlow(
+            name, "config/create",
+            JSONObject().put("name", name).put("type", type).put("parameters", parameters)
+                .put("opt", JSONObject().put("nonInteractive", true).put("obscure", true)),
+            deleteOnFailure = true
+        )
     }
 
-    private fun runCreate(name: String, type: String, parameters: JSONObject) {
+    /** Runs [method] and answers the questions it returns until rclone is done. */
+    private fun runFlow(name: String, method: String, params: JSONObject, deleteOnFailure: Boolean) {
         isWorking = true
         content.removeAllViews()
         statusText = TextView(this).apply {
@@ -327,9 +345,7 @@ class RcloneWizardActivity : AppActivity() {
         content.addView(statusText)
         Thread {
             try {
-                var answer = callWatchingSignIn("config/create", JSONObject()
-                    .put("name", name).put("type", type).put("parameters", parameters)
-                    .put("opt", JSONObject().put("nonInteractive", true).put("obscure", true)))
+                var answer = callWatchingSignIn(method, params)
                 while (answer.optString("State").isNotEmpty()) {
                     val result = askQuestion(
                         answer.optJSONObject("Option"), answer.optString("Error")
@@ -343,6 +359,8 @@ class RcloneWizardActivity : AppActivity() {
                 if (answer.optString("Error").isNotEmpty()) {
                     throw IOException(answer.getString("Error"))
                 }
+                // A server that is running keeps the old sign-in of a remote that signed in again.
+                RcloneServers.stopAll()
                 runOnUiThread {
                     isWorking = false
                     Toast.makeText(
@@ -352,7 +370,9 @@ class RcloneWizardActivity : AppActivity() {
                 }
             } catch (e: IOException) {
                 // A half-made remote (e.g. a cancelled sign-in) is removed again.
-                try { Rclone.call("config/delete", JSONObject().put("name", name)) } catch (_: IOException) {}
+                if (deleteOnFailure) {
+                    try { Rclone.call("config/delete", JSONObject().put("name", name)) } catch (_: IOException) {}
+                }
                 runOnUiThread {
                     isWorking = false
                     fail(e)
@@ -494,6 +514,11 @@ class RcloneWizardActivity : AppActivity() {
         }
         latch.await()
         return result
+    }
+
+    companion object {
+        const val EXTRA_RECONNECT_NAME = "me.zhanghai.android.files.rclone.extra.RECONNECT_NAME"
+        const val EXTRA_DELETE_ON_FAILURE = "me.zhanghai.android.files.rclone.extra.DELETE_ON_FAILURE"
     }
 
     private fun fail(e: IOException) {

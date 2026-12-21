@@ -10,8 +10,8 @@ Modified since December 2026:
 - Its own application ID (`io.matriarch.files`), name and icon, so it installs beside Material Files.
 - Firebase Analytics and Crashlytics removed.
 - Rclone remotes in Add storage: rclone runs as a library and serves the remote as WebDAV on localhost, which the
-  built-in WebDAV client reads (set up remotes with the in-app wizard, edit or import an `rclone.conf`; arm64 only).
-  Rclone is MIT licensed.
+  built-in WebDAV client reads (set up remotes with the in-app wizard, edit or import an `rclone.conf`; duplicate,
+  edit and delete remotes from the Add storage list; arm64 only). Rclone is MIT licensed.
 - Material 3 is the only style, with an accent colour you choose (default `#6BA57E`) or the system colours. The
   accent colour needs Android 12; older versions get the default Material 3 colours.
 - The Screenshots bookmark finds the folder the device really uses (Samsung: `DCIM/Screenshots`).
@@ -19,9 +19,11 @@ Modified since December 2026:
 - New drawer icons for the root directory, internal storage and screenshots.
 - Checksums: big files are no longer hashed automatically (limit in settings, default 128 MB) and each algorithm can
   be calculated on its own; a save button writes a `.sha256`-style file next to the file; "Generate checksum" in the
-  selection menu covers files and folders; tapping a checksum file verifies it (with every file's name, a tick and its
-  checksum). Also CRC32C, Adler-32, XXH64, SHA-224/384, SHA3-256/512, BLAKE2b and BLAKE3; Settings > Checksum algorithms
+  selection menu covers files and folders; tapping a checksum file lists its entries and a Verify button checks them on demand (all of them, or each file on its own, with a button
+  to copy each hash). Also CRC32C, Adler-32, XXH64, SHA-224/384, SHA3-256/512, BLAKE2b and BLAKE3; Settings > Checksum algorithms
   chooses which ones are shown and offered for generating (verifying always knows all of them).
+- An Exit item in the drawer, and a confirmation when the back gesture would close the app.
+- The notification of a copy, move or archive job shows the current and the average transfer speed.
 - Secondary text (dates and the like) is faded a quarter of the way from the text colour to the background, in the light and the dark theme.
 - The date format dialog previews the current date and time as you type.
 - Settings > Colors: the theme color, and replacements for the background, panels, highlight, primary, text, secondary text and folder colours generated from it, separately for the dark and the light theme.

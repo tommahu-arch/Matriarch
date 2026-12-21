@@ -19,136 +19,191 @@ import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
 
+/**
+ * Reads a checksum file and lists its entries without hashing anything; [verify] then checks the
+ * entries the user chose, all of them or one, when the user asks for it.
+ */
 class ChecksumVerifyViewModel(private val checksumFile: Path) : ViewModel() {
     val algorithm: ChecksumInfo.Algorithm? =
         ChecksumFiles.algorithmOf(checksumFile.fileName.toString())
 
-    private val _state = MutableLiveData<State>(State.Preparing)
-    val state: LiveData<State>
-        get() = _state
+    class Row(val entry: ChecksumFiles.Entry, val path: Path?) {
+        @Volatile
+        var status: Status = Status.Pending
 
-    private val future: Future<*> =
-        (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit { verify() }
+        @Volatile
+        var checked: Boolean = true
+    }
 
-    private fun verify() {
+    sealed class Status {
+        object Pending : Status()
+        object Running : Status()
+        class Ok(val actual: String) : Status()
+        class Differs(val actual: String) : Status()
+        object Missing : Status()
+        class Error(val message: String) : Status()
+    }
+
+    sealed class LoadState {
+        object Loading : LoadState()
+        class Ready(val malformedLineCount: Int) : LoadState()
+        class Failed(val throwable: Throwable) : LoadState()
+    }
+
+    class Progress(
+        val currentName: String,
+        val fileIndex: Int,
+        val fileCount: Int,
+        val doneSize: Long,
+        val totalSize: Long
+    )
+
+    private val _loadState = MutableLiveData<LoadState>(LoadState.Loading)
+    val loadState: LiveData<LoadState>
+        get() = _loadState
+
+    /** The same list is posted again whenever a status changes. */
+    private val _rows = MutableLiveData<List<Row>>(emptyList())
+    val rows: LiveData<List<Row>>
+        get() = _rows
+
+    private val _running = MutableLiveData(false)
+    val running: LiveData<Boolean>
+        get() = _running
+
+    private val _progress = MutableLiveData<Progress?>(null)
+    val progress: LiveData<Progress?>
+        get() = _progress
+
+    private val executor = AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService
+
+    private val loadFuture: Future<*> = executor.submit { load() }
+
+    private var verifyFuture: Future<*>? = null
+
+    private fun load() {
         try {
             val algorithm = algorithm!!
             val text = checksumFile.newInputStream().use { it.readBytes().toString(Charsets.UTF_8) }
             val parsed = ChecksumFiles.parse(text, algorithm)
             val baseDirectory = checksumFile.parent
-            // Look every file up first so that progress can be measured in bytes.
-            val items = parsed.entries.map { entry ->
+            val list = parsed.entries.map { entry ->
                 val path = try {
                     baseDirectory.resolve(entry.path)
                 } catch (e: Exception) {
                     null
                 }
-                var size = 0L
-                var problem: Throwable? = null
-                var missing = false
-                if (path == null) {
-                    problem = IllegalArgumentException(entry.path)
-                } else {
-                    try {
-                        val attributes = path.readAttributes(BasicFileAttributes::class.java)
-                        if (attributes.isRegularFile) {
-                            size = attributes.size()
-                        } else {
-                            problem = IllegalArgumentException("Not a regular file")
-                        }
-                    } catch (e: NoSuchFileException) {
-                        missing = true
-                    } catch (e: InterruptedIOException) {
-                        throw e
-                    } catch (e: Exception) {
-                        problem = e
-                    }
-                }
-                Item(entry, path, size, missing, problem)
+                Row(entry, path)
             }
-            val totalSize = items.sumOf { it.size }
-            var doneSize = 0L
-            var lastPostMillis = 0L
-            val ok = mutableListOf<Pair<String, String>>()
-            val failed = mutableListOf<String>()
-            val missing = mutableListOf<String>()
-            val errors = mutableListOf<String>()
-            items.forEachIndexed { index, item ->
-                val name = item.entry.path
-                when {
-                    item.missing -> missing += name
-                    item.problem != null -> errors += "$name: ${item.problem}"
-                    else -> {
-                        try {
-                            val actual = item.path!!.computeChecksums(listOf(algorithm)) {
-                                doneSize += it
-                                val now = SystemClock.elapsedRealtime()
-                                if (now - lastPostMillis > 100) {
-                                    lastPostMillis = now
-                                    _state.postValue(
-                                        State.Running(name, index + 1, items.size, doneSize, totalSize)
-                                    )
-                                }
-                            }.getValue(algorithm)
-                            if (actual.equals(item.entry.hash, true)) {
-                                ok += name to actual
-                            } else {
-                                failed += name
-                            }
-                        } catch (e: InterruptedIOException) {
-                            throw e
-                        } catch (e: Exception) {
-                            errors += "$name: $e"
-                        }
-                    }
-                }
-            }
-            _state.postValue(
-                State.Done(ok, failed, missing, errors, parsed.malformedLineCount)
-            )
+            _rows.postValue(list)
+            _loadState.postValue(LoadState.Ready(parsed.malformedLineCount))
         } catch (e: InterruptedIOException) {
             // Cancelled.
         } catch (e: Exception) {
-            _state.postValue(State.Failed(e))
+            _loadState.postValue(LoadState.Failed(e))
+        }
+    }
+
+    /** Checks [indices] of the list, one after the other; call on the main thread. */
+    fun verify(indices: List<Int>) {
+        if (_running.value == true || indices.isEmpty()) {
+            return
+        }
+        val list = _rows.value!!
+        _running.value = true
+        verifyFuture = executor.submit {
+            try {
+                doVerify(list, indices.filter { it in list.indices })
+            } finally {
+                _progress.postValue(null)
+                _running.postValue(false)
+            }
+        }
+    }
+
+    fun stop() {
+        verifyFuture?.cancel(true)
+    }
+
+    private fun doVerify(list: List<Row>, indices: List<Int>) {
+        val algorithm = algorithm!!
+        val selected = indices.map { list[it] }
+        selected.forEach { it.status = Status.Pending }
+        _rows.postValue(list)
+        try {
+            // Look every file up first so that progress can be measured in bytes.
+            val sizes = selected.map { row ->
+                val path = row.path
+                if (path == null) {
+                    row.status = Status.Error(row.entry.path)
+                    return@map 0L
+                }
+                try {
+                    val attributes = path.readAttributes(BasicFileAttributes::class.java)
+                    if (attributes.isRegularFile) {
+                        attributes.size()
+                    } else {
+                        row.status = Status.Error("Not a regular file")
+                        0L
+                    }
+                } catch (e: NoSuchFileException) {
+                    row.status = Status.Missing
+                    0L
+                } catch (e: InterruptedIOException) {
+                    throw e
+                } catch (e: Exception) {
+                    row.status = Status.Error(e.toString())
+                    0L
+                }
+            }
+            _rows.postValue(list)
+            val totalSize = sizes.sum()
+            var doneSize = 0L
+            var lastPostMillis = 0L
+            selected.forEachIndexed { index, row ->
+                if (row.status != Status.Pending) {
+                    return@forEachIndexed
+                }
+                val name = row.entry.path
+                row.status = Status.Running
+                _rows.postValue(list)
+                try {
+                    val actual = row.path!!.computeChecksums(listOf(algorithm)) {
+                        doneSize += it
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - lastPostMillis > 100) {
+                            lastPostMillis = now
+                            _progress.postValue(
+                                Progress(name, index + 1, selected.size, doneSize, totalSize)
+                            )
+                        }
+                    }.getValue(algorithm)
+                    row.status = if (actual.equals(row.entry.hash, true)) {
+                        Status.Ok(actual)
+                    } else {
+                        Status.Differs(actual)
+                    }
+                } catch (e: InterruptedIOException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (Thread.currentThread().isInterrupted) {
+                        throw InterruptedIOException()
+                    }
+                    row.status = Status.Error(e.toString())
+                }
+                _rows.postValue(list)
+            }
+        } catch (e: InterruptedIOException) {
+            // Stopped: what was not checked yet goes back to waiting.
+            selected.forEach {
+                if (it.status == Status.Running) it.status = Status.Pending
+            }
+            _rows.postValue(list)
         }
     }
 
     override fun onCleared() {
-        future.cancel(true)
-    }
-
-    private class Item(
-        val entry: ChecksumFiles.Entry,
-        val path: Path?,
-        val size: Long,
-        val missing: Boolean,
-        val problem: Throwable?
-    )
-
-    sealed class State {
-        object Preparing : State()
-
-        class Running(
-            val currentName: String,
-            val fileIndex: Int,
-            val fileCount: Int,
-            val doneSize: Long,
-            val totalSize: Long
-        ) : State()
-
-        class Done(
-            val ok: List<Pair<String, String>>,
-            val failed: List<String>,
-            val missing: List<String>,
-            val errors: List<String>,
-            val malformedLineCount: Int
-        ) : State() {
-            val okCount: Int
-                get() = ok.size
-            val totalCount: Int
-                get() = ok.size + failed.size + missing.size + errors.size
-        }
-
-        class Failed(val throwable: Throwable) : State()
+        loadFuture.cancel(true)
+        verifyFuture?.cancel(true)
     }
 }

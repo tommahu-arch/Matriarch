@@ -14,7 +14,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.EditRcloneRemoteDialogBinding
+import me.zhanghai.android.files.rclone.RcloneConfigEditorActivity
 import me.zhanghai.android.files.rclone.RcloneServers
+import me.zhanghai.android.files.security.CredentialGate
+import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.finish
@@ -38,6 +42,16 @@ class EditRcloneRemoteDialogFragment : AppCompatDialogFragment() {
                     binding.pathEdit.setTextWithSelection(remote.remotePath)
                 }
                 binding.remoteText.text = remote.remoteName
+                binding.editConfigButton.setOnClickListener {
+                    // The editor opens at this remote's section.
+                    startActivitySafe(
+                        CredentialGate.protect(
+                            RcloneConfigEditorActivity::class.createIntent()
+                                .putExtra(RcloneConfigEditorActivity.EXTRA_REMOTE, remote.remoteName)
+                        )
+                    )
+                    finish()
+                }
                 setView(binding.root)
             }
             .setPositiveButton(android.R.string.ok) { _, _ -> save() }

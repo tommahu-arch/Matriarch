@@ -93,6 +93,57 @@ object RcloneConfig {
 
     fun exists(name: String): Boolean = readRemotes().any { it.name == name }
 
+    /** The same rule as the wizard: what rclone accepts as a remote name, minus spaces. */
+    fun isValidName(name: String): Boolean =
+        name.isNotEmpty() && !name.startsWith("-") && name.all { it.isLetterOrDigit() || it in "._-+" }
+
+    /** [base] if free, else [base] with -2, -3... */
+    fun uniqueName(base: String): String {
+        val taken = readRemotes().map { it.name }.toSet()
+        if (base !in taken) {
+            return base
+        }
+        var n = 2
+        while ("$base-$n" in taken) {
+            n++
+        }
+        return "$base-$n"
+    }
+
+    /** Whether the remote has stored a sign-in (an OAuth `token`). */
+    fun hasToken(name: String): Boolean =
+        parseSections(readText())[name]?.lineSequence()
+            ?.any { it.substringBefore('=').trim() == "token" && it.contains('=') } ?: false
+
+    /** Removes the remote and with it its tokens and passwords. */
+    fun delete(name: String) {
+        val sections = LinkedHashMap(parseSections(readText()))
+        if (sections.remove(name) == null) {
+            return
+        }
+        writeText(sections.values.joinToString("\n") { it.trimEnd() + "\n" })
+    }
+
+    /**
+     * Copies the remote [name] as [newName]. With [withoutToken] the sign-in is left out, so that
+     * the copy has to be signed in again (for another account); otherwise it shares the account.
+     */
+    fun duplicate(name: String, newName: String, withoutToken: Boolean) {
+        val sections = LinkedHashMap(parseSections(readText()))
+        val block = sections[name] ?: throw IOException("No remote called $name")
+        if (newName in sections) {
+            throw IOException("There is already a remote called $newName")
+        }
+        val copy = block.lines().filterNot {
+            withoutToken && it.contains('=') && it.substringBefore('=').trim() == "token"
+        }.let {
+            // The header is the first line.
+            listOf("[$newName]") + it.drop(1)
+        }.joinToString("\n")
+        sections[newName] = copy
+        writeText(sections.values.joinToString("\n") { it.trimEnd() + "\n" })
+    }
+
     /** Adds the remotes of [text] to the config, replacing those of the same name. */
     fun import(text: String): Int {
         if (text.contains(ENCRYPTED_MARKER)) {

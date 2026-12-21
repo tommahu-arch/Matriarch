@@ -107,6 +107,7 @@ import me.zhanghai.android.files.terminal.Terminal
 import me.zhanghai.android.files.theme.custom.CustomColors
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
+import me.zhanghai.android.files.navigation.ExitHelper
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.OverlayToolbarActionMode
@@ -317,6 +318,20 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.ADD_BUTTON_POSITION.observe(viewLifecycleOwner) { AddButtonStyle.apply(binding.addButton) }
 
         val viewLifecycleOwner = viewLifecycleOwner
+        // Registered first, so it only gets the back press when nothing else wants it: at the
+        // top of the first pane, outside a picker, a back press asks before closing the app.
+        addOnBackPressedCallback(
+            object : OnBackPressedCallback(!isSecondary) {
+                override fun handleOnBackPressed() {
+                    ExitHelper.confirm(requireActivity())
+                }
+            }
+                .also { callback ->
+                    viewModel.pickOptionsLiveData.observe(viewLifecycleOwner) {
+                        callback.isEnabled = it == null && !isSecondary
+                    }
+                }
+        )
         addOnBackPressedCallback(
             object : OnBackPressedCallback(false) {
                 override fun handleOnBackPressed() {

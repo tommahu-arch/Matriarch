@@ -42,5 +42,6 @@ abstract class NavigationItem {
         fun closeNavigationDrawer()
         val isSplitView: Boolean
         fun toggleSplitView()
+        fun requestExit()
     }
 }

@@ -361,7 +361,7 @@ private val trashItem: NavigationItem
     )
 
 private val menuItems: List<NavigationItem>
-    @Size(4)
+    @Size(5)
     get() = listOf(
         IntentMenuItem(
             R.drawable.shared_directory_icon_white_24dp, R.string.navigation_file_servers,
@@ -375,8 +375,19 @@ private val menuItems: List<NavigationItem>
         IntentMenuItem(
             R.drawable.about_icon_white_24dp, R.string.navigation_about,
             AboutActivity::class.createIntent()
-        )
+        ),
+        ExitMenuItem()
     )
+
+private class ExitMenuItem : MenuItem(R.drawable.exit_icon_white_24dp, R.string.navigation_exit) {
+    override val id: Long
+        get() = R.string.navigation_exit.toLong()
+
+    override fun onClick(listener: Listener) {
+        listener.closeNavigationDrawer()
+        listener.requestExit()
+    }
+}
 
 /** Becomes a (white, like the others) warning triangle when the last check found an update or a vulnerability. */
 private class DependenciesMenuItem : MenuItem(

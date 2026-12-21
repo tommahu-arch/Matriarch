@@ -52,12 +52,32 @@ class RcloneConfigEditorActivity : AppActivity() {
         savedText = RcloneConfig.readText()
         if (savedInstanceState == null) {
             configEdit.setText(savedText)
+            intent.getStringExtra(EXTRA_REMOTE)?.let { showRemote(it) }
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 confirmLeave()
             }
         })
+    }
+
+    /** Puts the cursor on the header of the remote and scrolls it into view. */
+    private fun showRemote(name: String) {
+        val index = savedText.indexOf("[$name]")
+        if (index < 0) {
+            return
+        }
+        configEdit.setSelection(index)
+        configEdit.post {
+            val layout = configEdit.layout ?: return@post
+            val top = layout.getLineTop(layout.getLineForOffset(index))
+            findViewById<androidx.core.widget.NestedScrollView>(R.id.scrollView)
+                .scrollTo(0, top)
+        }
+    }
+
+    companion object {
+        const val EXTRA_REMOTE = "me.zhanghai.android.files.rclone.extra.REMOTE"
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

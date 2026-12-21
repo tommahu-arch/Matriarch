@@ -10,37 +10,47 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="?dialogPreferredPadding"
-    android:paddingEnd="?dialogPreferredPadding"
     android:paddingTop="@dimen/abc_dialog_title_divider_material">
 
-    <TextView
-        android:id="@+id/statusText"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?textAppearanceBodyLarge" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="?dialogPreferredPadding"
+        android:paddingEnd="?dialogPreferredPadding">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/verifyButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/checksum_verify_button" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:textAppearance="?textAppearanceBodyMedium" />
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:indeterminate="true" />
+        android:layout_marginStart="?dialogPreferredPadding"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="?dialogPreferredPadding"
+        android:indeterminate="true"
+        android:visibility="gone" />
 
-    <androidx.core.widget.NestedScrollView
+    <ListView
+        android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:scrollbars="vertical"
-        android:scrollIndicators="top|bottom">
-
-        <TextView
-            android:id="@+id/detailText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textAppearance="?textAppearanceBodySmall"
-            android:textIsSelectable="true" />
-    </androidx.core.widget.NestedScrollView>
+        android:layout_marginTop="8dp"
+        android:divider="@null"
+        android:scrollIndicators="top|bottom" />
 </LinearLayout>

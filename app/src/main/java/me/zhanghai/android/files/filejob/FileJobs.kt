@@ -10,6 +10,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.annotation.AnyRes
 import androidx.annotation.PluralsRes
@@ -387,7 +388,7 @@ private fun FileJob.postTransferSizeNotification(
         max = maxLong.toInt()
         progress = progressLong.toInt()
     }
-    postNotification(title, text, null, null, max, progress, false, true)
+    postNotification(title, text, transferInfo.speedText(service), null, max, progress, false, true)
 }
 
 private fun FileJob.postTransferCountNotification(
@@ -480,6 +481,49 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
         } else {
             false
         }
+    }
+
+    private val startMillis = SystemClock.elapsedRealtime()
+
+    /** (time, transferred size) at recent notifications, for the current speed. */
+    private val samples = ArrayDeque<Pair<Long, Long>>()
+
+    /**
+     * "35.2 MB/s now · 31.4 MB/s avg": the speed over the last few seconds and over the whole job,
+     * measured in the bytes the job reports as moved, so it is the same for every kind of storage.
+     * Null for the first second or so.
+     */
+    fun speedText(service: android.content.Context): String? {
+        val now = SystemClock.elapsedRealtime()
+        val bytes = transferredSize
+        samples.addLast(now to bytes)
+        while (samples.size > 1 && now - samples.first().first > SPEED_WINDOW_MILLIS) {
+            samples.removeFirst()
+        }
+        val elapsed = now - startMillis
+        if (elapsed < MIN_SPEED_MILLIS || bytes <= 0) {
+            return null
+        }
+        val average = bytes * 1000 / elapsed
+        val oldest = samples.first()
+        val windowMillis = now - oldest.first
+        val averageString = average.asFileSize().formatHumanReadable(service)
+        return if (windowMillis >= MIN_SPEED_MILLIS) {
+            val current = (bytes - oldest.second) * 1000 / windowMillis
+            service.getString(
+                R.string.file_job_transfer_speed_notification_format,
+                current.asFileSize().formatHumanReadable(service), averageString
+            )
+        } else {
+            service.getString(
+                R.string.file_job_transfer_speed_average_notification_format, averageString
+            )
+        }
+    }
+
+    companion object {
+        private const val SPEED_WINDOW_MILLIS = 5000L
+        private const val MIN_SPEED_MILLIS = 1000L
     }
 }
 
