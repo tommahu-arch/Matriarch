@@ -78,11 +78,13 @@ class ExtensionFileIconDrawable(
         matrix.postTranslate(left, top)
         strokePaint.strokeWidth = STROKE_WIDTH * scale
         drawShape(canvas, PAGE_PATH, pagePaint)
-        if (!isPlain) {
-            drawShape(canvas, CAPSULE_PATH, capsulePaint)
-        }
         drawShape(canvas, FOLD_PATH, foldPaint)
-        drawShape(canvas, if (isPlain) PLAIN_OUTLINE_PATH else OUTLINE_PATH, strokePaint)
+        drawShape(canvas, OUTLINE_PATH, strokePaint)
+        if (!isPlain) {
+            // On top of the page's border, which it covers where they cross.
+            drawShape(canvas, CAPSULE_PATH, capsulePaint)
+            drawShape(canvas, CAPSULE_PATH, strokePaint)
+        }
         val label = label ?: return
         textPaint.textSize = REFERENCE_TEXT_SIZE
         val referenceWidth = textPaint.measureText(label)
@@ -124,7 +126,7 @@ class ExtensionFileIconDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        const val MAX_LENGTH = 6
+        const val MAX_LENGTH = 8
 
         /** The extension of a file name, or an empty string (no dot, or only a leading one, as in ".bashrc"). */
         fun extensionOf(fileName: String): String {
@@ -132,24 +134,21 @@ class ExtensionFileIconDrawable(
             return if (dot > 0 && dot < fileName.length - 1) fileName.substring(dot + 1) else ""
         }
 
-        // Dimensions are in the units of the vector drawable's viewport (756 x 968), see art/matriarch_file_icon.svg.
+        // Dimensions are in the units of the vector drawable's viewport (756 x 968), see art/matriarch_file_icon.svg. The
+        // capsule is wider than the page: it reaches 130 units beyond each side, which the square icon has room for.
         private const val VIEWPORT_WIDTH = 756f
         private const val VIEWPORT_HEIGHT = 968f
         private val PAGE_PATH = PathParser.createPathFromPathData(
             "M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z"
         )
         private val CAPSULE_PATH = PathParser.createPathFromPathData(
-            "M6.5,547H630A76,148 0 0 1 630,843H6.5Z"
+            "M-53.5,545H809.5A70,70 0 0 1 879.5,615V775A70,70 0 0 1 809.5,845H-53.5A70,70 0 0 1 -123.5,775V615A70,70 0 0 1 -53.5,545Z"
         )
         private val FOLD_PATH = PathParser.createPathFromPathData(
             "M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5V181L574,6.5Z"
         )
-        // Page outline, the fold's edge and the capsule's outline (open at the left, where it joins the page's border).
+        // Page outline and the fold's edge; the capsule has its own outline, drawn over the page's border.
         private val OUTLINE_PATH = PathParser.createPathFromPathData(
-            "M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z" +
-                "M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5M6.5,547H630A76,148 0 0 1 630,843H6.5"
-        )
-        private val PLAIN_OUTLINE_PATH = PathParser.createPathFromPathData(
             "M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z" +
                 "M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5"
         )
@@ -166,10 +165,10 @@ class ExtensionFileIconDrawable(
             return Color.HSVToColor(hsv)
         }
         private const val CAPSULE_CENTER_Y = 695f
-        // Middle of the inside of the capsule, which is open at the left (the page's edge) and rounded at the right.
-        private const val TEXT_CENTER_X = 348f
-        private const val TEXT_AREA_WIDTH = 617f
-        private const val TEXT_MAX_CAP_HEIGHT = 150f
+        // Middle of the inside of the capsule, which is centred on the page.
+        private const val TEXT_CENTER_X = 378f
+        private const val TEXT_AREA_WIDTH = 900f
+        private const val TEXT_MAX_CAP_HEIGHT = 165f
 
         private const val SIZE = 48
         private const val PAGE_HEIGHT_FRACTION = 44f / 48f
