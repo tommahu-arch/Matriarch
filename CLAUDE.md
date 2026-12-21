@@ -179,23 +179,66 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - minSdk is 24 (raised from 23 on 2026-12-19) because mina-core 2.1.4+, which fixes its critical vulnerabilities, needs API 24.
 - Credential security (owner request 2026-12-19; `security/`): the stored servers (`Settings.STORAGES`: passwords, private
   keys, passphrases, pCloud tokens) are one value encrypted with an AES-256-GCM key in the Android Keystore
-  (`SecretBox`, `enc1:` prefix; a value without the prefix is read as the old plain Base64 and rewritten encrypted) and
+  (`SecretBox`; see "Master key" below; a value without a prefix is read as the old plain Base64 and rewritten encrypted) and
   live in their own settings file `<applicationId>_preferences_secure.xml` (`Settings.SECURE_FILE_SUFFIX`), excluded
   from backups by `res/xml/backup_rules.xml` and `data_extraction_rules.xml` (the file name is hardcoded there).
   `migrateStoragesToSecureFile` moves the old default-file value at every start (an older build would see no
-  servers after that). Settings > "Require fingerprint" (`CredentialGate`, BiometricPrompt, weak biometrics or screen
-  lock, 5 minutes sliding): the clients call `Authenticator.ensureAccess` before every use of a connection (also pooled
+  servers after that). Settings > "Require fingerprint" (`CredentialGate`, default ON where the phone has a screen lock or
+  fingerprint; strong biometrics, plus the screen lock from Android 11; once per app start, no timer): the clients call `Authenticator.ensureAccess` before every use of a connection (also pooled
   ones; WebDAV and pCloud ask per request through their authenticators), which calls `ensureUnlocked()` on the
   background thread and asks through
   `UserPrompt` and the transparent `PromptActivity` (needs the app in the foreground, one question at a time);
   `createEditIntent()` of the server types goes through `CredentialGate.protect`; turning the setting on or off needs the
-  fingerprint. It is a software gate: root can still read the file's keys from the process. SFTP: "ask for the
+  fingerprint. Root can still read the master key from the process's memory once unlocked. SFTP: "ask for the
   passphrase each time" (`SftpPassphrases`, ids in `Settings.SFTP_ASK_PASSPHRASE`; the passphrase is not stored, kept in
   memory 30 minutes). SFTP host keys (`provider/sftp/client/HostKeyStore.kt`, `filesDir/ssh_known_hosts.json`): trust on
   first use with a SHA-256 fingerprint prompt, a changed key is refused unless trusted after a warning. The built-in FTP
   server's password (`Settings.FTP_SERVER_PASSWORD`, `EncryptedStringSettingLiveData`, `PasswordPreference`) is encrypted
   with the same key but stays in the default file; if it cannot be decrypted a random value is used, never an empty
   password. Not covered: FTP/FTPS certificates, no screen to list or forget known SSH hosts.
+- Master key (owner request 2026-12-21, 0.0.58; `security/MasterKey.kt`, `SecretBox.kt`, `SecretMigration.kt`): the owner pointed out that the
+  fingerprint released no key. Now everything secret is encrypted (`enc2:`) under one random 32-byte master key kept in
+  `filesDir/master_key` (excluded from backups), wrapped either `auth:` by a hardware Keystore key
+  (`matriarch_master_auth_key`: user authentication required for every use, `setUserAuthenticationParameters(0, strong
+  biometric | device credential)` from API 30, per-operation fingerprint before; not invalidated by new enrolments) or
+  `plain:` by the old no-auth key (`matriarch_storage_key`, "Require fingerprint" off or no screen lock). The prompt is a
+  `BiometricPrompt` with a `CryptoObject` (`CredentialGate.authenticate`): it unwraps the master key into memory once per
+  process start (or, the first time, wraps it). Turning the setting off or on only rewraps the master key; the data stays.
+  First start of 0.0.58: a plain master key is made silently and `SecretMigration` rewrites every `enc1:` value (the two
+  settings files, SFTP host keys, `rclone_config_key`); the first fingerprint then wraps it with the hardware key and
+  deletes the old key if nothing is left under it. Locked (auth-wrapped, not unwrapped): `SecretBox` throws
+  `CredentialsLockedException`; `FileListActivity` restores and shows nothing until the prompt (cancel = closes);
+  encrypted `SettingLiveData`s refuse writes while locked (else the shown defaults would overwrite the stored value) and
+  reload when `MasterKey` unlocks; `SftpHostKeys` never regenerates keys because of a lock; the SFTP server asks first.
+  Not covered: a locked app cannot start the FTP server with its password (a random one is used). If the screen lock is
+  removed Android deletes the hardware key and the secrets are lost (re-enter the servers). Not tested on API < 30.
+- Rclone config encryption (0.0.58; `rclone/RcloneConfigCrypto.kt`, `RcloneConfigKey.kt`): `rclone.conf` is stored in
+  rclone's own encrypted format (header, then base64 of nonce(24) + XSalsa20-Poly1305 secretbox, key = SHA-256 of
+  "[password][rclone-config]", BouncyCastle) with a random password in `filesDir/rclone_config_key` (SecretBox-encrypted).
+  rclone is unlocked after the library loads with the rc call `config/unlock` (an env variable set after the process
+  started does not reach Go: tried first, gave "Failed to read line: EOF") after `options/set AskPassword=false`, so rclone
+  saves refreshed tokens encrypted. `RcloneConfig.protectFile` (at app start and before loading) encrypts an old plain file,
+  overwrites it with zeros and swaps; an interrupted run is finished at the next start. All reads/writes of the editor,
+  import, duplicate and delete go through `readText`/`writeEncrypted`. The editor and wizard use `FLAG_SECURE`; the editor's
+  subtitle says whether the file is stored encrypted. Unit tests (`RcloneConfigCryptoTest`) use a file made by rclone's
+  own `config.Encrypt` (`app/src/test/resources/rclone/sample.enc`, password `p4ss-W0rd_test`) and a Kotlin-made file was
+  decrypted by rclone's Go code. Wipes (zeroing, then delete) are best effort on flash storage.
+- pCloud temp files and two phases (0.0.58; `provider/pcloud/PCloudTempFiles.kt`, `provider/common/DeferredUploadProgress.kt`,
+  `TransferPhase.kt`): writes to pCloud go to `noBackupFilesDir/pcloud-upload/` (not the cache, which Android may empty),
+  are zeroed and deleted on success, failure and cancel, and the folder (and the old `cache/pcloud-upload*`) is swept at app
+  start. A cancelled or failed copy does not upload (`checkMayUpload`: interrupted thread or aborted `DeferredUploadProgress`
+  throws `InterruptedIOException`). The job total counts cache and upload as halves (`DeferredUploadProgress`, upload bytes
+  counted by `ProgressRequestBody`, every 250 ms); the notification shows "Phase 1: Caching" and "Phase 2: Copying" each from
+  0 to 100% with its own speed (`TransferPhase` thread-local, `TransferInfo.onPhase`; the old 563 MB/s figure was the write
+  to the temp file). Not done (planned phase 2): a journal to resume an interrupted upload (pCloud has `upload_create/
+  upload_write/upload_save`), a prompt at launch, `checksumfile` verification, purging truncated files on other remotes.
+  Local safe copies: `provider/linux/PartFileJournal.kt` records each `.matriarch-<hex>.part` path in
+  `noBackupFilesDir/active_part_files` before creating it and removes it when done; the start-up sweep wipes what is listed
+  (only names of that pattern). Copies run in the root process are not recorded.
+- File job pause and notifications (0.0.58; `FileJob.setPaused`/`waitWhilePaused`, `pausePoint` in `FileJobs.kt`): jobs with byte progress
+  have Pause/Resume next to Cancel (`FileJobReceiver`); the thread holds at its next progress report (200 ms), paused time is
+  left out of the speeds. A long pause in the middle of a remote upload can drop the connection. Exit cancels all notifications
+  and the start-up removes leftover `file_job` channel notifications (a killed process cannot).
 - Updated 2026-12-19 and still to be tested on a device (owner deferred): SMBJ 0.15.0 (anonymous/guest SMB login was
   broken in 0.12-0.14, issue 792; if it fails again go back to 0.11.5 and add it to `pinnedDependencies`) and libsu 6.0.0
   (root mode, `LibSuFileServiceLauncher`). LicensesDialog 2.2.0 and the dependency icon were tested.

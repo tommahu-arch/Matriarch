@@ -9,8 +9,12 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="io.matriarch.files_preferences_secure.xml" />
+        <exclude domain="file" path="rclone_config_key" />
+        <exclude domain="file" path="master_key" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="io.matriarch.files_preferences_secure.xml" />
+        <exclude domain="file" path="rclone_config_key" />
+        <exclude domain="file" path="master_key" />
     </device-transfer>
 </data-extraction-rules>

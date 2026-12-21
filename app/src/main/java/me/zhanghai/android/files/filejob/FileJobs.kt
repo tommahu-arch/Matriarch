@@ -49,6 +49,7 @@ import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
 import me.zhanghai.android.files.fileproperties.checksum.computeChecksums
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.provider.common.TransferPhase
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
@@ -134,7 +135,7 @@ private fun FileJob.postNotification(
     val notification = fileJobNotificationTemplate.createBuilder(service).apply {
         setContentTitle(title)
         setContentText(text)
-        setSubText(subText)
+        setSubText(if (isPaused) getString(R.string.file_job_paused) else subText)
         setContentInfo(info)
         setProgress(max, progress, indeterminate)
         // TODO
@@ -145,6 +146,19 @@ private fun FileJob.postNotification(
                 service, id + 1, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            // Jobs that report progress can be paused; the others only cancelled.
+            if (max > 0 || progress > 0) {
+                val pause = !isPaused
+                val pauseIntent = PendingIntent.getBroadcast(
+                    service, id + 2, FileJobReceiver.createPauseIntent(id, pause),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                addAction(
+                    if (pause) R.drawable.pause_icon_white_24dp else R.drawable.play_icon_white_24dp,
+                    getString(if (pause) R.string.file_job_pause else R.string.file_job_resume),
+                    pauseIntent
+                )
+            }
             addAction(
                 R.drawable.close_icon_white_24dp, getString(android.R.string.cancel), pendingIntent
             )
@@ -154,6 +168,23 @@ private fun FileJob.postNotification(
 }
 
 private const val PROGRESS_INTERVAL_MILLIS = 200L
+
+/**
+ * Called at every progress report: while the job is paused this shows the paused notification and
+ * holds the job's thread, and afterwards the time spent paused is left out of the speeds.
+ */
+@Throws(InterruptedIOException::class)
+private fun FileJob.pausePoint(transferInfo: TransferInfo, post: () -> Unit) {
+    val pausedMillis = waitWhilePaused {
+        transferInfo.resetThrottle()
+        post()
+    }
+    if (pausedMillis > 0) {
+        transferInfo.excludePause(pausedMillis)
+        transferInfo.resetThrottle()
+        post()
+    }
+}
 
 private const val NOTIFICATION_INTERVAL_MILLIS = 500L
 
@@ -351,7 +382,7 @@ private fun FileJob.postTransferSizeNotification(
         return
     }
     val title: String
-    val text: String
+    var text: String
     val fileCount = transferInfo.fileCount
     val target = transferInfo.target!!
     val size = transferInfo.size
@@ -375,12 +406,34 @@ private fun FileJob.postTransferSizeNotification(
     }
     val max: Int
     val progress: Int
-    if (size <= Int.MAX_VALUE) {
-        max = size.toInt()
-        progress = transferredSize.toInt()
+    // In a stage of a two-stage copy the bar and the sizes are those of the stage, 0 to 100%.
+    val inPhase = transferInfo.phase != 0
+    val barSize = if (inPhase) transferInfo.phaseSize else size
+    val barTransferred = if (inPhase) transferInfo.phaseTransferred else transferredSize
+    if (inPhase) {
+        val label = getString(
+            if (transferInfo.phase == 1) R.string.file_job_phase_caching
+            else R.string.file_job_phase_copying
+        )
+        text = if (fileCount == 1) {
+            getString(
+                R.string.file_job_phase_text_format, label,
+                barTransferred.asFileSize().formatHumanReadable(service),
+                barSize.asFileSize().formatHumanReadable(service)
+            )
+        } else {
+            getString(
+                R.string.file_job_phase_text_multiple_format, label,
+                (transferInfo.transferredFileCount + 1).coerceAtMost(fileCount), fileCount
+            )
+        }
+    }
+    if (barSize <= Int.MAX_VALUE) {
+        max = barSize.toInt()
+        progress = barTransferred.toInt()
     } else {
-        var maxLong = size
-        var progressLong = transferredSize
+        var maxLong = barSize
+        var progressLong = barTransferred
         while (maxLong > Int.MAX_VALUE) {
             maxLong /= 2
             progressLong /= 2
@@ -483,10 +536,48 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
         }
     }
 
-    private val startMillis = SystemClock.elapsedRealtime()
+    private var startMillis = SystemClock.elapsedRealtime()
+
+    fun resetThrottle() {
+        lastNotificationTimeMillis = 0
+    }
+
+    /** Time spent paused is not transfer time: it would pull the speeds down. */
+    fun excludePause(pausedMillis: Long) {
+        startMillis += pausedMillis
+        phaseStartMillis += pausedMillis
+        samples.clear()
+        phaseSamples.clear()
+    }
 
     /** (time, transferred size) at recent notifications, for the current speed. */
     private val samples = ArrayDeque<Pair<Long, Long>>()
+
+    /** 0, or 1 (caching) or 2 (copying) while a two-stage copy to pCloud is in a stage. */
+    var phase = 0
+        private set
+    var phaseSize = 0L
+        private set
+    var phaseTransferred = 0L
+        private set
+    private var phaseStartMillis = 0L
+    private val phaseSamples = ArrayDeque<Pair<Long, Long>>()
+
+    fun onPhase(phase: Int, delta: Long, total: Long) {
+        if (phase != this.phase) {
+            this.phase = phase
+            phaseSize = total
+            phaseTransferred = 0
+            phaseStartMillis = SystemClock.elapsedRealtime()
+            phaseSamples.clear()
+        }
+        phaseTransferred += delta
+    }
+
+    fun endPhase() {
+        phase = 0
+        phaseSamples.clear()
+    }
 
     /**
      * "35.2 MB/s now · 31.4 MB/s avg": the speed over the last few seconds and over the whole job,
@@ -495,12 +586,15 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
      */
     fun speedText(service: android.content.Context): String? {
         val now = SystemClock.elapsedRealtime()
-        val bytes = transferredSize
+        // In a stage of a two-stage copy the speed is that of the stage alone.
+        val inPhase = phase != 0
+        val bytes = if (inPhase) phaseTransferred else transferredSize
+        val samples = if (inPhase) phaseSamples else samples
         samples.addLast(now to bytes)
         while (samples.size > 1 && now - samples.first().first > SPEED_WINDOW_MILLIS) {
             samples.removeFirst()
         }
-        val elapsed = now - startMillis
+        val elapsed = now - (if (inPhase) phaseStartMillis else startMillis)
         if (elapsed < MIN_SPEED_MILLIS || bytes <= 0) {
             return null
         }
@@ -741,6 +835,7 @@ private fun FileJob.archive(
     try {
         postArchiveNotification(transferInfo, file)
         writer.write(file, entryName, PROGRESS_INTERVAL_MILLIS) {
+            pausePoint(transferInfo) { postArchiveNotification(transferInfo, file) }
             transferInfo.addToTransferredSize(it)
             postArchiveNotification(transferInfo, file)
         }
@@ -1332,16 +1427,27 @@ private fun FileJob.copyOrMove(
                 this += StandardCopyOption.REPLACE_EXISTING
             }
             this += ProgressCopyOption(PROGRESS_INTERVAL_MILLIS) {
+                pausePoint(transferInfo) { postCopyMoveNotification(transferInfo, source, type) }
                 transferInfo.addToTransferredSize(it)
                 postCopyMoveNotification(transferInfo, source, type)
             }
         }.toTypedArray()
+        // Copies that work in two stages (pCloud) report them here, on this thread.
+        TransferPhase.current.set { phase, delta, total ->
+            transferInfo.onPhase(phase, delta, total)
+            postCopyMoveNotification(transferInfo, source, type)
+        }
         try {
             postCopyMoveNotification(transferInfo, source, type)
-            if (useCopy) {
-                source.copyTo(target, *options)
-            } else {
-                source.moveTo(target, *options)
+            try {
+                if (useCopy) {
+                    source.copyTo(target, *options)
+                } else {
+                    source.moveTo(target, *options)
+                }
+            } finally {
+                TransferPhase.current.remove()
+                transferInfo.endPhase()
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)
@@ -2321,6 +2427,7 @@ private fun FileJob.write(file: Path, content: ByteArray): Boolean {
         try {
             file.newOutputStream().use { outputStream ->
                 ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
+                    pausePoint(transferInfo) { postWriteNotification(transferInfo) }
                     transferInfo.addToTransferredSize(it)
                     postWriteNotification(transferInfo)
                 }

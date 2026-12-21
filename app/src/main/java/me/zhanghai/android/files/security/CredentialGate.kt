@@ -7,10 +7,10 @@ package me.zhanghai.android.files.security
 
 import android.content.Context
 import android.content.Intent
-import android.os.SystemClock
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import android.os.Build
 import androidx.fragment.app.FragmentActivity
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
@@ -18,38 +18,34 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
 /**
- * With "Require fingerprint" on, saved credentials (passwords, private keys, tokens) are used and
- * shown only after the fingerprint or screen lock, which stays valid for a few minutes of use.
- * This guards a phone that is unlocked in someone else's hand; the Keystore encryption of the
- * stored data is what guards the file itself.
+ * With "Require fingerprint" on, the key that encrypts the saved credentials (passwords, private
+ * keys, tokens; see [MasterKey]) is released by the fingerprint or screen lock, once each time the
+ * app starts. Until then nobody, this app included, can decrypt them. [isUnlocked] is true when
+ * the key is in memory.
  */
 object CredentialGate {
-    private const val AUTHENTICATORS =
-        BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-    private const val TIMEOUT_MILLIS = 5 * 60_000L
+    /** Hardware keys can be used with a fingerprint prompt only with strong biometrics before Android 11. */
+    private val AUTHENTICATORS =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        } else {
+            BiometricManager.Authenticators.BIOMETRIC_STRONG
+        }
 
-    @Volatile
-    private var unlockedAt = Long.MIN_VALUE / 2
-
+    /** On unless the user turned it off, and only where the phone has a fingerprint or a screen lock. */
     val isEnabled: Boolean
-        get() = Settings.SECURITY_REQUIRE_UNLOCK.valueCompat
+        get() = Settings.SECURITY_REQUIRE_UNLOCK.valueCompat && isAvailable(application)
 
     val isUnlocked: Boolean
-        get() = !isEnabled || SystemClock.elapsedRealtime() - unlockedAt < TIMEOUT_MILLIS
+        get() = !isEnabled || MasterKey.isUnlockedByAuth
 
     fun isAvailable(context: Context): Boolean =
         BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) ==
             BiometricManager.BIOMETRIC_SUCCESS
 
     internal fun markUnlockedIfUnlock(request: PromptRequest?) {
-        if (request is PromptRequest.Unlock) {
-            markUnlocked()
-        }
-    }
-
-    internal fun markUnlocked() {
-        unlockedAt = SystemClock.elapsedRealtime()
+        // The key is released by the prompt itself, in authenticate().
     }
 
     /** Called on a background thread before saved credentials are handed out. */
@@ -59,13 +55,11 @@ object CredentialGate {
         }
         synchronized(UserPrompt.lock) {
             if (isUnlocked) {
-                markUnlocked()
                 return
             }
-            if (UserPrompt.ask(PromptRequest.Unlock) != true) {
+            if (UserPrompt.ask(PromptRequest.Unlock) != true || !isUnlocked) {
                 throw CredentialsLockedException()
             }
-            markUnlocked()
         }
     }
 
@@ -73,18 +67,44 @@ object CredentialGate {
     fun protect(intent: Intent): Intent =
         if (isUnlocked) intent else PromptActivity.createForwardIntent(intent)
 
-    /** Asks for the fingerprint or screen lock; [onSuccess] runs on the main thread. */
+    /**
+     * Asks for the fingerprint or screen lock, which releases the master key (or, the first time,
+     * wraps it with the hardware key); [onSuccess] runs on the main thread.
+     */
     fun authenticate(
         activity: FragmentActivity,
         title: CharSequence,
         onFailure: () -> Unit = {},
         onSuccess: () -> Unit
     ) {
+        val cipher = try {
+            MasterKey.authCipher()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            android.widget.Toast.makeText(
+                activity, activity.getString(R.string.security_unlock_key_error, e.message ?: e.javaClass.simpleName),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            onFailure()
+            return
+        }
         val prompt = BiometricPrompt(
             activity, ContextCompat.getMainExecutor(activity),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    markUnlocked()
+                    val authorised = result.cryptoObject?.cipher
+                    try {
+                        MasterKey.finishAuth(authorised ?: throw IllegalStateException("No cipher"))
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        android.widget.Toast.makeText(
+                            activity,
+                            activity.getString(R.string.security_unlock_key_error, e.message ?: e.javaClass.simpleName),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                        onFailure()
+                        return
+                    }
                     onSuccess()
                 }
 
@@ -98,7 +118,8 @@ object CredentialGate {
                 .setTitle(title)
                 .setSubtitle(application.getString(R.string.security_unlock_subtitle))
                 .setAllowedAuthenticators(AUTHENTICATORS)
-                .build()
+                .build(),
+            BiometricPrompt.CryptoObject(cipher)
         )
     }
 }

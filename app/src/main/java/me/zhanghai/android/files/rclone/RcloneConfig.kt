@@ -6,12 +6,15 @@
 package me.zhanghai.android.files.rclone
 
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
+import java.io.RandomAccessFile
 
 /**
  * The remotes of rclone's config file, which the user makes with `rclone config` on a computer and
- * imports here. The file lives in the app's private no-backup folder, not encrypted (rclone keeps
- * its OAuth tokens there and rewrites them when they are refreshed).
+ * imports here. The file lives in the app's private no-backup folder, encrypted in rclone's own
+ * format with a random password kept in the Keystore ([RcloneConfigKey]); rclone reads it through
+ * `RCLONE_CONFIG_PASS` and saves its refreshed OAuth tokens encrypted too.
  */
 object RcloneConfig {
     class Remote(val name: String, val type: String)
@@ -19,11 +22,13 @@ object RcloneConfig {
     private const val ENCRYPTED_MARKER = "RCLONE_ENCRYPT_V"
 
     fun readRemotes(): List<Remote> {
-        val file = Rclone.configFile
-        if (!file.isFile) {
+        val text = try {
+            readText()
+        } catch (e: IOException) {
+            e.printStackTrace()
             return emptyList()
         }
-        return parseSections(file.readText()).map { (name, block) ->
+        return parseSections(text).map { (name, block) ->
             val type = block.lineSequence().firstNotNullOfOrNull {
                 val parts = it.split('=', limit = 2)
                 if (parts.size == 2 && parts[0].trim() == "type") parts[1].trim() else null
@@ -32,7 +37,125 @@ object RcloneConfig {
         }
     }
 
-    fun readText(): String = Rclone.configFile.takeIf { it.isFile }?.readText() ?: ""
+    /** Whether the file on disk is encrypted (false for a missing file too). */
+    fun isStoredEncrypted(): Boolean {
+        val file = Rclone.configFile
+        return file.isFile && try {
+            RcloneConfigCrypto.isEncrypted(file.readText())
+        } catch (e: IOException) {
+            false
+        }
+    }
+
+    /** The config as plain text; the file is encrypted ([RcloneConfigCrypto]), an old plain one is read as is. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun readText(): String {
+        val file = Rclone.configFile
+        if (!file.isFile) {
+            return ""
+        }
+        val text = file.readText()
+        return if (RcloneConfigCrypto.isEncrypted(text)) {
+            String(RcloneConfigCrypto.decrypt(text, RcloneConfigKey.get()), Charsets.UTF_8)
+        } else {
+            text
+        }
+    }
+
+    /** Encrypts [text] and replaces the config file with it, through a temporary file that is encrypted too. */
+    @Synchronized
+    @Throws(IOException::class)
+    private fun writeEncrypted(text: String) {
+        val file = Rclone.configFile
+        file.parentFile!!.mkdirs()
+        val encrypted = RcloneConfigCrypto.encrypt(text.toByteArray(Charsets.UTF_8), RcloneConfigKey.get())
+        val temp = File(file.parentFile, file.name + ".tmp")
+        FileOutputStream(temp).use {
+            it.write(encrypted.toByteArray(Charsets.UTF_8))
+            it.fd.sync()
+        }
+        if (!temp.renameTo(file)) {
+            throw IOException("Could not write the rclone config")
+        }
+    }
+
+    /**
+     * Makes sure nothing readable is left on disk: an old plain config is encrypted and the plain
+     * file overwritten with zeros before it is replaced; a leftover temporary file is finished or
+     * wiped. Best effort, as flash storage may keep old blocks. [create] also makes an empty
+     * encrypted config when there is none, so that rclone keeps saving it encrypted.
+     */
+    @Synchronized
+    @Throws(IOException::class)
+    fun protectFile(create: Boolean) {
+        val file = Rclone.configFile
+        val temp = File(file.parentFile, file.name + ".tmp")
+        if (temp.isFile) {
+            val tempText = temp.readText()
+            val mainText = if (file.isFile) file.readText() else ""
+            if (RcloneConfigCrypto.isEncrypted(tempText) && !RcloneConfigCrypto.isEncrypted(mainText) &&
+                !looksLikeConfig(mainText)) {
+                // A migration was interrupted after the plain file was wiped.
+                if (temp.renameTo(file)) {
+                    return
+                }
+            } else {
+                wipe(temp)
+            }
+        }
+        if (!file.isFile) {
+            if (create) {
+                writeEncrypted("")
+            }
+            return
+        }
+        val text = file.readText()
+        if (RcloneConfigCrypto.isEncrypted(text)) {
+            return
+        }
+        if (!looksLikeConfig(text)) {
+            // Empty or zeros: nothing worth keeping.
+            if (create) writeEncrypted("")
+            return
+        }
+        val encrypted = RcloneConfigCrypto.encrypt(text.toByteArray(Charsets.UTF_8), RcloneConfigKey.get())
+        FileOutputStream(temp).use {
+            it.write(encrypted.toByteArray(Charsets.UTF_8))
+            it.fd.sync()
+        }
+        // The encrypted copy is on disk, so the plain file can go.
+        overwriteWithZeros(file)
+        if (!temp.renameTo(file)) {
+            throw IOException("Could not replace the rclone config by its encrypted copy")
+        }
+    }
+
+    private fun looksLikeConfig(text: String): Boolean =
+        text.lineSequence().any { it.trim().startsWith("[") && it.trim().endsWith("]") }
+
+    private fun overwriteWithZeros(file: File) {
+        try {
+            RandomAccessFile(file, "rw").use {
+                val zeros = ByteArray(8192)
+                var left = it.length()
+                it.seek(0)
+                while (left > 0) {
+                    val n = minOf(left, zeros.size.toLong()).toInt()
+                    it.write(zeros, 0, n)
+                    left -= n
+                }
+                it.fd.sync()
+            }
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun wipe(file: File) {
+        overwriteWithZeros(file)
+        file.delete()
+    }
 
     /** Why [text] cannot be a config file, or null; checks what rclone would trip over. */
     fun validate(text: String): String? {
@@ -81,13 +204,7 @@ object RcloneConfig {
     /** Replaces the whole file by [text] (checked by [validate] first), as the editor saves it. */
     fun writeText(text: String) {
         validate(text)?.let { throw IOException(it) }
-        val file = Rclone.configFile
-        file.parentFile!!.mkdirs()
-        val temp = File(file.parentFile, file.name + ".tmp")
-        temp.writeText(text)
-        if (!temp.renameTo(file)) {
-            throw IOException("Could not write the rclone config")
-        }
+        writeEncrypted(text)
         Rclone.reloadConfig()
     }
 
@@ -153,18 +270,10 @@ object RcloneConfig {
         if (imported.isEmpty()) {
             throw IOException("No remotes found in this file")
         }
-        val file = Rclone.configFile
-        file.parentFile!!.mkdirs()
         val merged = LinkedHashMap<String, String>()
-        if (file.isFile) {
-            merged += parseSections(file.readText())
-        }
+        merged += parseSections(readText())
         merged += imported
-        val temp = File(file.parentFile, file.name + ".tmp")
-        temp.writeText(merged.values.joinToString("\n") { it.trimEnd() + "\n" })
-        if (!temp.renameTo(file)) {
-            throw IOException("Could not write the rclone config")
-        }
+        writeEncrypted(merged.values.joinToString("\n") { it.trimEnd() + "\n" })
         Rclone.reloadConfig()
         return imported.size
     }

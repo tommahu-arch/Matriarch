@@ -17,6 +17,7 @@ import androidx.core.content.edit
 import androidx.core.content.res.ResourcesCompat
 import me.zhanghai.android.files.app.appClassLoader
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.security.MasterKey
 import me.zhanghai.android.files.security.SecretBox
 import me.zhanghai.android.files.util.Base64
 import me.zhanghai.android.files.util.asBase64
@@ -63,6 +64,7 @@ class EncryptedStringSettingLiveData(
 ) : SettingLiveData<String>(null, keyRes, null, defaultValueRes) {
     init {
         init()
+        MasterKey.addUnlockListener { reload() }
     }
 
     override fun getDefaultValue(@StringRes defaultValueRes: Int): String =
@@ -87,6 +89,10 @@ class EncryptedStringSettingLiveData(
     }
 
     override fun putValue(sharedPreferences: SharedPreferences, key: String, value: String) {
+        // Locked: the stored value cannot be read, so writing would destroy it.
+        if (MasterKey.isLocked) {
+            return
+        }
         sharedPreferences.edit {
             putString(key, if (value.isEmpty()) value else SecretBox.encryptString(value))
         }
@@ -323,6 +329,9 @@ class ParcelValueSettingLiveData<T>(
 
     init {
         init()
+        if (encrypted) {
+            MasterKey.addUnlockListener { reload() }
+        }
     }
 
     override fun getDefaultValue(@AnyRes defaultValueRes: Int): T = defaultValue
@@ -347,6 +356,11 @@ class ParcelValueSettingLiveData<T>(
         } ?: defaultValue
 
     override fun putValue(sharedPreferences: SharedPreferences, key: String, value: T) {
+        // Locked: the stored value could not be read, so what is shown is the default; writing it
+        // would destroy the real one.
+        if (encrypted && MasterKey.isLocked) {
+            return
+        }
         sharedPreferences.edit {
             putString(
                 key,

@@ -50,6 +50,9 @@ val appInitializers = listOf(
     ::initializeNightMode,
     ::createNotificationChannels,
     ::purgeExpiredTrash,
+    ::protectRcloneConfig,
+    ::sweepPCloudTempFiles,
+    ::removeStaleJobNotifications,
     ::checkDependencies
 )
 
@@ -96,6 +99,46 @@ private fun checkDependencies() {
             e.printStackTrace()
         }
     }
+}
+
+/**
+ * File job notifications belong to jobs of this process, and none can be running at its start, so
+ * any that are still shown were left by a process that was killed.
+ */
+private fun removeStaleJobNotifications() {
+    try {
+        val manager = me.zhanghai.android.files.app.notificationManager
+        for (active in manager.activeNotifications) {
+            if (active.notification.channelId == "file_job") {
+                manager.cancel(active.tag, active.id)
+            }
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+}
+
+/** Temporary files (pCloud uploads, local `.part` copies) left by a process that ended in the middle of a transfer. */
+private fun sweepPCloudTempFiles() {
+    Thread {
+        try {
+            me.zhanghai.android.files.provider.pcloud.PCloudTempFiles.sweep()
+            me.zhanghai.android.files.provider.linux.PartFileJournal.sweep()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }.start()
+}
+
+/** An rclone config that is still plain from an older version is encrypted and wiped at once. */
+private fun protectRcloneConfig() {
+    Thread {
+        try {
+            me.zhanghai.android.files.rclone.RcloneConfig.protectFile(create = false)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }.start()
 }
 
 private fun purgeExpiredTrash() {

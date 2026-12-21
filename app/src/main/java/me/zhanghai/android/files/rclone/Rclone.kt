@@ -31,6 +31,14 @@ object Rclone {
         }
         val cacheDir = File(application.cacheDir, "rclone").apply { mkdirs() }
         configFile.parentFile!!.mkdirs()
+        // The config is encrypted (an old plain one is converted and wiped); rclone is unlocked with
+        // the password below, after the library has loaded, and then saves it encrypted too.
+        val configPassword = try {
+            RcloneConfig.protectFile(create = true)
+            RcloneConfigKey.get()
+        } catch (e: IOException) {
+            throw RcloneException("The rclone configuration cannot be protected: ${e.message}", 0)
+        }
         // Go reads the environment when the library is loaded, and Android has no home directory.
         Os.setenv("HOME", application.filesDir.path, true)
         Os.setenv("TMPDIR", cacheDir.path, true)
@@ -45,6 +53,15 @@ object Rclone {
         }
         RcloneNative.initialize()
         isLoaded = true
+        // Without a keyboard rclone would wait for the password forever (and its library turns
+        // that into a panic), so it must be told not to ask and given the password first. An
+        // environment variable does not reach rclone's own copy of the environment reliably.
+        try {
+            call("options/set", JSONObject().put("main", JSONObject().put("AskPassword", false)))
+        } catch (e: RcloneException) {
+            e.printStackTrace()
+        }
+        call("config/unlock", JSONObject().put("configPassword", configPassword))
         // The library does not read RCLONE_CONFIG itself (only rclone's command line does).
         call("config/setpath", JSONObject().put("path", configFile.path))
         call("matriarch/reloadconfig")

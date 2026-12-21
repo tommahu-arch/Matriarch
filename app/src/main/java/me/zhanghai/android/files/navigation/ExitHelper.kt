@@ -43,6 +43,12 @@ object ExitHelper {
     }
 
     private fun exit(activity: Activity) {
+        // A killed process cannot take down notifications it posted itself.
+        try {
+            me.zhanghai.android.files.app.notificationManager.cancelAll()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         activity.finishAndRemoveTask()
         // A short moment for settings that are still being written when the screens stop.
         Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, 500)

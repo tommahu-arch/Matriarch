@@ -77,6 +77,8 @@
     <string name="rclone_editor_export">Export…</string>
     <string name="rclone_editor_remote_name">Name of the remote</string>
     <string name="rclone_editor_remote_name_taken_format">There is already a remote called %1$s</string>
+    <string name="rclone_editor_stored_encrypted">Stored encrypted</string>
+    <string name="rclone_editor_stored_plain">NOT encrypted on disk</string>
     <string name="rclone_editor_saved">Configuration saved</string>
     <string name="rclone_editor_exported">Configuration exported</string>
     <string name="rclone_editor_discard_title">Discard changes?</string>
@@ -197,6 +199,13 @@
         <item quantity="other">Moving %1$,d files to “%2$s”</item>
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
+    <string name="file_job_pause">Pause</string>
+    <string name="file_job_resume">Resume</string>
+    <string name="file_job_paused">Paused</string>
+    <string name="file_job_phase_caching">Phase 1: Caching</string>
+    <string name="file_job_phase_copying">Phase 2: Copying</string>
+    <string name="file_job_phase_text_format">%1$s · %2$s / %3$s</string>
+    <string name="file_job_phase_text_multiple_format">%1$s · file %2$d of %3$d</string>
     <string name="file_job_transfer_speed_notification_format">%1$s/s now · %2$s/s avg</string>
     <string name="file_job_transfer_speed_average_notification_format">%1$s/s avg</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
@@ -1252,6 +1261,7 @@
     <string name="settings_dependency_check_summary">Looks up newer versions (Maven repositories) and known vulnerabilities (osv.dev) once a day. Only library names and versions are sent. The drawer entry shows a warning when something needs action.</string>
 
     <string name="security_unlock_title">Unlock saved credentials</string>
+    <string name="security_unlock_key_error">The key for saved credentials cannot be used: %1$s</string>
     <string name="security_unlock_subtitle">Use your fingerprint or screen lock</string>
     <string name="security_passphrase_title_format">Passphrase for %1$s</string>
     <string name="security_host_key_new_title">New SSH server</string>
@@ -1262,6 +1272,6 @@
     <string name="security_host_key_trust_new">Trust new key</string>
     <string name="storage_edit_sftp_server_ask_passphrase">Ask for the passphrase each time instead of storing it</string>
     <string name="settings_security_require_unlock_title">Require fingerprint for saved credentials</string>
-    <string name="settings_security_require_unlock_summary">Passwords, private keys and tokens of saved servers can be used or edited only after the fingerprint or screen lock, valid for 5 minutes of use.</string>
+    <string name="settings_security_require_unlock_summary">Passwords, private keys and tokens of saved servers can be used or edited only after the fingerprint or screen lock, the key that encrypts them is released by the fingerprint or screen lock, once each time the app is started, and until then nothing can read them. On by default where the phone has a screen lock.</string>
     <string name="settings_security_require_unlock_unavailable">Set up a fingerprint or screen lock in the system settings first</string>
 </resources>

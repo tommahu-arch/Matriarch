@@ -21,9 +21,14 @@ internal class PCloudFileByteChannel(
     private val path: PCloudPath,
     private val writable: Boolean
 ) : AbstractFileByteChannel(false) {
-    private val tempFile: File? =
-        if (writable) File.createTempFile("pcloud-upload", null, application.cacheDir) else null
-    private val randomAccessFile = tempFile?.let { RandomAccessFile(it, "rw") }
+    private val tempFile: File? = if (writable) PCloudTempFiles.create() else null
+    private val randomAccessFile = try {
+        tempFile?.let { RandomAccessFile(it, "rw") }
+    } catch (e: IOException) {
+        // The channel will never exist to be closed, so nothing else would remove the file.
+        tempFile?.let { PCloudTempFiles.wipe(it) }
+        throw e
+    }
 
     @Throws(IOException::class)
     override fun onRead(position: Long, size: Int): ByteBuffer {
@@ -61,9 +66,10 @@ internal class PCloudFileByteChannel(
         }
         try {
             randomAccessFile.close()
+            PCloudTempFiles.checkMayUpload()
             PCloudClient.upload(path, tempFile)
         } finally {
-            tempFile.delete()
+            PCloudTempFiles.wipe(tempFile)
         }
     }
 }

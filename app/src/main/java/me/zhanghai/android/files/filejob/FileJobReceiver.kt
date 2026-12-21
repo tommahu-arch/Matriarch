@@ -17,18 +17,29 @@ class FileJobReceiver : BroadcastReceiver() {
                 val jobId = intent.getIntExtra(EXTRA_JOB_ID, 0)
                 FileJobService.cancelJob(jobId)
             }
+            ACTION_PAUSE, ACTION_RESUME -> {
+                val jobId = intent.getIntExtra(EXTRA_JOB_ID, 0)
+                FileJobService.setJobPaused(jobId, action == ACTION_PAUSE)
+            }
             else -> throw IllegalArgumentException(action)
         }
     }
 
     companion object {
         private const val ACTION_CANCEL = "cancel"
+        private const val ACTION_PAUSE = "pause"
+        private const val ACTION_RESUME = "resume"
 
         private const val EXTRA_JOB_ID = "jobId"
 
         fun createIntent(jobId: Int): Intent =
             Intent(application, FileJobReceiver::class.java)
                 .setAction(ACTION_CANCEL)
+                .putExtra(EXTRA_JOB_ID, jobId)
+
+        fun createPauseIntent(jobId: Int, pause: Boolean): Intent =
+            Intent(application, FileJobReceiver::class.java)
+                .setAction(if (pause) ACTION_PAUSE else ACTION_RESUME)
                 .putExtra(EXTRA_JOB_ID, jobId)
     }
 }

@@ -73,6 +73,9 @@ object SftpHostKeys {
                     factory.generatePrivate(PKCS8EncodedKeySpec(Base64.decode(private, Base64.NO_WRAP)))
                 )
             }
+        } catch (e: me.zhanghai.android.files.security.CredentialsLockedException) {
+            // Locked is not damaged: never replace the keys because of it.
+            throw e
         } catch (e: Exception) {
             // Unreadable (for example the Keystore key is gone): make new ones rather than refusing to start.
             e.printStackTrace()

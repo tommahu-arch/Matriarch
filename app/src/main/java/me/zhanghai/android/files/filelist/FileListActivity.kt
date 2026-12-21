@@ -13,7 +13,9 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.commit
 import java8.nio.file.Path
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.security.CredentialGate
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.extraPath
@@ -23,10 +25,29 @@ class FileListActivity : AppActivity() {
     private lateinit var fragment: FileListFragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Locked (the saved credentials' key is not released yet): nothing is restored or shown
+        // until the fingerprint, so nothing reads the credentials, or writes over them, before.
+        val locked = !CredentialGate.isUnlocked
+        super.onCreate(if (locked) null else savedInstanceState)
 
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
+        if (locked) {
+            unlock()
+            return
+        }
+        showContent(savedInstanceState)
+    }
+
+    private fun unlock() {
+        CredentialGate.authenticate(
+            this, getString(R.string.security_unlock_title), onFailure = { finish() }
+        ) {
+            showContent(null)
+        }
+    }
+
+    private fun showContent(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
             fragment = FileListFragment().putArgs(FileListFragment.Args(intent))
             supportFragmentManager.commit { add(android.R.id.content, fragment) }

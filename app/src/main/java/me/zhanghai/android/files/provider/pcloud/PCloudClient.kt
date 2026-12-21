@@ -22,11 +22,14 @@ import java8.nio.file.NoSuchFileException
 import java8.nio.file.Path as Java8Path
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.okHttpClient
+import me.zhanghai.android.files.provider.common.DeferredUploadProgress
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.Request
+import okhttp3.RequestBody
+import okio.buffer
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.Response
 import org.json.JSONObject
@@ -317,9 +320,15 @@ internal object PCloudClient {
         val parent = path.parent as PCloudPath?
             ?: throw FileSystemException(path.toString(), null, "Cannot write the root directory")
         val name = path.fileName.toString()
+        var fileBody: RequestBody = file.asRequestBody("application/octet-stream".toMediaType())
+        // The copy that asked for this upload wants to know how much has really been sent.
+        DeferredUploadProgress.current.get()?.let { progress ->
+            progress.onUploadStart()
+            fileBody = ProgressRequestBody(fileBody, progress::onSent)
+        }
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
-            .addFormDataPart("file", name, file.asRequestBody("application/octet-stream".toMediaType()))
+            .addFormDataPart("file", name, fileBody)
             .build()
         try {
             execute(
@@ -340,8 +349,13 @@ internal object PCloudClient {
      * writes go to a temporary file which is uploaded when the stream is closed.
      */
     class UploadOutputStream(private val path: PCloudPath) : OutputStream() {
-        val file: File = File.createTempFile("pcloud-upload", null, application.cacheDir)
-        private val delegate = FileOutputStream(file)
+        val file: File = PCloudTempFiles.create()
+        private val delegate = try {
+            FileOutputStream(file)
+        } catch (e: IOException) {
+            PCloudTempFiles.wipe(file)
+            throw e
+        }
         private var closed = false
 
         override fun write(b: Int) = delegate.write(b)
@@ -357,9 +371,10 @@ internal object PCloudClient {
             closed = true
             try {
                 delegate.close()
+                PCloudTempFiles.checkMayUpload()
                 upload(path, file)
             } finally {
-                file.delete()
+                PCloudTempFiles.wipe(file)
             }
         }
     }
@@ -367,6 +382,38 @@ internal object PCloudClient {
     private const val LINK_VALID_MILLIS = 5 * 60 * 1000L
     private const val HTTP_PARTIAL_CONTENT = 206
     private const val HTTP_RANGE_NOT_SATISFIABLE = 416
+}
+
+/** Reports the bytes handed to the connection, at most every 250 ms. */
+private class ProgressRequestBody(
+    private val delegate: RequestBody,
+    private val onBytes: (Long) -> Unit
+) : RequestBody() {
+    override fun contentType() = delegate.contentType()
+
+    override fun contentLength() = delegate.contentLength()
+
+    override fun writeTo(sink: okio.BufferedSink) {
+        var pending = 0L
+        var lastMillis = System.currentTimeMillis()
+        val counting = object : okio.ForwardingSink(sink) {
+            override fun write(source: okio.Buffer, byteCount: Long) {
+                super.write(source, byteCount)
+                pending += byteCount
+                val now = System.currentTimeMillis()
+                if (now - lastMillis >= 250) {
+                    onBytes(pending)
+                    pending = 0
+                    lastMillis = now
+                }
+            }
+        }.buffer()
+        delegate.writeTo(counting)
+        counting.flush()
+        if (pending > 0) {
+            onBytes(pending)
+        }
+    }
 }
 
 internal class PCloudApiException(val code: Int, message: String) : IOException(message)

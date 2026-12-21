@@ -44,9 +44,18 @@ class RcloneConfigEditorActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Passwords and tokens are on this screen: no screenshots, and a blank preview in the recent apps.
+        window.setFlags(
+            android.view.WindowManager.LayoutParams.FLAG_SECURE,
+            android.view.WindowManager.LayoutParams.FLAG_SECURE
+        )
         setContentView(R.layout.rclone_config_editor_activity)
         setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         setTitle(R.string.rclone_editor_title)
+        supportActionBar?.subtitle = getString(
+            if (RcloneConfig.isStoredEncrypted()) R.string.rclone_editor_stored_encrypted
+            else R.string.rclone_editor_stored_plain
+        )
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         configEdit = findViewById(R.id.configEdit)
         savedText = RcloneConfig.readText()

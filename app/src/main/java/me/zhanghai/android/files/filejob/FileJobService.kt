@@ -68,6 +68,12 @@ class FileJobService : Service() {
         }
     }
 
+    private fun setJobPaused(id: Int, paused: Boolean) {
+        synchronized(runningJobs) {
+            runningJobs.keys.firstOrNull { it.id == id }?.setPaused(paused)
+        }
+    }
+
     private fun cancelJob(id: Int) {
         synchronized(runningJobs) {
             runningJobs.removeFirst { it.key.id == id }?.value?.cancel(true)
@@ -220,6 +226,10 @@ class FileJobService : Service() {
         }
 
         @MainThread
+        fun setJobPaused(id: Int, paused: Boolean) {
+            instance?.setJobPaused(id, paused)
+        }
+
         fun cancelJob(id: Int) {
             pendingJobs.removeFirst { it.id == id }
             instance?.cancelJob(id)

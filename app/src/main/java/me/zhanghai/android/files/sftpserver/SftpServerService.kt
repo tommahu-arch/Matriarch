@@ -93,6 +93,13 @@ class SftpServerService : Service() {
         if (server != null) {
             return
         }
+        // The password and the host keys are encrypted with the key that the fingerprint releases.
+        try {
+            me.zhanghai.android.files.security.CredentialGate.ensureUnlocked()
+        } catch (e: Exception) {
+            mainExecutorCompat.execute { onStartError(e) }
+            return
+        }
         val username = Settings.SFTP_SERVER_USERNAME.valueCompat
         val password = Settings.SFTP_SERVER_PASSWORD.valueCompat
         val authorizedKeys = SftpAuthorizedKeys.parse(Settings.SFTP_SERVER_AUTHORIZED_KEYS.valueCompat)

@@ -10,4 +10,7 @@
     <!-- The saved servers: passwords, private keys and tokens. Encrypted with a key that stays in this
          phone's Keystore, so a restored copy would be of no use anyway. -->
     <exclude domain="sharedpref" path="io.matriarch.files_preferences_secure.xml" />
+    <!-- The password of the encrypted rclone config (wrapped by the same Keystore key). -->
+    <exclude domain="file" path="rclone_config_key" />
+    <exclude domain="file" path="master_key" />
 </full-backup-content>

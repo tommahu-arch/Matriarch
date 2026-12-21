@@ -10,6 +10,7 @@ import android.os.Bundle
 import androidx.preference.SwitchPreferenceCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.security.CredentialGate
+import me.zhanghai.android.files.security.MasterKey
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.night.NightMode
@@ -43,12 +44,19 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             if (turnOn && !CredentialGate.isAvailable(requireContext())) {
                 showToast(R.string.settings_security_require_unlock_unavailable)
                 false
-            } else if (!turnOn && CredentialGate.isUnlocked) {
+            } else if (!turnOn && MasterKey.isUnlockedByAuth) {
+                // The key is in memory: wrap it with the plain key, the data stays as it is.
+                MasterKey.wrapPlain()
                 true
             } else {
                 CredentialGate.authenticate(
                     requireActivity(), getString(R.string.security_unlock_title)
-                ) { preference.isChecked = turnOn }
+                ) {
+                    if (!turnOn) {
+                        MasterKey.wrapPlain()
+                    }
+                    preference.isChecked = turnOn
+                }
                 false
             }
         }

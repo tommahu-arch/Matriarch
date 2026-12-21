@@ -10,6 +10,7 @@ import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.NoSuchFileException
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.DeferredUploadProgress
 import me.zhanghai.android.files.provider.common.copyTo
 
 internal object PCloudCopyMove {
@@ -47,12 +48,27 @@ internal object PCloudCopyMove {
                 PCloudClient.openInputStream(source).use { input ->
                     var successful = false
                     try {
-                        PCloudClient.UploadOutputStream(target).use { output ->
+                        val deferred =
+                            DeferredUploadProgress(copyOptions.progressListener, sourceEntry.size)
+                        val output = PCloudClient.UploadOutputStream(target)
+                        var copied = false
+                        try {
                             input.copyTo(
-                                output, copyOptions.progressIntervalMillis,
-                                copyOptions.progressListener
+                                output, copyOptions.progressIntervalMillis, deferred.writeListener
                             )
+                            copied = true
+                        } finally {
+                            if (!copied) {
+                                deferred.abort()
+                            }
+                            DeferredUploadProgress.current.set(deferred)
+                            try {
+                                output.close()
+                            } finally {
+                                DeferredUploadProgress.current.remove()
+                            }
                         }
+                        deferred.finish()
                         successful = true
                     } finally {
                         if (!successful) {

@@ -125,6 +125,8 @@ internal object LinuxCopyMove {
         copyOptions: CopyOptions
     ) {
         val temporary = getTemporaryPath(target)
+        // Written down before the file exists, so that a kill cannot leave one nobody knows about.
+        PartFileJournal.register(temporary)
         val sourceFd = try {
             Syscall.open(source, OsConstants.O_RDONLY, 0)
         } catch (e: SyscallException) {
@@ -171,14 +173,20 @@ internal object LinuxCopyMove {
             replace(source, temporary, target, copyOptions.replaceExisting)
             isRenamed = true
         } finally {
+            var removed = true
             if (!isRenamed) {
                 try {
                     Syscall.remove(temporary)
                 } catch (e: SyscallException) {
                     if (e.errno != OsConstants.ENOENT) {
                         e.printStackTrace()
+                        // Still there: leave the journal line so that the next start tries again.
+                        removed = false
                     }
                 }
+            }
+            if (removed) {
+                PartFileJournal.unregister(temporary)
             }
             try {
                 Syscall.close(sourceFd)

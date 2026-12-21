@@ -52,6 +52,11 @@ abstract class SettingLiveData<T>(
 
     protected abstract fun getDefaultValue(@AnyRes defaultValueRes: Int): T
 
+    /** Reads the stored value again, on the main thread; used when the key that decrypts it appears. */
+    fun reload() {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { loadValue() }
+    }
+
     private fun loadValue() {
         @Suppress("UNCHECKED_CAST")
         value = getValue(sharedPreferences, key, defaultValue as T)

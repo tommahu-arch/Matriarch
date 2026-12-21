@@ -10,6 +10,7 @@ import android.text.method.PasswordTransformationMethod
 import android.util.AttributeSet
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
+import me.zhanghai.android.files.security.MasterKey
 import me.zhanghai.android.files.security.SecretBox
 import androidx.preference.EditTextPreference
 
@@ -31,7 +32,7 @@ class PasswordPreference : EditTextPreference {
 
     // The password is kept encrypted with the Keystore key; the value shown and edited is plain.
     override fun persistString(value: String?): Boolean =
-        super.persistString(if (value.isNullOrEmpty()) value else SecretBox.encryptString(value))
+        if (MasterKey.isLocked) false else super.persistString(if (value.isNullOrEmpty()) value else SecretBox.encryptString(value))
 
     override fun getPersistedString(defaultReturnValue: String?): String? {
         val stored = super.getPersistedString(defaultReturnValue)

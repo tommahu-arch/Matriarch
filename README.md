@@ -80,6 +80,11 @@ Modified since December 2026:
   selection and select by extension.
 - pCloud as a native storage (Add storage > pCloud): sign in on pCloud's own page, browse, download, upload,
   rename, copy and move on the server, with previews made by pCloud's servers.
+- Saved passwords, keys and tokens are encrypted under a master key that your fingerprint (or screen lock) releases
+  once each time the app starts; before that, nothing can read them. The rclone configuration is stored encrypted too.
+- Copies to pCloud show two phases in the notification (caching, then copying) with the real upload speed; the temporary
+  files are wiped and swept at start, as are the `.part` files of interrupted local copies.
+- File jobs can be paused and resumed from their notification; Exit removes the notifications.
 
 See [ROADMAP.md](ROADMAP.md) for what is planned.
 

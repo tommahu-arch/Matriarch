@@ -58,6 +58,11 @@ class RcloneWizardActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Passwords and tokens are on this screen: no screenshots, and a blank preview in the recent apps.
+        window.setFlags(
+            android.view.WindowManager.LayoutParams.FLAG_SECURE,
+            android.view.WindowManager.LayoutParams.FLAG_SECURE
+        )
         setContentView(R.layout.rclone_wizard_activity)
         setSupportActionBar(findViewById<Toolbar>(R.id.toolbar))
         setTitle(R.string.rclone_wizard_title)

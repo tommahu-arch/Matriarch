@@ -19,8 +19,16 @@ import me.zhanghai.android.files.util.toByteArray
  * file that is excluded from backups, encrypted. Runs at every start; does nothing once moved.
  */
 fun migrateStoragesToSecureFile() {
-    encryptFtpServerPassword()
-    moveStoragesToSecureFile()
+    try {
+        encryptFtpServerPassword()
+        moveStoragesToSecureFile()
+        // Anything an older version left under the old key moves to the master key (a no-op when none).
+        if (!MasterKey.isLocked) {
+            SecretMigration.run()
+        }
+    } catch (e: CredentialsLockedException) {
+        // Locked: nothing that is still plain can be handled before the unlock; the next start will.
+    }
 }
 
 private fun encryptFtpServerPassword() {

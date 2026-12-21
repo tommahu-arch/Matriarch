@@ -53,15 +53,32 @@ internal object ForeignCopyMove {
                         StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
                     )
                     var successful = false
+                    // pCloud uploads only when the output is closed: count write and upload as halves.
+                    val deferred = if (target is me.zhanghai.android.files.provider.pcloud.PCloudPath) {
+                        DeferredUploadProgress(copyOptions.progressListener, sourceAttributes.size())
+                    } else {
+                        null
+                    }
                     try {
                         inputStream.copyTo(
                             outputStream, copyOptions.progressIntervalMillis,
-                            copyOptions.progressListener
+                            deferred?.writeListener ?: copyOptions.progressListener
                         )
                         successful = true
                     } finally {
                         try {
-                            outputStream.close()
+                            if (!successful) {
+                                deferred?.abort()
+                            }
+                            DeferredUploadProgress.current.set(deferred)
+                            try {
+                                outputStream.close()
+                                if (successful) {
+                                    deferred?.finish()
+                                }
+                            } finally {
+                                DeferredUploadProgress.current.remove()
+                            }
                         } finally {
                             if (!successful) {
                                 try {
