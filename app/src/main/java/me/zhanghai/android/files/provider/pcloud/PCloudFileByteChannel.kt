@@ -41,11 +41,25 @@ internal class PCloudFileByteChannel(
         return ByteBuffer.wrap(PCloudClient.readRange(path, position, size))
     }
 
+    // SHA-1 of the data as it is written, while the writes come one after the other, as copies do;
+    // otherwise it is worked out from the file afterwards.
+    private val writtenDigest = java.security.MessageDigest.getInstance("SHA-1")
+    private var writtenEnd = 0L
+    private var isSequential = true
+
     @Throws(IOException::class)
     override fun onWrite(position: Long, source: ByteBuffer) {
         val file = randomAccessFile ?: throw IOException("Channel is not writable")
         file.seek(position)
-        file.write(source.array(), source.arrayOffset() + source.position(), source.remaining())
+        val offset = source.arrayOffset() + source.position()
+        val length = source.remaining()
+        file.write(source.array(), offset, length)
+        if (isSequential && position == writtenEnd) {
+            writtenDigest.update(source.array(), offset, length)
+            writtenEnd += length
+        } else {
+            isSequential = false
+        }
     }
 
     @Throws(IOException::class)
@@ -53,6 +67,7 @@ internal class PCloudFileByteChannel(
         val file = randomAccessFile ?: throw IOException("Channel is not writable")
         if (size < file.length()) {
             file.setLength(size)
+            isSequential = false
         }
     }
 
@@ -64,11 +79,22 @@ internal class PCloudFileByteChannel(
         if (randomAccessFile == null || tempFile == null) {
             return
         }
+        var journalId: String? = null
         try {
             randomAccessFile.close()
             PCloudTempFiles.checkMayUpload()
-            PCloudClient.upload(path, tempFile)
+            val sha1 = if (isSequential && writtenEnd == tempFile.length()) {
+                PCloudTempFiles.hex(writtenDigest.digest())
+            } else {
+                PCloudTempFiles.sha1(tempFile)
+            }
+            // The data is whole: from here on a kill leaves it for the "upload again" offer.
+            journalId = PCloudUploadJournal.default.begin(
+                tempFile.name, path.toUri().toString(), path.fileName.toString(), tempFile.length(), sha1
+            )
+            PCloudClient.upload(path, tempFile, sha1)
         } finally {
+            journalId?.let { PCloudUploadJournal.default.remove(it) }
             PCloudTempFiles.wipe(tempFile)
         }
     }

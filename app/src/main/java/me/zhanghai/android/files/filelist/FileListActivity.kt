@@ -49,6 +49,8 @@ class FileListActivity : AppActivity() {
 
     private fun showContent(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
+            // Only on a fresh start, and once the saved credentials are unlocked.
+            me.zhanghai.android.files.storage.PCloudUploadPrompt.showIfNeeded(this)
             fragment = FileListFragment().putArgs(FileListFragment.Args(intent))
             supportFragmentManager.commit { add(android.R.id.content, fragment) }
         } else {

@@ -199,6 +199,14 @@
         <item quantity="other">Moving %1$,d files to “%2$s”</item>
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
+    <string name="pcloud_upload_again_title">Interrupted pCloud uploads</string>
+    <string name="pcloud_upload_again_message_format">Matriarch stopped while these files were being sent to pCloud. They are not on pCloud yet, but the data is still cached on this device:\n\n%1$s\n\nSending again sends each file whole (pCloud cannot continue a partial upload) and checks its checksum afterwards. A cached copy is deleted after 7 days.</string>
+    <string name="pcloud_upload_again_send">Upload again</string>
+    <string name="pcloud_upload_again_discard">Discard</string>
+    <string name="pcloud_upload_again_later">Later</string>
+    <string name="pcloud_upload_again_damaged_format">The cached copy of %1$s is damaged and was deleted</string>
+    <string name="pcloud_upload_again_done_format">%1$s uploaded and verified</string>
+    <string name="pcloud_upload_again_failed_format">Uploading %1$s failed: %2$s</string>
     <string name="file_job_pause">Pause</string>
     <string name="file_job_resume">Resume</string>
     <string name="file_job_paused">Paused</string>

@@ -2608,3 +2608,84 @@ class SaveChecksumFileJob(
         )
     }
 }
+
+/**
+ * Sends again the cached files of uploads to pCloud that were interrupted in their second phase
+ * ([me.zhanghai.android.files.provider.pcloud.PCloudUploadJournal]). The whole file is sent, as
+ * pCloud has no documented way to continue a partial upload; the first phase is not repeated.
+ */
+class UploadCachedFilesJob(private val ids: List<String>) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val journal = me.zhanghai.android.files.provider.pcloud.PCloudUploadJournal.default
+        for (entry in journal.entries().filter { it.id in ids }) {
+            throwIfInterrupted()
+            uploadCached(entry, journal)
+        }
+    }
+}
+
+@Throws(InterruptedIOException::class)
+private fun FileJob.uploadCached(
+    entry: me.zhanghai.android.files.provider.pcloud.PCloudUploadJournal.Entry,
+    journal: me.zhanghai.android.files.provider.pcloud.PCloudUploadJournal
+) {
+    val tempFiles = me.zhanghai.android.files.provider.pcloud.PCloudTempFiles
+    val file = File(tempFiles.directory, entry.tempName)
+    if (!file.isFile || file.length() != entry.size || tempFiles.sha1(file) != entry.sha1) {
+        showToast(getString(R.string.pcloud_upload_again_damaged_format, entry.name))
+        journal.remove(entry.id)
+        tempFiles.wipe(file)
+        return
+    }
+    val path = Paths.get(java.net.URI.create(entry.uri))
+    val scanInfo = ScanInfo().apply {
+        incrementFileCount()
+        addToSize(entry.size)
+    }
+    val transferInfo = TransferInfo(scanInfo, path.parent)
+    val notify = {
+        postTransferSizeNotification(
+            transferInfo, path, R.string.file_job_copy_notification_title_one_format,
+            R.plurals.file_job_copy_notification_title_multiple_format
+        )
+    }
+    TransferPhase.current.set { phase, delta, total ->
+        transferInfo.onPhase(phase, delta, total)
+        notify()
+    }
+    val progress = me.zhanghai.android.files.provider.common.DeferredUploadProgress(
+        { delta ->
+            pausePoint(transferInfo, notify)
+            transferInfo.addToTransferredSize(delta)
+            notify()
+        },
+        entry.size, alreadyCached = true
+    )
+    me.zhanghai.android.files.provider.common.DeferredUploadProgress.current.set(progress)
+    // A failure keeps the cached file for another try; success and cancelling do not.
+    var discard = false
+    try {
+        notify()
+        me.zhanghai.android.files.provider.pcloud.PCloudClient.upload(
+            path as me.zhanghai.android.files.provider.pcloud.PCloudPath, file, entry.sha1
+        )
+        progress.finish()
+        discard = true
+        showToast(getString(R.string.pcloud_upload_again_done_format, entry.name))
+    } catch (e: InterruptedIOException) {
+        discard = true
+        throw e
+    } catch (e: IOException) {
+        e.printStackTrace()
+        showToast(getString(R.string.pcloud_upload_again_failed_format, entry.name, e.message ?: ""))
+    } finally {
+        me.zhanghai.android.files.provider.common.DeferredUploadProgress.current.remove()
+        TransferPhase.current.remove()
+        transferInfo.endPhase()
+        if (discard) {
+            journal.remove(entry.id)
+            tempFiles.wipe(file)
+        }
+    }
+}

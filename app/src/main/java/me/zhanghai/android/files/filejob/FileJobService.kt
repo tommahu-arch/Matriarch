@@ -166,6 +166,10 @@ class FileJobService : Service() {
             startJob(CopyFileJob(sources, targetDirectory), context)
         }
 
+        fun uploadCachedFiles(ids: List<String>, context: Context) {
+            startJob(UploadCachedFilesJob(ids), context)
+        }
+
         fun create(path: Path, createDirectory: Boolean, context: Context) {
             startJob(CreateFileJob(path, createDirectory), context)
         }

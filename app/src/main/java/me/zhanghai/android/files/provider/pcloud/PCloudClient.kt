@@ -316,16 +316,17 @@ internal object PCloudClient {
     }
 
     @Throws(IOException::class)
-    fun upload(path: PCloudPath, file: File) {
+    fun upload(path: PCloudPath, file: File, expectedSha1: String? = null) {
         val parent = path.parent as PCloudPath?
             ?: throw FileSystemException(path.toString(), null, "Cannot write the root directory")
         val name = path.fileName.toString()
-        var fileBody: RequestBody = file.asRequestBody("application/octet-stream".toMediaType())
-        // The copy that asked for this upload wants to know how much has really been sent.
-        DeferredUploadProgress.current.get()?.let { progress ->
-            progress.onUploadStart()
-            fileBody = ProgressRequestBody(fileBody, progress::onSent)
-        }
+        // The copy that asked for this upload wants to know how much has really been sent; the
+        // SHA-1 of what is sent is kept to compare with what pCloud says it has.
+        val progress = DeferredUploadProgress.current.get()
+        progress?.onUploadStart()
+        val fileBody = UploadRequestBody(
+            file.asRequestBody("application/octet-stream".toMediaType()), progress?.let { it::onSent }
+        )
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("file", name, fileBody)
@@ -342,6 +343,24 @@ internal object PCloudClient {
         }
         entryCache.remove(path)
         LocalWatchService.onEntryCreated(path)
+        val sent = fileBody.sha1Hex
+        if (expectedSha1 != null && sent != expectedSha1) {
+            throw IOException("The cached copy changed while it was uploaded ($sent, not $expectedSha1)")
+        }
+        verifyChecksum(path, sent)
+    }
+
+    /** Asks pCloud for the SHA-1 of the file it has stored and compares it with what was sent. */
+    @Throws(IOException::class)
+    private fun verifyChecksum(path: PCloudPath, sentSha1: String) {
+        val stored = call(path, "checksumfile", "path" to path.toString()).optString("sha1")
+        // Every API host documents sha1; if it is missing there is nothing to compare.
+        if (stored.isNotEmpty() && !stored.equals(sentSha1, ignoreCase = true)) {
+            throw IOException(
+                "pCloud's copy of ${path.fileName} differs from what was sent " +
+                    "(pCloud has $stored, sent $sentSha1)"
+            )
+        }
     }
 
     /**
@@ -358,9 +377,17 @@ internal object PCloudClient {
         }
         private var closed = false
 
-        override fun write(b: Int) = delegate.write(b)
+        private val digest = java.security.MessageDigest.getInstance("SHA-1")
 
-        override fun write(b: ByteArray, off: Int, len: Int) = delegate.write(b, off, len)
+        override fun write(b: Int) {
+            delegate.write(b)
+            digest.update(b.toByte())
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            delegate.write(b, off, len)
+            digest.update(b, off, len)
+        }
 
         override fun flush() = delegate.flush()
 
@@ -369,11 +396,17 @@ internal object PCloudClient {
                 return
             }
             closed = true
+            var journalId: String? = null
             try {
                 delegate.close()
                 PCloudTempFiles.checkMayUpload()
-                upload(path, file)
+                val sha1 = PCloudTempFiles.hex(digest.digest())
+                journalId = PCloudUploadJournal.default.begin(
+                    file.name, path.toUri().toString(), path.fileName.toString(), file.length(), sha1
+                )
+                upload(path, file, sha1)
             } finally {
+                journalId?.let { PCloudUploadJournal.default.remove(it) }
                 PCloudTempFiles.wipe(file)
             }
         }
@@ -384,24 +417,42 @@ internal object PCloudClient {
     private const val HTTP_RANGE_NOT_SATISFIABLE = 416
 }
 
-/** Reports the bytes handed to the connection, at most every 250 ms. */
-private class ProgressRequestBody(
+/**
+ * The file body of an upload: reports the bytes handed to the connection (at most every 250 ms,
+ * if [onBytes] is given) and keeps the SHA-1 of everything written, restarted whenever OkHttp
+ * writes the body again (a retry or redirect).
+ */
+private class UploadRequestBody(
     private val delegate: RequestBody,
-    private val onBytes: (Long) -> Unit
+    private val onBytes: ((Long) -> Unit)?
 ) : RequestBody() {
+    private var digest = java.security.MessageDigest.getInstance("SHA-1")
+
+    /** The SHA-1 of the last complete write of the body. */
+    var sha1Hex: String = ""
+        private set
+
     override fun contentType() = delegate.contentType()
 
     override fun contentLength() = delegate.contentLength()
 
     override fun writeTo(sink: okio.BufferedSink) {
+        digest = java.security.MessageDigest.getInstance("SHA-1")
+        val digestStream = object : java.io.OutputStream() {
+            override fun write(b: Int) = digest.update(b.toByte())
+
+            override fun write(b: ByteArray, off: Int, len: Int) = digest.update(b, off, len)
+        }
         var pending = 0L
         var lastMillis = System.currentTimeMillis()
         val counting = object : okio.ForwardingSink(sink) {
             override fun write(source: okio.Buffer, byteCount: Long) {
+                // Before the bytes are taken out of the buffer.
+                source.copyTo(digestStream, 0, byteCount)
                 super.write(source, byteCount)
                 pending += byteCount
                 val now = System.currentTimeMillis()
-                if (now - lastMillis >= 250) {
+                if (onBytes != null && now - lastMillis >= 250) {
                     onBytes(pending)
                     pending = 0
                     lastMillis = now
@@ -410,9 +461,10 @@ private class ProgressRequestBody(
         }.buffer()
         delegate.writeTo(counting)
         counting.flush()
-        if (pending > 0) {
+        if (onBytes != null && pending > 0) {
             onBytes(pending)
         }
+        sha1Hex = PCloudTempFiles.hex(digest.digest())
     }
 }
 

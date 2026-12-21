@@ -15,7 +15,9 @@ package me.zhanghai.android.files.provider.common
  */
 class DeferredUploadProgress(
     private val listener: ((Long) -> Unit)?,
-    private val totalSize: Long
+    private val totalSize: Long,
+    /** The data is already cached (an upload that is sent again): there is no first phase. */
+    alreadyCached: Boolean = false
 ) {
     /** Set when the copy was cancelled or failed: the upload must not start. */
     @Volatile
@@ -29,10 +31,12 @@ class DeferredUploadProgress(
     private val phases = TransferPhase.current.get()
 
     init {
-        phases?.onPhase(1, 0, totalSize)
+        if (!alreadyCached) {
+            phases?.onPhase(1, 0, totalSize)
+        }
     }
 
-    private var written = 0L
+    private var written = if (alreadyCached) totalSize else 0L
     private var sent = 0L
     private var reported = 0L
 

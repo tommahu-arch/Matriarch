@@ -20,7 +20,7 @@ import me.zhanghai.android.files.provider.common.DeferredUploadProgress
  * encryption is what protects blocks that were not reached.
  */
 object PCloudTempFiles {
-    private val directory: File
+    val directory: File
         get() = File(application.noBackupFilesDir, "pcloud-upload").apply { mkdirs() }
 
     fun create(): File = File.createTempFile("upload", ".tmp", directory)
@@ -53,9 +53,35 @@ object PCloudTempFiles {
         }
     }
 
-    /** At app start: nothing can be uploading then, so whatever is here was left by an ended process. */
+    fun sha1(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-1")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(256 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read == -1) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return hex(digest.digest())
+    }
+
+    fun hex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
+
+    /**
+     * At app start: nothing can be uploading then, so whatever is here was left by an ended
+     * process. Files of uploads that were in phase 2 and are still whole are kept for the "upload
+     * again" offer ([PCloudUploadJournal]); everything else is wiped.
+     */
     fun sweep() {
-        directory.listFiles()?.forEach { wipe(it) }
+        val keep = PCloudUploadJournal.default.validEntries(
+            PCloudUploadJournal.MAX_AGE_MILLIS, System.currentTimeMillis(), ::wipe
+        ).map { it.tempName }.toSet()
+        directory.listFiles()?.forEach {
+            if (!it.name.startsWith(PCloudUploadJournal.FILE_NAME) && it.name !in keep) {
+                wipe(it)
+            }
+        }
         // Where older versions put them.
         application.cacheDir.listFiles { f -> f.name.startsWith("pcloud-upload") }?.forEach { wipe(it) }
     }

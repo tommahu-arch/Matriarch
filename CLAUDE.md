@@ -230,8 +230,20 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   throws `InterruptedIOException`). The job total counts cache and upload as halves (`DeferredUploadProgress`, upload bytes
   counted by `ProgressRequestBody`, every 250 ms); the notification shows "Phase 1: Caching" and "Phase 2: Copying" each from
   0 to 100% with its own speed (`TransferPhase` thread-local, `TransferInfo.onPhase`; the old 563 MB/s figure was the write
-  to the temp file). Not done (planned phase 2): a journal to resume an interrupted upload (pCloud has `upload_create/
-  upload_write/upload_save`), a prompt at launch, `checksumfile` verification, purging truncated files on other remotes.
+  to the temp file). Verification and "upload again" (owner request 2026-12-21; `PCloudUploadJournal`, `PCloudUploadPrompt`,
+  `UploadCachedFilesJob`): pCloud has NO documented resumable upload (checked docs.pcloud.com 2026-12-21: only `uploadfile`,
+  one request with `nopartial`; `uploadprogress` is observation only; `upload_create/upload_write/upload_save` and the
+  `file_open/file_write` descriptor methods are not in the docs; an earlier claim in this project that they exist was
+  wrong). So: every upload sends a SHA-1 computed over the bytes written to the connection (`UploadRequestBody`), is
+  compared with the cache's SHA-1 (taken while phase 1 wrote it, or by a read pass if the writes were not sequential),
+  and then with `checksumfile` (`sha1` is documented for both API hosts; `md5` only api, `sha256` only eapi); a
+  difference throws (the failed copy deletes the target). Before phase 2 starts the complete cache file is entered in
+  `pcloud-upload/journal.txt`; the entry is removed on success, error or cancel, so only a kill leaves it. At start the sweep keeps
+  files of valid entries (file whole, younger than 7 days) and wipes the rest; `FileListActivity.showContent` (fresh start,
+  after unlock) shows the dialog: Upload again (sends the whole file again, checks the cache's SHA-1 first, no phase 1, a
+  failure keeps the cache for another try) / Discard (wipes) / Later. Not done: truncated files on other remotes
+  (rclone/Drive can leave a finished-looking one), verification for other storages, resuming mid-upload (impossible
+  with pCloud's documented API).
   Local safe copies: `provider/linux/PartFileJournal.kt` records each `.matriarch-<hex>.part` path in
   `noBackupFilesDir/active_part_files` before creating it and removes it when done; the start-up sweep wipes what is listed
   (only names of that pattern). Copies run in the root process are not recorded.
