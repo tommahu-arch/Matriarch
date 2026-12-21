@@ -12,8 +12,14 @@ import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.asPathName
 
+/** The first volume of a split 7z archive, "name.7z.001" (the other volumes are not archives to open). */
+private val firstSevenZipVolume = Regex("""\.7z\.0*1$""", RegexOption.IGNORE_CASE)
+
 fun MimeType.Companion.guessFromPath(path: String): MimeType {
     val fileName = path.asPathName().fileName ?: return DIRECTORY
+    if (firstSevenZipVolume.containsMatchIn(fileName.toString())) {
+        return "application/x-7z-compressed".asMimeType()
+    }
     return guessFromExtension(fileName.asFileName().singleExtension)
 }
 
@@ -76,7 +82,27 @@ private val extensionToMimeTypeOverrideMap = mapOf(
     "sqlite3" to "application/vnd.sqlite3",
     "iso" to "application/x-iso9660-image",
     "img" to "application/x-raw-disk-image",
-    "toml" to "application/toml"
+    "toml" to "application/toml",
+    // Matriarch: archives (7-Zip and libarchive read them)
+    "wim" to "application/x-ms-wim",
+    "swm" to "application/x-ms-wim",
+    "esd" to "application/x-ms-wim",
+    "squashfs" to "application/x-squashfs",
+    "sqfs" to "application/x-squashfs",
+    "cramfs" to "application/x-cramfs",
+    "arj" to "application/x-arj",
+    "chm" to "application/vnd.ms-htmlhelp",
+    "xar" to "application/x-xar",
+    "dmg" to "application/x-apple-diskimage",
+    "lzh" to "application/x-lha",
+    "lha" to "application/x-lha",
+    "tgz" to "application/x-compressed-tar",
+    "taz" to "application/x-compressed-tar",
+    "tbz" to "application/x-bzip-compressed-tar",
+    "tbz2" to "application/x-bzip-compressed-tar",
+    "tb2" to "application/x-bzip-compressed-tar",
+    "txz" to "application/x-xz-compressed-tar",
+    "tzst" to "application/x-zstd-compressed-tar"
 ).mapValues { it.value.asMimeType() }
 
 fun MimeType.Companion.forSpecialPosixFileType(type: PosixFileType): MimeType? =

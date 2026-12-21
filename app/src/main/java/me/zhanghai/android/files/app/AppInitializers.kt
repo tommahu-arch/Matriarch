@@ -124,6 +124,7 @@ private fun sweepPCloudTempFiles() {
         try {
             me.zhanghai.android.files.provider.pcloud.PCloudTempFiles.sweep()
             me.zhanghai.android.files.provider.linux.PartFileJournal.sweep()
+            me.zhanghai.android.files.provider.archive.archiver.ArchiveTempFiles.sweep()
         } catch (e: Exception) {
             e.printStackTrace()
         }

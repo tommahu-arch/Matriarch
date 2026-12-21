@@ -13,6 +13,7 @@ import androidx.annotation.MainThread
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.fileproperties.checksum.ChecksumInfo
+import me.zhanghai.android.files.provider.archive.archiver.ArchiveCreateOptions
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
@@ -136,12 +137,10 @@ class FileJobService : Service() {
         fun archive(
             sources: List<Path>,
             archiveFile: Path,
-            format: Int,
-            filter: Int,
-            password: String?,
+            options: ArchiveCreateOptions,
             context: Context
         ) {
-            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
+            startJob(ArchiveFileJob(sources, archiveFile, options), context)
         }
 
         fun generateChecksum(

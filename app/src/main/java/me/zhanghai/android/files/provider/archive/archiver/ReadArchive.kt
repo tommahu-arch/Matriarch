@@ -218,7 +218,9 @@ class ReadArchive : Closeable {
         val owner: PosixUser?,
         val group: PosixGroup?,
         val mode: Set<PosixFileModeBit>,
-        val symbolicLinkTarget: String?
+        val symbolicLinkTarget: String?,
+        // Matriarch: the item number when the entry comes from 7-Zip (SevenZipArchiveReader), else -1.
+        val sevenZipIndex: Int = -1
     ) {
         val isDirectory: Boolean
             get() = type == PosixFileType.DIRECTORY

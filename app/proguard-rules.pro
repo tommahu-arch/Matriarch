@@ -71,3 +71,7 @@
 -dontwarn java.rmi.ServerException
 -dontwarn javax.security.auth.login.CredentialException
 -dontwarn javax.security.auth.login.FailedLoginException
+
+# Matriarch: the 7-Zip bridge (libsevenzipjni.so) finds these interfaces' methods and SevenZipException's constructor
+# by name through JNI, so R8 must not rename or remove them.
+-keep class me.zhanghai.android.files.provider.archive.sevenzip.** { *; }

@@ -442,6 +442,22 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `StorageSpace.peek` (a failed query is retried after 2 minutes, but only when the row is bound again). The phone's own SFTP server
   answers `statvfs@openssh.com` for paths on the device (`SftpSubsystem.statvfs`), so a Matriarch SFTP storage shows space too; other
   Android SFTP servers usually do not. Tested on the SM-X946B against the SM-S918B.
+- 7-Zip engine (owner request 2026-12-21; `sevenzip/`, `provider/archive/sevenzip/`, `archiver/ArchiveCreateOptions.kt`, `SplitSeekableChannel.kt`):
+  7-Zip 26.06 (`sevenzip/SEVENZIP_VERSION`; LGPL 2.1+, BSD parts; compatible with GPL-3) is built by `sevenzip/build.sh` with its own
+  makefile and `DISABLE_RAR=1` (all unRAR-restricted code removed; no RAR from it, libarchive still reads RAR) into
+  `app/src/main/jniLibs/<abi>/lib7zip.so` plus our JNI bridge `libsevenzipjni.so` (`sevenzip/wrapper/sevenzip_jni.cpp`; gitignored output, so
+  run it before `assembleRelease` after a fresh checkout; only arm64 by default, `ABIS=` for more; other ABIs fall back to libarchive through
+  `SevenZipArchiveReader.isAvailable`). Reading: `ArchiveReader` routes by extension (7z, wim, swm, esd, squashfs, sqfs, cramfs, arj, chm, xar,
+  dmg, `.7z.001`) to `SevenZipArchiveReader`; passwords through the existing `ArchivePasswordRequiredException` flow; a wrong 7z password is
+  detected at the end of the data (no verifier), only header-encrypted archives fail early; per-file extraction from a solid archive decodes from
+  the start. Multi-volume needs every volume beside the first. Writing: `SevenZipArchiveWriter` (zip, 7z; wim possible, not offered) with
+  `ArchiveCreateOptions` (format, level, method, solid, password + zip encryption or 7z header encryption, volume size, verify); the zip and wim
+  handlers seek their input, so sources must be seekable. Split volumes are cut in Kotlin (`SplitSeekableChannel`, `name.7z.001`, ...); 7-Zip's
+  format library has no splitting. tar.gz/bz2/xz/zst are written by libarchive (`WriteArchive` takes a level). Remote targets are built in
+  `noBackupFilesDir/archive-temp` (swept at start) and copied. Verify reads the new archive back (`SevenZipArchiveReader.verify`) and a failure
+  deletes the archive. The dialog remembers its choices (`Settings.CREATE_ARCHIVE_OPTIONS`, never the password). `proguard-rules.pro` keeps the
+  `sevenzip` package (JNI looks up methods by name). Host unit tests need `sevenzip/build-host.sh` and the fixtures from `make-test-fixtures.sh`
+  (skipped otherwise). Not tested on a device yet. Not done: NSIS and `.exe`, SquashFS fixture, resuming, 7-Zip credit in the About screen.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

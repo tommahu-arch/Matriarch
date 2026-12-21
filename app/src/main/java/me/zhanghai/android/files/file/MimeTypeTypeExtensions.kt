@@ -37,7 +37,19 @@ private val supportedArchiveMimeTypes = mutableListOf(
     "application/x-redhat-package-manager",
     "application/x-tar",
     "application/x-ustar",
-    "application/x-xz"
+    "application/x-xz",
+    // Matriarch: read by 7-Zip (provider/archive/sevenzip) or libarchive, see MimeTypeConversionExtensions.kt
+    "application/x-apple-diskimage",
+    "application/x-arj",
+    "application/x-bzip-compressed-tar",
+    "application/x-compressed-tar",
+    "application/x-cramfs",
+    "application/x-ms-wim",
+    "application/x-squashfs",
+    "application/x-xar",
+    "application/x-xz-compressed-tar",
+    "application/x-zstd-compressed-tar",
+    "application/vnd.ms-htmlhelp"
 ).map { it.asMimeType() }.toSet()
 
 val MimeType.isImage: Boolean

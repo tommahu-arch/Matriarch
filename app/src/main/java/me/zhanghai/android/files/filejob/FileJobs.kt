@@ -25,6 +25,10 @@ import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
 import java8.nio.file.Files
+import android.system.OsConstants
+import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.provider.common.PosixFileAttributes
+import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -36,6 +40,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
+import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.compat.mainExecutorCompat
@@ -52,6 +57,15 @@ import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.provider.common.TransferPhase
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
+import me.zhanghai.android.files.provider.archive.archiver.ArchiveCreateOptions
+import me.zhanghai.android.files.provider.archive.archiver.ArchiveFormat
+import me.zhanghai.android.files.provider.archive.archiver.ArchiveTempFiles
+import me.zhanghai.android.files.provider.archive.archiver.SplitSeekableChannel
+import me.zhanghai.android.files.provider.archive.archiver.VolumeStore
+import me.zhanghai.android.files.provider.archive.sevenzip.SevenZipArchiveReader
+import me.zhanghai.android.files.provider.archive.sevenzip.SevenZipArchiveWriter
+import me.zhanghai.android.files.provider.archive.sevenzip.SevenZipSeekableOutput
+import me.zhanghai.android.files.provider.common.toInt
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.ByteString
@@ -752,39 +766,204 @@ private class ActionAllInfo(
 class ArchiveFileJob(
     private val sources: List<Path>,
     private val archiveFile: Path,
-    private val format: Int,
-    private val filter: Int,
-    private val password: String?
+    private val options: ArchiveCreateOptions
 ) : FileJob() {
+    private val useSevenZip: Boolean
+        get() = options.format.isSevenZipFormat && SevenZipArchiveReader.isAvailable
+
     @Throws(IOException::class)
     override fun run() {
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
-        val channel = archiveFile.newByteChannel(
-            StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
-        )
+        val transferInfo = TransferInfo(scanInfo, archiveFile)
+        // Archives need random access to be written (7z and zip go back to their headers), which remote storage
+        // may not give: they are built in a folder of the app and then copied.
+        val tempDirectory = if (archiveFile.isLinuxPath) null else ArchiveTempFiles.newDirectory()
+        val workFile = tempDirectory
+            ?.let { Paths.get(File(it, archiveFile.fileName.toString()).path) }
+            ?: archiveFile
+        val store = if (options.volumeSize > 0) PathVolumeStore(workFile) else null
         var successful = false
         try {
+            val channel: SeekableByteChannel = if (store != null) {
+                SplitSeekableChannel(options.volumeSize, store)
+            } else {
+                workFile.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+            }
             channel.use {
-                ArchiveWriter(channel, format, filter, password).use { writer ->
-                    val transferInfo = TransferInfo(scanInfo, archiveFile)
-                    for (source in sources) {
-                        val target = getTargetFileName(source)
-                        archiveRecursively(source, writer, target, transferInfo)
-                        throwIfInterrupted()
-                    }
+                if (useSevenZip) {
+                    runSevenZip(channel, transferInfo)
+                } else {
+                    runLibarchive(channel, transferInfo)
                 }
+            }
+            if (options.verify) {
+                verify(workFile, store, transferInfo)
+            }
+            if (tempDirectory != null) {
+                moveToTarget(workFile, store)
             }
             successful = true
         } finally {
             if (!successful) {
-                try {
-                    archiveFile.deleteIfExists()
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                } catch (e: UnsupportedOperationException) {
-                    e.printStackTrace()
+                deleteArchive(archiveFile, store?.let { PathVolumeStore(archiveFile, it.created) })
+                deleteArchive(workFile, store)
+            }
+            tempDirectory?.deleteRecursively()
+        }
+    }
+
+    private fun deleteArchive(file: Path, store: PathVolumeStore?) {
+        try {
+            if (store != null) {
+                store.deleteAll()
+            } else {
+                file.deleteIfExists()
+            }
+        } catch (e: IOException) {
+            e.printStackTrace()
+        } catch (e: UnsupportedOperationException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun moveToTarget(workFile: Path, store: PathVolumeStore?) {
+        val names = store?.created?.sorted()?.map { store.nameOf(it) } ?: listOf(workFile.fileName.toString())
+        for (name in names) {
+            val from = workFile.resolveSibling(name)
+            val to = archiveFile.resolveSibling(name)
+            from.copyTo(to)
+            throwIfInterrupted()
+        }
+    }
+
+    private fun Path.copyTo(target: Path) {
+        Files.copy(this, target)
+    }
+
+    @Throws(IOException::class)
+    private fun runLibarchive(channel: SeekableByteChannel, transferInfo: TransferInfo) {
+        val (format, filter) = when (options.format) {
+            ArchiveFormat.ZIP -> Archive.FORMAT_ZIP to Archive.FILTER_NONE
+            ArchiveFormat.SEVEN_Z -> Archive.FORMAT_7ZIP to Archive.FILTER_NONE
+            ArchiveFormat.TAR_GZ -> Archive.FORMAT_TAR to Archive.FILTER_GZIP
+            ArchiveFormat.TAR_BZ2 -> Archive.FORMAT_TAR to Archive.FILTER_BZIP2
+            ArchiveFormat.TAR_XZ -> Archive.FORMAT_TAR to Archive.FILTER_XZ
+            ArchiveFormat.TAR_ZST -> Archive.FORMAT_TAR to Archive.FILTER_ZSTD
+        }
+        // libarchive writes a password into zip only.
+        val password = if (options.format == ArchiveFormat.ZIP) options.password else null
+        val level = if (options.format.isSevenZipFormat) null else options.filterLevel()
+        ArchiveWriter(channel, format, filter, password, level).use { writer ->
+            for (source in sources) {
+                val target = getTargetFileName(source)
+                archiveRecursively(source, writer, target, transferInfo)
+                throwIfInterrupted()
+            }
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun runSevenZip(channel: SeekableByteChannel, transferInfo: TransferInfo) {
+        val items = collectItems()
+        val output = channel as? SevenZipSeekableOutput ?: ChannelOutput(channel)
+        val jobThread = Thread.currentThread()
+        var currentFile: Path = archiveFile
+        SevenZipArchiveWriter.create(output, options, items, object : SevenZipArchiveWriter.Listener {
+            override fun onProgress(delta: Long) {
+                pausePoint(transferInfo) { postArchiveNotification(transferInfo, currentFile) }
+                transferInfo.addToTransferredSize(delta)
+                postArchiveNotification(transferInfo, currentFile)
+            }
+
+            override fun onItemStarted(item: SevenZipArchiveWriter.Item) {
+                item.file?.let { currentFile = it }
+                postArchiveNotification(transferInfo, currentFile)
+            }
+
+            override fun onItemFinished(item: SevenZipArchiveWriter.Item) {
+                if (!item.isDirectory) {
+                    transferInfo.incrementTransferredFileCount()
                 }
             }
+
+            override fun isCancelled(): Boolean = jobThread.isInterrupted
+        })
+        throwIfInterrupted()
+    }
+
+    /** The files and folders to archive, with the names they get in the archive. */
+    @Throws(IOException::class)
+    private fun collectItems(): List<SevenZipArchiveWriter.Item> {
+        val items = mutableListOf<SevenZipArchiveWriter.Item>()
+        for (source in sources) {
+            val target = getTargetFileName(source)
+            Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
+                override fun preVisitDirectory(
+                    directory: Path,
+                    attributes: BasicFileAttributes
+                ): FileVisitResult {
+                    items += itemOf(directory, target.resolveForeign(source.relativize(directory)), attributes)
+                    throwIfInterrupted()
+                    return FileVisitResult.CONTINUE
+                }
+
+                override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                    items += itemOf(file, target.resolveForeign(source.relativize(file)), attributes)
+                    throwIfInterrupted()
+                    return FileVisitResult.CONTINUE
+                }
+            })
+        }
+        // An entry with an empty name is the folder that holds the sources; it is not part of the archive.
+        return items.filter { it.entryName.isNotEmpty() }
+    }
+
+    private fun itemOf(
+        file: Path,
+        entryName: Path,
+        attributes: BasicFileAttributes
+    ): SevenZipArchiveWriter.Item {
+        val posix = attributes as? PosixFileAttributes
+        val permissions = posix?.mode()?.toInt()?.and(0xFFF)
+            ?: if (attributes.isDirectory) 0x1ED else 0x1A4  // 0755 / 0644
+        val modifiedTicks = attributes.lastModifiedTime().toInstant().let {
+            (it.epochSecond + 11_644_473_600L) * 10_000_000L + it.nano / 100
+        }
+        val name = entryName.toString().trimStart('/')
+        return when {
+            attributes.isSymbolicLink -> SevenZipArchiveWriter.Item(
+                null, name, false, 0, modifiedTicks, OsConstants.S_IFLNK or 0x1FF,
+                file.readSymbolicLinkByteString().toString()
+            )
+            attributes.isDirectory -> SevenZipArchiveWriter.Item(
+                file, name, true, 0, modifiedTicks, OsConstants.S_IFDIR or permissions
+            )
+            else -> SevenZipArchiveWriter.Item(
+                file, name, false, attributes.size(), modifiedTicks, OsConstants.S_IFREG or permissions
+            )
+        }
+    }
+
+    /** Reads the archive back and checks its checksums, so that a bad one is not left behind. */
+    @Throws(IOException::class)
+    private fun verify(workFile: Path, store: PathVolumeStore?, transferInfo: TransferInfo) {
+        if (!SevenZipArchiveReader.isAvailable) {
+            return
+        }
+        // A tar archive is a stream of one compressed file: reading it all checks the filter's checksum.
+        val first = if (store != null) workFile.resolveSibling(store.nameOf(0)) else workFile
+        val passwords = listOfNotNull(options.password)
+        val jobThread = Thread.currentThread()
+        val failed = try {
+            SevenZipArchiveReader.verify(first, passwords) { !jobThread.isInterrupted }
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: IOException) {
+            throw IOException("The new archive could not be read back: ${e.message}", e)
+        }
+        throwIfInterrupted()
+        if (failed.isNotEmpty()) {
+            throw IOException("The new archive failed its check: " + failed.take(3).joinToString())
         }
     }
 
@@ -821,6 +1000,63 @@ class ArchiveFileJob(
                 return super.visitFileFailed(file, exception)
             }
         })
+    }
+
+    /** The volumes of a split archive: "name.7z.001", "name.7z.002"... beside [base]. */
+    private class PathVolumeStore(
+        private val base: Path,
+        val created: MutableSet<Int> = sortedSetOf()
+    ) : VolumeStore {
+        fun nameOf(index: Int): String = "%s.%03d".format(base.fileName.toString(), index + 1)
+
+        private fun pathOf(index: Int): Path = base.resolveSibling(nameOf(index))
+
+        override fun open(index: Int, create: Boolean): SeekableByteChannel {
+            val options = if (create) {
+                arrayOf(StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE)
+            } else {
+                arrayOf(StandardOpenOption.READ, StandardOpenOption.WRITE)
+            }
+            return pathOf(index).newByteChannel(*options).also { created += index }
+        }
+
+        override fun delete(index: Int) {
+            pathOf(index).deleteIfExists()
+            created -= index
+        }
+
+        fun deleteAll() {
+            for (index in created.toList()) {
+                pathOf(index).deleteIfExists()
+            }
+            created.clear()
+        }
+    }
+
+    /** A [SeekableByteChannel] as the output of 7-Zip. */
+    private class ChannelOutput(private val channel: SeekableByteChannel) : SevenZipSeekableOutput {
+        override fun write(buffer: ByteArray, offset: Int, length: Int) {
+            val source = java.nio.ByteBuffer.wrap(buffer, offset, length)
+            while (source.hasRemaining()) {
+                channel.write(source)
+            }
+        }
+
+        override fun seek(offset: Long, origin: Int): Long {
+            val position = when (origin) {
+                0 -> offset
+                1 -> channel.position() + offset
+                else -> channel.size() + offset
+            }
+            channel.position(position)
+            return position
+        }
+
+        override fun setSize(size: Long) {
+            if (size < channel.size()) {
+                channel.truncate(size)
+            }
+        }
     }
 }
 

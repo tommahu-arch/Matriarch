@@ -102,8 +102,11 @@ object Settings {
             FileSortOptions(FileSortOptions.By.NAME, FileSortOptions.Order.ASCENDING, true)
         )
 
-    val CREATE_ARCHIVE_TYPE: SettingLiveData<Int> =
-        ResourceIdSettingLiveData(R.string.pref_key_create_archive_type, R.id.zipRadio)
+    // Matriarch: the choices of the Create archive dialog, see ArchiveCreateOptions.serialize().
+    val CREATE_ARCHIVE_OPTIONS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_create_archive_options, R.string.pref_default_value_create_archive_options
+        )
 
     val FTP_SERVER_ANONYMOUS_LOGIN: SettingLiveData<Boolean> =
         BooleanSettingLiveData(

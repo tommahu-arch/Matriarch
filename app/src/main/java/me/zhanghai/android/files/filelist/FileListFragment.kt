@@ -99,6 +99,7 @@ import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
+import me.zhanghai.android.files.provider.archive.archiver.ArchiveCreateOptions
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -1477,17 +1478,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         CreateArchiveDialogFragment.show(files, this)
     }
 
-    override fun archive(
-        files: FileItemSet,
-        name: String,
-        format: Int,
-        filter: Int,
-        password: String?
-    ) {
+    override fun archive(files: FileItemSet, name: String, options: ArchiveCreateOptions) {
         val archiveFile = viewModel.currentPath.resolve(name)
-        FileJobService.archive(
-            makePathListForJob(files), archiveFile, format, filter, password, requireContext()
-        )
+        FileJobService.archive(makePathListForJob(files), archiveFile, options, requireContext())
         viewModel.selectFiles(files, false)
     }
 
