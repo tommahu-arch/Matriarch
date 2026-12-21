@@ -10,3 +10,4 @@
 *.iml
 /rclone/build/
 /app/src/main/jniLibs/
+/sevenzip/build/
