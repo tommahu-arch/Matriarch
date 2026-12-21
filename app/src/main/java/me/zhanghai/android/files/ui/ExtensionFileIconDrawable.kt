@@ -126,30 +126,30 @@ class ExtensionFileIconDrawable(
             return if (dot > 0 && dot < fileName.length - 1) fileName.substring(dot + 1) else ""
         }
 
-        // Dimensions are in the units of the vector drawable's viewport (712 x 968), see art/matriarch_file_icon.svg.
-        private const val VIEWPORT_WIDTH = 712f
+        // Dimensions are in the units of the vector drawable's viewport (756 x 968), see art/matriarch_file_icon.svg.
+        private const val VIEWPORT_WIDTH = 756f
         private const val VIEWPORT_HEIGHT = 968f
         private val PAGE_PATH = PathParser.createPathFromPathData(
-            "M85,6.75H530L705.25,180V882A78,78 0 0 1 627,961.25H85A78,78 0 0 1 6.75,882V85A78,78 0 0 1 85,6.75Z"
+            "M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z"
         )
         private val CAPSULE_PATH = PathParser.createPathFromPathData(
-            "M6.75,568H550A75,127.25 0 0 1 550,822.5H6.75Z"
+            "M6.5,567H593A76,128 0 0 1 593,823H6.5Z"
         )
         private val FOLD_PATH = PathParser.createPathFromPathData(
-            "M527,6.75V93.5A90,90 0 0 0 617,183.5H705.25L530,6.75Z"
+            "M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5V181L574,6.5Z"
         )
         // Page outline, the fold's edge and the capsule's outline (open at the left, where it joins the page's border).
         private val OUTLINE_PATH = PathParser.createPathFromPathData(
-            "M85,6.75H530L705.25,180V882A78,78 0 0 1 627,961.25H85A78,78 0 0 1 6.75,882V85A78,78 0 0 1 85,6.75Z" +
-                "M527,6.75V93.5A90,90 0 0 0 617,183.5H705.25M6.75,568H550A75,127.25 0 0 1 550,822.5H6.75"
+            "M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z" +
+                "M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5M6.5,567H593A76,128 0 0 1 593,823H6.5"
         )
         private val PLAIN_OUTLINE_PATH = PathParser.createPathFromPathData(
-            "M85,6.75H530L705.25,180V882A78,78 0 0 1 627,961.25H85A78,78 0 0 1 6.75,882V85A78,78 0 0 1 85,6.75Z" +
-                "M527,6.75V93.5A90,90 0 0 0 617,183.5H705.25"
+            "M96.5,6.5H574L748.5,181V870.5A90,90 0 0 1 658.5,960.5H96.5A90,90 0 0 1 6.5,870.5V96.5A90,90 0 0 1 96.5,6.5Z" +
+                "M570.5,6.5V94.5A90,90 0 0 0 660.5,184.5H748.5"
         )
         private const val PLAIN_PAGE_COLOR = 0xFFE6FAFF.toInt()
         private const val PLAIN_FOLD_COLOR = 0xFFE9F1F2.toInt()
-        private const val STROKE_WIDTH = 13.5f
+        private const val STROKE_WIDTH = 13f
         private const val OUTLINE_COLOR = 0xFF081218.toInt()
         private const val CAPSULE_COLOR = 0xFFE9F1F2.toInt()
 
@@ -159,10 +159,10 @@ class ExtensionFileIconDrawable(
             hsv[2] *= 0.78f
             return Color.HSVToColor(hsv)
         }
-        private const val CAPSULE_CENTER_Y = 695.25f
+        private const val CAPSULE_CENTER_Y = 695f
         // Middle of the inside of the capsule, which is open at the left (the page's edge) and rounded at the right.
-        private const val TEXT_CENTER_X = 316f
-        private const val TEXT_AREA_WIDTH = 520f
+        private const val TEXT_CENTER_X = 338f
+        private const val TEXT_AREA_WIDTH = 564f
         private const val TEXT_MAX_CAP_HEIGHT = 130f
 
         private const val SIZE = 48
