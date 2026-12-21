@@ -22,7 +22,7 @@ android {
         targetSdk 36
         // Matriarch's own numbering: versionName 0.0.N, versionCode 1000 + N.
         versionCode 1063
-        versionName '0.0.62'
+        versionName '0.0.63'
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
         resValue 'string', 'app_provider_authority', applicationId + '.app_provider'
