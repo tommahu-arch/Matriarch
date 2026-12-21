@@ -141,6 +141,17 @@ internal object PCloudClient {
         return json.getLong("userid") to json.optString("email")
     }
 
+    /** Free and total bytes of the account (pCloud `userinfo`), or null. */
+    fun getSpace(authority: PCloudAuthority): Pair<Long, Long>? =
+        try {
+            val json = execute(newRequest(authority, "userinfo").build())
+            val quota = json.optLong("quota", 0)
+            val used = json.optLong("usedquota", 0)
+            if (quota <= 0) null else (quota - used).coerceAtLeast(0) to quota
+        } catch (e: Exception) {
+            null
+        }
+
     @Throws(IOException::class)
     fun list(directory: PCloudPath): List<Pair<PCloudPath, Entry>> {
         val json = call(directory, "listfolder", "path" to directory.toString())

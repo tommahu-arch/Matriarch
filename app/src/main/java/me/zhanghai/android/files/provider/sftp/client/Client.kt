@@ -222,6 +222,25 @@ object Client {
         LocalWatchService.onEntryDeleted(path as Java8Path)
     }
 
+    /** Free and total bytes through OpenSSH's statvfs extension, or null when not supported. */
+    fun getSpace(path: Path): Pair<Long, Long>? {
+        return try {
+            val engine = getClient(path.authority).sftpEngine
+            val request = engine.newExtendedRequest("statvfs@openssh.com")
+                .putString(path.remotePath)
+            val response = engine.request(request).retrieve(30, java.util.concurrent.TimeUnit.SECONDS)
+            response.ensurePacketTypeIs(net.schmizz.sshj.sftp.PacketType.EXTENDED_REPLY)
+            response.readUInt64() // f_bsize
+            val fragmentSize = response.readUInt64()
+            val blocks = response.readUInt64()
+            response.readUInt64() // f_bfree
+            val available = response.readUInt64()
+            if (fragmentSize <= 0 || blocks <= 0) null else available * fragmentSize to blocks * fragmentSize
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     @Throws(ClientException::class)
     private fun getClient(authority: Authority): SFTPClient {
         authenticator.ensureAccess(authority)

@@ -407,6 +407,18 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   leave the device). The drawer icon becomes the white, rounded warning triangle (tinted like the other drawer icons) while a
   library is vulnerable or has an unpinned update. Not covered: code copied into the tree (dav4jvm sources, `libs/*.jar`), native libraries,
   `coreLibraryDesugaring`, build plugins.
+- Storage space and shortcut appearance (owner request 2026-12-21; `storage/StorageSpace.kt`, `navigation/StorageAppearanceDialog*.kt`,
+  `NavigationItems.kt`): the drawer subtitle of network storages shows free/total space. `StorageSpace.peek` never blocks: it returns the
+  cache and refreshes in the background (10 min if it worked, 2 min after a failure; `updates` makes the drawer rebuild). Sources:
+  pCloud `userinfo` quota, WebDAV RFC 4331 `quota-available-bytes`/`quota-used-bytes` (`Client.getSpace`), SFTP `statvfs@openssh.com`,
+  SMB `DiskShare.shareInformation` (not at the server root), rclone remotes through rc `operations/about` (rclone's WebDAV server
+  sends no quota). FTP, document trees and shortcuts report nothing. A long press on any storage in the drawer opens the "Storage
+  shortcut" dialog: icon (same picker and `BookmarkIcons` specs; stored in `Settings.BOOKMARK_ICONS` under the storage id, or for an SD
+  card under `"volume:<uuid or path>".hashCode()`, so releasing imported icon files keeps working), name for SD cards only
+  (`Settings.STORAGE_NAMES`; other storages are renamed in their own settings, reached by the dialog's "Settings..." button), and
+  move up/down. SD cards are movable: `Settings.VOLUME_POSITIONS` holds each volume's absolute index among the drawer's storages
+  (`storageEntries`, `moveStorageEntry`); moving two storages past each other swaps them in `Settings.STORAGES`. Tested on the
+  SM-X946B (pCloud, SFTP, SMB, Drive, SD card). Not covered: hiding an SD card, free space for FTP.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

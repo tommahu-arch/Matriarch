@@ -652,6 +652,17 @@ object Client {
     }
 
     @Throws(ClientException::class)
+    /** Free and total bytes of the share holding [path], or null (server root, error). */
+    fun getSpace(path: Path): Pair<Long, Long>? {
+        val sharePath = path.sharePath ?: return null
+        return try {
+            val info = getDiskShare(getSession(path.authority), sharePath.name).shareInformation
+            info.freeSpace to info.totalSpace
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun getDiskShare(session: Session, shareName: String): DiskShare =
         getShare(session, shareName) as? DiskShare
             ?: throw ClientException("$shareName is not a DiskShare")

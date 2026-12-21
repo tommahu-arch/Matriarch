@@ -228,6 +228,14 @@ object Settings {
     val BOOKMARK_ICONS: SettingLiveData<Map<Long, String>> =
         ParcelValueSettingLiveData(R.string.pref_key_bookmark_icons, emptyMap())
 
+    // Removable storage (SD card) key to the name chosen in the drawer; storages keep their own.
+    val STORAGE_NAMES: SettingLiveData<Map<Long, String>> =
+        ParcelValueSettingLiveData(R.string.pref_key_storage_names, emptyMap())
+
+    // Removable storage key to its place among the drawer's storages (0 = first).
+    val VOLUME_POSITIONS: SettingLiveData<Map<Long, Int>> =
+        ParcelValueSettingLiveData(R.string.pref_key_volume_positions, emptyMap())
+
     /** Days after which what is in the trash is deleted for good; 0 for never. */
     val TRASH_RETENTION_DAYS: SettingLiveData<String> =
         StringSettingLiveData(

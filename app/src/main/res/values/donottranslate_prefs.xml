@@ -73,6 +73,8 @@
     <string name="pref_key_standard_directory_settings">key_standard_directories</string>
     <string name="pref_key_bookmark_directories">key_bookmark_directories</string>
     <string name="pref_key_bookmark_icons">key_bookmark_icons</string>
+    <string name="pref_key_storage_names">key_storage_names</string>
+    <string name="pref_key_volume_positions">key_volume_positions</string>
     <string name="pref_key_file_associations">key_file_associations</string>
     <string name="pref_default_value_file_associations">[]</string>
     <string name="pref_key_text_editor">key_text_editor</string>

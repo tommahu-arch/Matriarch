@@ -33,6 +33,7 @@ import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
+import me.zhanghai.android.files.storage.StorageSpace
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.util.createIntent
@@ -47,14 +48,7 @@ val navigationItems: List<NavigationItem?>
             // Split view first, with a separator below it (owner request 2026-12-20).
             add(SplitViewMenuItem())
             add(null)
-            addAll(storageItems)
-            if (Environment::class.supportsExternalStorageManager()) {
-                // Starting with R, we can get read/write access to non-primary storage volumes with
-                // MANAGE_EXTERNAL_STORAGE. However before R, we only have read-only access to them
-                // and need to use the Storage Access Framework instead, so hide them in this case
-                // to avoid confusion.
-                addAll(storageVolumeItems)
-            }
+            addAll(storageEntries.map { it.item })
             add(AddStorageItem())
             val bookmarkDirectoryItems = bookmarkDirectoryItems
             if (bookmarkDirectoryItems.isNotEmpty()) {
@@ -73,6 +67,69 @@ val navigationItems: List<NavigationItem?>
             add(null)
             addAll(menuItems)
         }
+
+private class StorageEntry(val isVolume: Boolean, val key: Long, val item: NavigationItem)
+
+/**
+ * Storages and removable volumes in the order of the drawer. A volume's place is its absolute
+ * index in this list ([Settings.VOLUME_POSITIONS]); without one it comes last.
+ */
+private val storageEntries: List<StorageEntry>
+    get() {
+        val entries = storageItems.map { StorageEntry(false, it.id, it) }.toMutableList()
+        if (Environment::class.supportsExternalStorageManager()) {
+            // Starting with R, we can get read/write access to non-primary storage volumes with
+            // MANAGE_EXTERNAL_STORAGE. However before R, we only have read-only access to them
+            // and need to use the Storage Access Framework instead, so hide them in this case
+            // to avoid confusion.
+            val positions = Settings.VOLUME_POSITIONS.valueCompat
+            for (volume in storageVolumeItems.sortedBy { positions[it.key] ?: Int.MAX_VALUE }) {
+                val index = minOf(positions[volume.key] ?: entries.size, entries.size)
+                entries.add(index, StorageEntry(true, volume.key, volume))
+            }
+        }
+        return entries
+    }
+
+/** Moves a storage or removable volume up (-1) or down (1) in the drawer. */
+fun moveStorageEntry(key: Long, delta: Int) {
+    val entries = storageEntries
+    val from = entries.indexOfFirst { it.key == key }
+    val to = from + delta
+    if (from < 0 || to !in entries.indices) {
+        return
+    }
+    val a = entries[from]
+    val b = entries[to]
+    val positions = mutableMapOf<Long, Int>()
+    entries.forEachIndexed { index, entry -> if (entry.isVolume) positions[entry.key] = index }
+    if (!a.isVolume && !b.isVolume) {
+        val storages = Settings.STORAGES.valueCompat.toMutableList()
+        val x = storages.indexOfFirst { it.id == a.key }
+        val y = storages.indexOfFirst { it.id == b.key }
+        if (x >= 0 && y >= 0) {
+            storages[x] = storages[y].also { storages[y] = storages[x] }
+            Settings.STORAGES.putValue(storages)
+        }
+    } else {
+        // A volume swaps places with its neighbour; the storages keep their order.
+        if (a.isVolume) positions[a.key] = to
+        if (b.isVolume) positions[b.key] = from
+    }
+    if (positions != Settings.VOLUME_POSITIONS.valueCompat) {
+        Settings.VOLUME_POSITIONS.putValue(positions)
+    }
+}
+
+private fun storageAppearanceIntent(
+    key: Long, isVolume: Boolean, title: String, defaultName: String, @DrawableRes defaultIconRes: Int,
+    editIntent: Intent?
+): Intent =
+    StorageAppearanceDialogActivity::class.createIntent().putArgs(
+        StorageAppearanceDialogFragment.Args(
+            key, isVolume, title, defaultName, defaultIconRes, editIntent
+        )
+    )
 
 private val storageItems: List<NavigationItem>
     @Size(min = 0)
@@ -115,9 +172,24 @@ private class PathStorageItem(
 
     override fun getSubtitle(context: Context): String? =
         storage.linuxPath?.let { getStorageSubtitle(it, context) }
+            ?: StorageSpace.peek(storage)?.let { formatStorageSpace(it.free, it.total, context) }
+
+    override fun getIcon(context: Context): Drawable =
+        BookmarkIcons.load(context, Settings.BOOKMARK_ICONS.valueCompat[storage.id])
+            ?: super.getIcon(context)
+
+    override val isIconTinted: Boolean
+        get() = BookmarkIcons.load(application, Settings.BOOKMARK_ICONS.valueCompat[storage.id]) == null ||
+            BookmarkIcons.isTinted(Settings.BOOKMARK_ICONS.valueCompat[storage.id])
 
     override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(storage.createEditIntent())
+        val context = application
+        listener.launchIntent(
+            storageAppearanceIntent(
+                storage.id, false, getTitle(context), storage.getDefaultName(context), iconRes,
+                storage.createEditIntent()
+            )
+        )
         return true
     }
 
@@ -145,13 +217,27 @@ private class IntentStorageItem(
         listener.closeNavigationDrawer()
     }
 
+    override fun getIcon(context: Context): Drawable =
+        BookmarkIcons.load(context, Settings.BOOKMARK_ICONS.valueCompat[storage.id])
+            ?: super.getIcon(context)
+
+    override val isIconTinted: Boolean
+        get() = BookmarkIcons.load(application, Settings.BOOKMARK_ICONS.valueCompat[storage.id]) == null ||
+            BookmarkIcons.isTinted(Settings.BOOKMARK_ICONS.valueCompat[storage.id])
+
     override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(storage.createEditIntent())
+        val context = application
+        listener.launchIntent(
+            storageAppearanceIntent(
+                storage.id, false, getTitle(context), storage.getDefaultName(context), iconRes,
+                storage.createEditIntent()
+            )
+        )
         return true
     }
 }
 
-private val storageVolumeItems: List<NavigationItem>
+private val storageVolumeItems: List<StorageVolumeItem>
     @Size(min = 0)
     get() =
         StorageVolumeListLiveData.valueCompat.filter { !it.isPrimaryCompat && it.isMounted }
@@ -163,11 +249,32 @@ private class StorageVolumeItem(
     override val id: Long
         get() = storageVolume.hashCode().toLong()
 
+    /** Stable across mounts (the UUID, else the path), for the icon, name and position. */
+    val key: Long = "volume:${storageVolume.uuid ?: storageVolume.pathCompat}".hashCode().toLong()
+
     override val iconRes: Int
         @DrawableRes
         get() = R.drawable.sd_card_icon_white_24dp
 
-    override fun getTitle(context: Context): String = storageVolume.getDescriptionCompat(context)
+    override fun getIcon(context: Context): Drawable =
+        BookmarkIcons.load(context, Settings.BOOKMARK_ICONS.valueCompat[key]) ?: super.getIcon(context)
+
+    override val isIconTinted: Boolean
+        get() = BookmarkIcons.load(application, Settings.BOOKMARK_ICONS.valueCompat[key]) == null ||
+            BookmarkIcons.isTinted(Settings.BOOKMARK_ICONS.valueCompat[key])
+
+    override fun getTitle(context: Context): String =
+        Settings.STORAGE_NAMES.valueCompat[key] ?: storageVolume.getDescriptionCompat(context)
+
+    override fun onLongClick(listener: Listener): Boolean {
+        val context = application
+        listener.launchIntent(
+            storageAppearanceIntent(
+                key, true, getTitle(context), storageVolume.getDescriptionCompat(context), iconRes, null
+            )
+        )
+        return true
+    }
 
     override fun getSubtitle(context: Context): String? =
         getStorageSubtitle(storageVolume.pathCompat, context)
@@ -194,7 +301,15 @@ private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
     if (totalSpace == 0L) {
         return null
     }
+    return formatStorageSpace(freeSpace, totalSpace, context)
+}
+
+private fun formatStorageSpace(freeSpace: Long, totalSpace: Long, context: Context): String {
     val freeSpaceString = freeSpace.asFileSize().formatHumanReadable(context)
+    if (totalSpace <= 0) {
+        // Some servers only say how much is left.
+        return context.getString(R.string.navigation_storage_subtitle_free_format, freeSpaceString)
+    }
     val totalSpaceString = totalSpace.asFileSize().formatHumanReadable(context)
     return context.getString(
         R.string.navigation_storage_subtitle_format, freeSpaceString, totalSpaceString

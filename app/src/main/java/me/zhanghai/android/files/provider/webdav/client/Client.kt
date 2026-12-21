@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.provider.webdav.client
 
+import at.bitfire.dav4jvm.property.webdav.QuotaUsedBytes
+import at.bitfire.dav4jvm.property.webdav.QuotaAvailableBytes
 import java8.nio.file.Path as Java8Path
 import okhttp3.Response as OkHttpResponse
 import at.bitfire.dav4jvm.DavCollection
@@ -183,6 +185,26 @@ object Client {
             )
         } catch (e: IOException) {
             throw e.toDavException()
+        }
+    }
+
+    /** Free and total bytes of the storage holding [path] (RFC 4331), or null when not reported. */
+    fun getSpace(path: Path): Pair<Long, Long>? {
+        return try {
+            val response = findProperties(
+                DavResource(getClient(path.authority), path.url), QuotaAvailableBytes.NAME,
+                QuotaUsedBytes.NAME
+            )
+            val available = response[QuotaAvailableBytes::class.java]?.quotaAvailableBytes
+            val used = response[QuotaUsedBytes::class.java]?.quotaUsedBytes
+            // Negative values mean unlimited or unknown (Nextcloud sends -3).
+            if (available == null || available < 0) {
+                null
+            } else {
+                available to (if (used != null && used >= 0) used + available else 0L)
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 
