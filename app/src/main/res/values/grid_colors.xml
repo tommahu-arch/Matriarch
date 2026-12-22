@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<resources>
+    <!-- The part of the thickness slider after the thumb: a faint grey that shows on light and dark. -->
+    <color name="grid_slider_inactive">#44808080</color>
+</resources>

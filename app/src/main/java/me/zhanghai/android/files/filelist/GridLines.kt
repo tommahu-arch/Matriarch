@@ -59,14 +59,20 @@ object GridLines {
                 field = value
                 paint.strokeWidth = value.widthPx.toFloat()
                 val width = value.widthPx.toFloat()
-                paint.strokeCap = if (value.style == Style.DOTTED) Paint.Cap.ROUND else Paint.Cap.BUTT
-                // Round dots need smooth edges; straight lines are sharper without.
-                paint.isAntiAlias = value.style == Style.DOTTED && value.widthPx > 1
+                // A 1 px round dot without smoothing loses pixels where it falls between two, so
+                // at that thickness the dots are 1 px squares on whole pixels; thicker ones are round.
+                val roundDots = value.style == Style.DOTTED && value.widthPx > 1
+                paint.strokeCap = if (roundDots) Paint.Cap.ROUND else Paint.Cap.BUTT
+                paint.isAntiAlias = roundDots
                 paint.pathEffect = when (value.style) {
                     Style.SOLID -> null
                     Style.DASHED -> DashPathEffect(floatArrayOf(6f * width, 4f * width), 0f)
                     // Zero-length dashes with round caps are dots as wide as the line.
-                    Style.DOTTED -> DashPathEffect(floatArrayOf(0.01f, 3f * width), 0f)
+                    Style.DOTTED -> if (roundDots) {
+                        DashPathEffect(floatArrayOf(0.01f, 3f * width), 0f)
+                    } else {
+                        DashPathEffect(floatArrayOf(width, 3f * width), 0f)
+                    }
                 }
             }
 
