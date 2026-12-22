@@ -430,15 +430,16 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   system back gesture ate taps at the screen edge. TalkBack gets the same actions as custom actions. A long press drags a row within its group
   (`NavigationItem.dragGroup`: storages with SD cards, or bookmarks with their separators, which are real rows now, `SeparatorItem`, so two in
   a row both show); `saveDrawerOrder` writes `Settings.STORAGES`, `Settings.VOLUME_POSITIONS` (a card's index in its group) and
-  `Settings.BOOKMARK_DIRECTORIES`. Peek hint: `Settings.DRAWER_SWIPE_HINT` (default on, Settings > Interface): once per app start the first
-  swipeable row slides open and shut when the drawer is on screen; the user's first real swipe turns the setting off. Tested on the
-  SM-X946B by adb gestures and by the owner. Bookmark separators are still removed in Settings > Bookmarks.
+  `Settings.BOOKMARK_DIRECTORIES`. Tested on the
+  SM-X946B by adb gestures and by the owner. (The peek hint and its setting were removed 2026-12-22.) Bookmark separators are still removed in Settings > Bookmarks.
 - Usage ring (owner request 2026-12-21; `ui/UsageRingView.kt`, `NavigationListAdapter.bindUsageRing`, `settings/UsageRingPreferences.kt`, Settings
   top level): optional (`Settings.DRAWER_USAGE_RING`, default off) ring after each storage row, filled clockwise from the top as far as the
   space used, no track, the rounded whole percentage in the middle without a % sign. Text colour below the warning threshold, then the
   warning and critical colours; the highlighted row always takes the primary text colour (the warning colours are unreadable on the
-  highlight). Thresholds and colours are editable: warning from 75 % `#DFC187`, critical from 85 % `#AC5E5E` (`UsagePercentPreference` takes
-  1-100, `UsageColorPreference` `#RRGGBB`). `NavigationItem.getUsageFraction`: local paths by statfs, network storages through
+  highlight). Thresholds and colors are editable on their own screen (owner 2026-12-22: the Settings row has a switch, tapping the title opens
+  `UsageRingActivity`, `res/xml/usage_ring.xml`, like Grid lines via `SwitchScreenPreference`): warning from 75 % `#DFC187`, critical from 85 % `#AC5E5E`
+  (`UsagePercentPreference` = `SliderValuePreference`, slider 1-100 plus a typed value; `UsageColorPreference` = the Colors screen's swatch and
+  picker, hex field and palette, with a Reset button back to the default). Texts use "color", not "colour" (owner). `NavigationItem.getUsageFraction`: local paths by statfs, network storages through
   `StorageSpace.peek` (a failed query is retried after 2 minutes, but only when the row is bound again). The phone's own SFTP server
   answers `statvfs@openssh.com` for paths on the device (`SftpSubsystem.statvfs`), so a Matriarch SFTP storage shows space too; other
   Android SFTP servers usually do not. Tested on the SM-X946B against the SM-S918B.

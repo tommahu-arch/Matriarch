@@ -42,12 +42,6 @@ object Settings {
             Paths.get(Environment.getExternalStorageDirectory().absolutePath)
         )
 
-    /** Peek at the swipe actions of the drawer's first row (turned off after the first real swipe). */
-    val DRAWER_SWIPE_HINT: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(
-            R.string.pref_key_drawer_swipe_hint, R.bool.pref_default_value_drawer_swipe_hint
-        )
-
     /** A ring after each storage in the drawer shows the space used. */
     val DRAWER_USAGE_RING: SettingLiveData<Boolean> =
         BooleanSettingLiveData(

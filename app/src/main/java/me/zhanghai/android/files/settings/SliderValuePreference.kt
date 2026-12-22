@@ -19,11 +19,16 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.GridLines
 
 /**
- * The thickness of the grid lines in pixels: a slider for 1 to 5, and a field where up to
- * [GridLines.MAX_WIDTH] can be typed. Both change the setting at once, so the preview follows.
+ * A whole number kept as a string: a slider from [sliderMin] to [sliderMax], and a field where anything
+ * from [sliderMin] to [typedMax] can be typed. Both change the setting at once, so previews follow.
  */
-class GridWidthPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
-    private var value = 1
+abstract class SliderValuePreference(context: Context, attrs: AttributeSet?) :
+    Preference(context, attrs) {
+    protected abstract val sliderMin: Int
+    protected abstract val sliderMax: Int
+    protected abstract val typedMax: Int
+
+    private var value = 0
 
     init {
         layoutResource = R.layout.grid_width_preference
@@ -33,16 +38,16 @@ class GridWidthPreference(context: Context, attrs: AttributeSet?) : Preference(c
     override fun onGetDefaultValue(a: TypedArray, index: Int): Any? = a.getString(index)
 
     override fun onSetInitialValue(defaultValue: Any?) {
-        value = (getPersistedString(defaultValue as String?)?.toIntOrNull() ?: 1)
-            .coerceIn(1, GridLines.MAX_WIDTH)
+        value = (getPersistedString(defaultValue as String?)?.toIntOrNull() ?: sliderMin)
+            .coerceIn(sliderMin, typedMax)
     }
 
-    private fun setWidth(width: Int) {
-        if (width == value) {
+    private fun setNumber(number: Int) {
+        if (number == value) {
             return
         }
-        value = width
-        persistString(width.toString())
+        value = number
+        persistString(number.toString())
     }
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
@@ -51,29 +56,35 @@ class GridWidthPreference(context: Context, attrs: AttributeSet?) : Preference(c
         val slider = holder.findViewById(R.id.widthSlider) as Slider
         val edit = holder.findViewById(R.id.widthEdit) as EditText
         slider.clearOnChangeListeners()
-        slider.value = value.coerceIn(1, 5).toFloat()
+        slider.valueFrom = sliderMin.toFloat()
+        slider.valueTo = sliderMax.toFloat()
+        slider.stepSize = 1f
+        // A tick for each of a hundred steps would only make a dotted track.
+        slider.isTickVisible = sliderMax - sliderMin <= 10
+        slider.value = value.coerceIn(sliderMin, sliderMax).toFloat()
+        edit.filters = arrayOf(android.text.InputFilter.LengthFilter(typedMax.toString().length))
         edit.setText(value.toString())
 
         slider.addOnChangeListener { _, sliderValue, fromUser ->
             if (fromUser) {
-                setWidth(sliderValue.toInt())
+                setNumber(sliderValue.toInt())
                 edit.setText(sliderValue.toInt().toString())
             }
         }
         // A valid number applies while typing; the field is put right when it is left.
         edit.doAfterTextChanged { text ->
             val typed = text?.toString()?.toIntOrNull() ?: return@doAfterTextChanged
-            if (typed in 1..GridLines.MAX_WIDTH) {
-                setWidth(typed)
-                slider.value = typed.coerceIn(1, 5).toFloat()
+            if (typed in sliderMin..typedMax) {
+                setNumber(typed)
+                slider.value = typed.coerceIn(sliderMin, sliderMax).toFloat()
             }
         }
         val settle = {
             val typed = edit.text.toString().toIntOrNull()
-            if (typed == null || typed !in 1..GridLines.MAX_WIDTH) {
+            if (typed == null || typed !in sliderMin..typedMax) {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.settings_grid_width_range_format, GridLines.MAX_WIDTH),
+                    context.getString(R.string.settings_slider_range_format, sliderMin, typedMax),
                     Toast.LENGTH_SHORT
                 ).show()
                 edit.setText(value.toString())
@@ -94,4 +105,20 @@ class GridWidthPreference(context: Context, attrs: AttributeSet?) : Preference(c
             }
         }
     }
+}
+
+/** The thickness of the grid lines in pixels: a slider for 1 to 5, and typed values up to 20. */
+class GridWidthPreference(context: Context, attrs: AttributeSet?) :
+    SliderValuePreference(context, attrs) {
+    override val sliderMin = 1
+    override val sliderMax = 5
+    override val typedMax = GridLines.MAX_WIDTH
+}
+
+/** A percentage of the space used, 1 to 100, for the usage ring's warning and critical levels. */
+class UsagePercentPreference(context: Context, attrs: AttributeSet?) :
+    SliderValuePreference(context, attrs) {
+    override val sliderMin = 1
+    override val sliderMax = 100
+    override val typedMax = 100
 }

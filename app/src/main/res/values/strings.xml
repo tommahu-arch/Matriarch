@@ -840,16 +840,12 @@
     <string name="storage_edit_webdav_server_add">Add</string>
 
     <string name="navigation_storage_subtitle_format">%1$s free of %2$s</string>
-    <string name="settings_drawer_swipe_hint_title">Swipe hint in the drawer</string>
-    <string name="settings_drawer_swipe_hint_summary">Shows the actions behind a storage or bookmark once each time the app starts, until you swipe one yourself</string>
     <string name="settings_drawer_usage_ring_title">Usage ring in the drawer</string>
     <string name="settings_drawer_usage_ring_summary">A ring after each storage shows the space used, with the percentage in the middle</string>
     <string name="settings_drawer_usage_warning_percent_title">Warning from (%)</string>
     <string name="settings_drawer_usage_critical_percent_title">Critical from (%)</string>
-    <string name="settings_drawer_usage_warning_color_title">Warning colour</string>
-    <string name="settings_drawer_usage_critical_color_title">Critical colour</string>
-    <string name="settings_drawer_usage_percent_error">Enter a whole number from 1 to 100</string>
-    <string name="settings_drawer_usage_color_error">Enter a colour as #RRGGBB</string>
+    <string name="settings_drawer_usage_warning_color_title">Warning color</string>
+    <string name="settings_drawer_usage_critical_color_title">Critical color</string>
     <string name="drawer_action_remove">Remove</string>
     <string name="drawer_action_amend">Change name and icon</string>
     <string name="drawer_action_setup">Settings</string>
@@ -1390,7 +1386,6 @@
     <string name="settings_grid_width_title">Thickness</string>
     <string name="settings_grid_width_summary_format">%1$d px</string>
     <string name="settings_grid_width_field_hint">px</string>
-    <string name="settings_grid_width_range_format">Enter a thickness from 1 to %1$d</string>
     <string name="settings_grid_style_title">Style</string>
     <string-array name="settings_grid_style_entries">
         <item>Dotted</item>
@@ -1400,16 +1395,18 @@
     <string name="settings_grid_style_dashed">dashed</string>
     <string name="settings_grid_style_dotted">dotted</string>
     <string name="settings_grid_style_solid">solid</string>
-    <string name="settings_grid_color_mode_title">Colour</string>
+    <string name="settings_grid_color_mode_title">Color</string>
     <string-array name="settings_grid_color_mode_entries">
         <item>Automatic</item>
         <item>Custom</item>
     </string-array>
     <string name="settings_grid_color_auto">automatic</string>
-    <string name="settings_grid_color_auto_summary">Automatic: your text colour (Settings > Colors > Text) at about 19 percent opacity, so it follows the theme</string>
-    <string name="settings_grid_color_mode_custom">Custom: the colour below</string>
-    <string name="settings_grid_color_title">Custom colour</string>
-    <string name="settings_grid_color_reset">Default</string>
+    <string name="settings_grid_color_auto_summary">Automatic: your text color (Settings > Colors > Text) at about 19 percent opacity, so it follows the theme</string>
+    <string name="settings_grid_color_mode_custom">Custom: the color below</string>
+    <string name="settings_grid_color_title">Custom color</string>
     <string name="settings_grid_preview_title">Preview</string>
     <string name="settings_grid_preview_name_format">Folder %1$d</string>
+    <string name="settings_drawer_usage_summary_format">Warning from %1$s%%, critical from %2$s%%</string>
+    <string name="settings_slider_range_format">Enter a number from %1$d to %2$d</string>
+    <string name="settings_color_reset">Reset</string>
 </resources>

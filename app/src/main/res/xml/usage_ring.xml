@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_drawer_usage_ring"
+        android:title="@string/settings_drawer_usage_ring_title"
+        android:summary="@string/settings_drawer_usage_ring_summary"
+        android:defaultValue="@bool/pref_default_value_drawer_usage_ring" />
+
+    <me.zhanghai.android.files.settings.UsagePercentPreference
+        android:key="@string/pref_key_drawer_usage_warning_percent"
+        android:title="@string/settings_drawer_usage_warning_percent_title"
+        android:defaultValue="@string/pref_default_value_drawer_usage_warning_percent" />
+
+    <me.zhanghai.android.files.settings.UsageColorPreference
+        android:key="@string/pref_key_drawer_usage_warning_color"
+        android:title="@string/settings_drawer_usage_warning_color_title"
+        android:defaultValue="@string/pref_default_value_drawer_usage_warning_color"
+        android:dialogTitle="@string/settings_drawer_usage_warning_color_title" />
+
+    <me.zhanghai.android.files.settings.UsagePercentPreference
+        android:key="@string/pref_key_drawer_usage_critical_percent"
+        android:title="@string/settings_drawer_usage_critical_percent_title"
+        android:defaultValue="@string/pref_default_value_drawer_usage_critical_percent" />
+
+    <me.zhanghai.android.files.settings.UsageColorPreference
+        android:key="@string/pref_key_drawer_usage_critical_color"
+        android:title="@string/settings_drawer_usage_critical_color_title"
+        android:defaultValue="@string/pref_default_value_drawer_usage_critical_color"
+        android:dialogTitle="@string/settings_drawer_usage_critical_color_title" />
+</PreferenceScreen>

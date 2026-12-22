@@ -45,45 +45,9 @@
             android:entryValues="@array/pref_entry_values_night_mode"
             app:useSimpleSummaryProvider="true" />
 
-        <SwitchPreferenceCompat
-            android:key="@string/pref_key_drawer_swipe_hint"
-            android:title="@string/settings_drawer_swipe_hint_title"
-            android:summary="@string/settings_drawer_swipe_hint_summary"
-            android:defaultValue="@bool/pref_default_value_drawer_swipe_hint" />
-
-        <SwitchPreferenceCompat
-            android:key="@string/pref_key_drawer_usage_ring"
-            android:title="@string/settings_drawer_usage_ring_title"
-            android:summary="@string/settings_drawer_usage_ring_summary"
-            android:defaultValue="@bool/pref_default_value_drawer_usage_ring" />
-
-        <me.zhanghai.android.files.settings.UsagePercentPreference
-            android:key="@string/pref_key_drawer_usage_warning_percent"
-            android:title="@string/settings_drawer_usage_warning_percent_title"
-            android:defaultValue="@string/pref_default_value_drawer_usage_warning_percent"
-            android:dependency="@string/pref_key_drawer_usage_ring"
-            app:useSimpleSummaryProvider="true" />
-
-        <me.zhanghai.android.files.settings.UsageColorPreference
-            android:key="@string/pref_key_drawer_usage_warning_color"
-            android:title="@string/settings_drawer_usage_warning_color_title"
-            android:defaultValue="@string/pref_default_value_drawer_usage_warning_color"
-            android:dependency="@string/pref_key_drawer_usage_ring"
-            app:useSimpleSummaryProvider="true" />
-
-        <me.zhanghai.android.files.settings.UsagePercentPreference
-            android:key="@string/pref_key_drawer_usage_critical_percent"
-            android:title="@string/settings_drawer_usage_critical_percent_title"
-            android:defaultValue="@string/pref_default_value_drawer_usage_critical_percent"
-            android:dependency="@string/pref_key_drawer_usage_ring"
-            app:useSimpleSummaryProvider="true" />
-
-        <me.zhanghai.android.files.settings.UsageColorPreference
-            android:key="@string/pref_key_drawer_usage_critical_color"
-            android:title="@string/settings_drawer_usage_critical_color_title"
-            android:defaultValue="@string/pref_default_value_drawer_usage_critical_color"
-            android:dependency="@string/pref_key_drawer_usage_ring"
-            app:useSimpleSummaryProvider="true" />
+        <me.zhanghai.android.files.settings.UsageRingPreference
+            android:key="key_usage_ring_row"
+            android:title="@string/settings_drawer_usage_ring_title" />
 
         <SwitchPreferenceCompat
             android:key="@string/pref_key_black_night_mode"

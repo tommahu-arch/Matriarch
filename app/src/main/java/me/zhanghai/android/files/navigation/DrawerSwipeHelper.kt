@@ -18,11 +18,7 @@ import kotlin.math.abs
  * the left of the row. A swipe to the left is left to the drawer, which closes with it. At most
  * one row is open; touching another row, scrolling or opening an action closes it.
  */
-class DrawerSwipeHelper(
-    private val recyclerView: RecyclerView,
-    /** Called once a row was opened by the user's own swipe. */
-    private val onUserOpened: () -> Unit
-) : RecyclerView.OnItemTouchListener {
+class DrawerSwipeHelper(private val recyclerView: RecyclerView) : RecyclerView.OnItemTouchListener {
     private val slop = ViewConfiguration.get(recyclerView.context).scaledTouchSlop
 
     var openHolder: NavigationListAdapter.ItemHolder? = null
@@ -101,7 +97,6 @@ class DrawerSwipeHelper(
                     openHolder?.takeIf { it !== holder }?.let { close(false) }
                     openHolder = holder
                     animateTo(holder, holder.revealWidth.toFloat())
-                    onUserOpened()
                 } else {
                     if (openHolder === holder) openHolder = null
                     animateTo(holder, 0f)
@@ -169,17 +164,5 @@ class DrawerSwipeHelper(
     fun reset(holder: NavigationListAdapter.ItemHolder) {
         if (openHolder === holder) openHolder = null
         setOffset(holder, 0f)
-    }
-
-    /** Slides the row open and shut again, so that the actions are seen to be there. */
-    fun peek(holder: NavigationListAdapter.ItemHolder) {
-        if (!holder.isSwipeable || openHolder != null || dragging != null) {
-            return
-        }
-        animateTo(holder, holder.revealWidth.toFloat(), 380) {
-            holder.itemView.postDelayed({
-                if (openHolder == null && dragging == null) animateTo(holder, 0f, 320)
-            }, 900)
-        }
     }
 }

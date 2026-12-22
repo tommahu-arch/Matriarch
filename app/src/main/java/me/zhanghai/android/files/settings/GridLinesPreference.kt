@@ -7,22 +7,17 @@ package me.zhanghai.android.files.settings
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.preference.Preference
-import androidx.preference.PreferenceViewHolder
-import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.valueCompat
 
-/** A row with a switch for the grid lines; tapping the title opens the screen where they are set. */
-class GridLinesPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
-    init {
-        isPersistent = false
-        widgetLayoutResource = R.layout.grid_lines_preference_widget
-    }
+/** The grid lines row of the settings: a switch, and the screen with their options. */
+class GridLinesPreference(context: Context, attrs: AttributeSet?) :
+    SwitchScreenPreference(context, attrs) {
+    override val enabledSetting: SettingLiveData<Boolean>
+        get() = Settings.GRID_ENABLED
 
-    /** Redraws the row, after the grid lines were changed on their own screen. */
-    fun refresh() = notifyChanged()
+    override val screenActivity: Class<*>
+        get() = GridLinesActivity::class.java
 
     override fun getSummary(): CharSequence {
         if (!Settings.GRID_ENABLED.valueCompat) {
@@ -42,21 +37,5 @@ class GridLinesPreference(context: Context, attrs: AttributeSet?) : Preference(c
             context.getString(R.string.settings_grid_color_auto)
         }
         return context.getString(R.string.settings_grid_summary_format, style, width, color)
-    }
-
-    override fun onBindViewHolder(holder: PreferenceViewHolder) {
-        super.onBindViewHolder(holder)
-
-        val switch = holder.findViewById(R.id.gridSwitch) as MaterialSwitch
-        switch.setOnCheckedChangeListener(null)
-        switch.isChecked = Settings.GRID_ENABLED.valueCompat
-        switch.setOnCheckedChangeListener { _, checked ->
-            Settings.GRID_ENABLED.putValue(checked)
-            notifyChanged()
-        }
-    }
-
-    override fun onClick() {
-        context.startActivity(GridLinesActivity::class.createIntent())
     }
 }
