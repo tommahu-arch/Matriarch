@@ -462,7 +462,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   libarchive 3.8.8, while 3.8.9-3.8.11 fix many out-of-bounds and use-after-free bugs in the readers (xar, iso9660, cab, zip, tar, pax, warc,
   cpio, uu). `libarchive/build.sh` builds the same wrapper from source (zhanghai/libarchive-android at the commit in `libarchive/WRAPPER_REF`,
   with its other bundled libraries as that commit pins them, which are newer than 1.1.7's) with the libarchive tag in
-  `libarchive/LIBARCHIVE_VERSION` (3.8.11) into the git-ignored `libarchive/libarchive.aar`, which `app/build.gradle` uses through `files()`
+  `libarchive/LIBARCHIVE_VERSION` (3.8.12, 2026-12-22) into the git-ignored `libarchive/libarchive.aar`, which `app/build.gradle` uses through `files()`
   (so run it before `assembleRelease` after a fresh checkout, like `sevenzip/build.sh`). Same Java classes (`Archive`, `ArchiveEntry`,
   `ArchiveException`), so no app code changed. To update: change the tag, rebuild. Check after a build that archives still open (zip, tar, RAR,
   7z fallback). The wrapper is Apache-2.0, libarchive BSD; the About licences list no longer contains the wrapper's Maven entry (the Software
@@ -482,7 +482,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - Grid lines (owner request 2026-12-22; `filelist/GridLines.kt`, `GridLinesDecoration.kt`, `GridLinesPreviewView.kt`, `settings/GridLinesPreference.kt`,
   `GridLinesActivity.kt`, `GridColorPreference.kt`, `res/xml/grid_lines.xml`): Settings > Interface > Grid lines is a row with a switch
   (`Settings.GRID_ENABLED`, default ON); tapping its title opens the screen with thickness (`GRID_WIDTH`, default 1; `GridWidthPreference`: a slider 1-5 plus a field where up to `GridLines.MAX_WIDTH` = 20 can be typed), `GRID_STYLE`
-  dashed (default) / dotted / solid, `GRID_COLOR_MODE` auto (default) / custom with `GRID_COLOR` (`#RRGGBB`, the Colors screen's swatch and picker) and a live
+  dotted (default) / dashed / solid, `GRID_COLOR_MODE` auto (default) / custom with `GRID_COLOR` (`#RRGGBB`, the Colors screen's swatch and picker) and a live
   preview. Auto = the theme's `colorOnSurface` (so it follows the custom Text colour) at alpha 0x30. The line is an `ItemDecoration` under each
   row, full width, dashes 6 x width on / 4 x width off, dots = zero-length dashes with round caps, 3 x width apart. Horizontal only (one column). Not tested on a device; the unused grid view is not covered.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.

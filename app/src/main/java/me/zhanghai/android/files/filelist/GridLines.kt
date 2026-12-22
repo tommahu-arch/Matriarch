@@ -37,8 +37,8 @@ object GridLines {
             (Settings.GRID_WIDTH.valueCompat.toIntOrNull() ?: 1).coerceIn(1, MAX_WIDTH),
             when (Settings.GRID_STYLE.valueCompat) {
                 "solid" -> Style.SOLID
-                "dotted" -> Style.DOTTED
-                else -> Style.DASHED
+                "dashed" -> Style.DASHED
+                else -> Style.DOTTED
             },
             if (Settings.GRID_COLOR_MODE.valueCompat == "custom") {
                 AccentColor.parse(Settings.GRID_COLOR.valueCompat)

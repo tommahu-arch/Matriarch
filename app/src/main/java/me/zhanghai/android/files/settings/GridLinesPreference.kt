@@ -32,8 +32,8 @@ class GridLinesPreference(context: Context, attrs: AttributeSet?) : Preference(c
         val style = context.getString(
             when (Settings.GRID_STYLE.valueCompat) {
                 "solid" -> R.string.settings_grid_style_solid
-                "dotted" -> R.string.settings_grid_style_dotted
-                else -> R.string.settings_grid_style_dashed
+                "dashed" -> R.string.settings_grid_style_dashed
+                else -> R.string.settings_grid_style_dotted
             }
         )
         val color = if (Settings.GRID_COLOR_MODE.valueCompat == "custom") {

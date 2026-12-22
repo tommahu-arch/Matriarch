@@ -1393,8 +1393,8 @@
     <string name="settings_grid_width_range_format">Enter a thickness from 1 to %1$d</string>
     <string name="settings_grid_style_title">Style</string>
     <string-array name="settings_grid_style_entries">
-        <item>Dashed</item>
         <item>Dotted</item>
+        <item>Dashed</item>
         <item>Solid</item>
     </string-array>
     <string name="settings_grid_style_dashed">dashed</string>

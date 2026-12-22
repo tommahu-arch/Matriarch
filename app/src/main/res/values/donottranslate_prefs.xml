@@ -96,10 +96,10 @@
     <string name="pref_key_grid_width">key_grid_width</string>
     <string name="pref_default_value_grid_width">1</string>
     <string name="pref_key_grid_style">key_grid_style</string>
-    <string name="pref_default_value_grid_style">dashed</string>
+    <string name="pref_default_value_grid_style">dotted</string>
     <string-array name="pref_entry_values_grid_style">
-        <item>dashed</item>
         <item>dotted</item>
+        <item>dashed</item>
         <item>solid</item>
     </string-array>
     <string name="pref_key_grid_color_mode">key_grid_color_mode</string>
