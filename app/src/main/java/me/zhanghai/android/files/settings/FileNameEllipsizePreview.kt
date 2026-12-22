@@ -35,10 +35,9 @@ class FileNameEllipsizePreview @JvmOverloads constructor(
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
                 setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
                 marqueeRepeatLimit = -1
-            }.also { addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)) }
+            }.also { addView(it, LayoutParams((SAMPLE_WIDTH_DP * density).toInt(), LayoutParams.WRAP_CONTENT)) }
         }
-        // Names that fit would show nothing: keep the sample narrower than any screen.
-        setPadding(0, 0, (96 * density).toInt(), 0)
+        // Names that fit would show nothing, and a tablet is wide: the samples have a fixed width.
         update()
     }
 
@@ -49,5 +48,9 @@ class FileNameEllipsizePreview @JvmOverloads constructor(
             view.isSelected = ellipsize == TextUtils.TruncateAt.MARQUEE
             view.requestLayout()
         }
+    }
+
+    private companion object {
+        const val SAMPLE_WIDTH_DP = 240
     }
 }
