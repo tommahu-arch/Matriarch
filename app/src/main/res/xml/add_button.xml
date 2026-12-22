@@ -32,12 +32,12 @@
     <me.zhanghai.android.files.theme.custom.CustomColorPreference
         android:key="key_custom_color_dark_add_button"
         android:title="@string/settings_add_button_color_dark_title"
-        android:defaultValue=""
+        android:defaultValue="#3B4B3D"
         android:dialogTitle="@string/settings_add_button_color_dark_title" />
 
     <me.zhanghai.android.files.theme.custom.CustomColorPreference
         android:key="key_custom_color_light_add_button"
         android:title="@string/settings_add_button_color_light_title"
-        android:defaultValue=""
+        android:defaultValue="#CDE8D1"
         android:dialogTitle="@string/settings_add_button_color_light_title" />
 </androidx.preference.PreferenceScreen>
