@@ -12,6 +12,13 @@
     tools:ignore="AlwaysShowAction">
 
     <item
+        android:id="@+id/action_rename"
+        android:icon="@drawable/rename_icon_control_normal_24dp"
+        android:orderInCategory="100"
+        android:title="@string/rename"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_cut"
         android:icon="@drawable/cut_icon_control_normal_24dp"
         android:orderInCategory="100"
@@ -79,13 +86,6 @@
         android:icon="@drawable/open_with_icon_control_normal_24dp"
         android:orderInCategory="100"
         android:title="@string/file_item_action_open_with"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_rename"
-        android:icon="@drawable/rename_icon_control_normal_24dp"
-        android:orderInCategory="100"
-        android:title="@string/rename"
         app:showAsAction="never" />
 
     <item
