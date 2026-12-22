@@ -1427,6 +1427,12 @@
     <string name="search_dialog_clear">Clear</string>
     <string name="search_dialog_search">Search</string>
     <string name="search_close">Close search</string>
-    <string name="file_list_action_sort_scope_all">Apply to all folders</string>
+    <string name="file_list_action_sort_scope_all">Default for all folders</string>
     <string name="file_list_action_sort_scope_tab">Only for this tab</string>
+    <string name="settings_sort_rules_title">File and folders sort rules</string>
+    <string name="settings_sort_rules_summary">Reset the default sort and the sort of every folder</string>
+    <string name="settings_sort_rules_reset_title">Reset all sort rules?</string>
+    <string name="settings_sort_rules_reset_message">The default sort goes back to name A &gt; Z with folders first, and every folder loses its own saved sort. Temporary sorts of open tabs are not changed.</string>
+    <string name="settings_sort_rules_reset_action">Reset all</string>
+    <string name="settings_sort_rules_reset_done">Sort rules reset</string>
 </resources>

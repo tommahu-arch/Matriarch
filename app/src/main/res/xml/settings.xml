@@ -79,6 +79,10 @@
             android:title="@string/settings_default_directory_title"
             app:useSimpleSummaryProvider="true" />
 
+        <me.zhanghai.android.files.settings.SortRulesPreference
+            android:title="@string/settings_sort_rules_title"
+            android:summary="@string/settings_sort_rules_summary" />
+
         <me.zhanghai.android.files.settings.RootStrategyPreference
             android:key="@string/pref_key_root_strategy"
             android:title="@string/settings_root_strategy_title"

@@ -136,8 +136,8 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `sort_*_icon_control_normal_24dp` drawn by hand; titles "Name A > Z", "Smallest", "Oldest", "Latest", "Type ascending"...), two checkables (folders first,
   show hidden files) and three radios (`SortScope`, `FileSortOptionsLiveData`): "Only for this tab" is always the one selected and takes every sort change (`TrailData.sortOverride`,
   in memory, kept while the tab lives, applied to every folder in it; it beats a folder exception), so a one-off sort never changes a saved default. "Only
-  for this folder" (`PathSettings`, remembered) and "Apply to all folders" (`Settings.FILE_LIST_SORT_OPTIONS`) are actions: they save the options shown
-  now (also clearing the tab override; "all folders" removes this folder's exception) and the radio returns to "this tab". To change a saved default: sort
+  for this folder" (`PathSettings`, remembered) and "Default for all folders" (`Settings.FILE_LIST_SORT_OPTIONS`) are actions: they save the options shown
+  now (also clearing the tab override; "all folders" removes this folder's exception) and the radio returns to "this tab". Settings > Behavior > "File and folders sort rules" (`SortRulesPreference`) resets everything after a confirmation: clears the `<prefs>_path` file (all folder exceptions and view types) and sets the default to name A-Z, folders first; open tabs' overrides stay. To change a saved default: sort
   the tab as wanted, then pick the radio. The toolbar's sort icon
   is the icon of the current rule. List/grid items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so
   that grid can come back); the grid layout is untested since.
