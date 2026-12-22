@@ -41,6 +41,11 @@ enum class Hotkey(
         R.string.hotkey_new_folder, Keystroke(KeyEvent.KEYCODE_N, ctrl = true),
         Keystroke(KeyEvent.KEYCODE_N, ctrl = true, shift = true)
     ),
+    UNDO(R.string.hotkey_undo, Keystroke(KeyEvent.KEYCODE_Z, ctrl = true)),
+    REDO(
+        R.string.hotkey_redo, Keystroke(KeyEvent.KEYCODE_Y, ctrl = true),
+        Keystroke(KeyEvent.KEYCODE_Z, ctrl = true, shift = true)
+    ),
     SELECT_ALL(R.string.hotkey_select_all, Keystroke(KeyEvent.KEYCODE_A, ctrl = true)),
     INVERT_SELECTION(R.string.hotkey_invert_selection, Keystroke(KeyEvent.KEYCODE_I, ctrl = true)),
     CUT(R.string.hotkey_cut, Keystroke(KeyEvent.KEYCODE_X, ctrl = true)),

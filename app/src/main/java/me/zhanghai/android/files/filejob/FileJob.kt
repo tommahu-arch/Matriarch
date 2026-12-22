@@ -16,6 +16,9 @@ abstract class FileJob {
     internal lateinit var service: FileJobService
         private set
 
+    /** Where what this job did is recorded for undo: set when the job is itself an undo or a redo. */
+    var undoMode = me.zhanghai.android.files.undo.UndoMode.NEW
+
     private val pauseLock = Object()
 
     @Volatile

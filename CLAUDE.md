@@ -472,8 +472,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   looks the key up (skipped while an `EditText` has focus) and calls `FileListFragment.onHotkey`, which runs the command in the pane used last
   (`performHotkey`). The menus' `alphabeticShortcut`s were removed so that the switch really turns all of them off. Back/forward: `PathHistory`
   in `TrailData` (per tab, 100 entries, `navigateInHistory`). Delete and Shift+Delete both ask first (Shift ticks "Permanent deletion"). Ctrl+click
-  toggles, Shift+click selects a range (`FileListAdapter`, modifiers read on touch down). A bare letter is refused as a shortcut. NOT done: Undo/redo
-  (Ctrl+Z/Y; nothing records file operations yet). Not tested on a device. "Open in terminal" (`terminal/Terminal.kt`) uses Termux `RUN_COMMAND` (needs
+  toggles, Shift+click selects a range (`FileListAdapter`, modifiers read on touch down). A bare letter is refused as a shortcut. Undo/redo (`undo/UndoJournal.kt`, Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z):
+  in-memory stacks (50, lost when the process ends) of what rename, move and move-to-trash jobs did (`UndoAction`: Rename, Move, Trash, Restore;
+  copy and create are NOT undoable on purpose). A job reports through `UndoJournal.record(action, undoMode)`; undoing starts the action's
+  `reverseJobs()` with `FileJob.undoMode = UNDONE`, so what they report lands on the redo stack (and REDONE back on the undo stack); a new
+  action clears redo. Trash undo restores through `RestoreTrashJob` (never overwrites, may add " (1)"). A move whose target name existed
+  before the job is not recorded. Not tested on a device. Hotkey UI/dispatch not tested on API < 30. "Open in terminal" (`terminal/Terminal.kt`) uses Termux `RUN_COMMAND` (needs
   `allow-external-apps = true`); the "Go up" menu item is gone, the Refresh item is hidden.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,

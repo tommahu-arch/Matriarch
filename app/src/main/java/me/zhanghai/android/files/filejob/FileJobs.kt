@@ -1467,6 +1467,56 @@ private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPa
 class MoveFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
+        // A target that was there before may have been replaced or kept beside a renamed copy:
+        // not recorded, since undoing it would move the wrong file.
+        val existedBefore = sources.mapNotNullTo(mutableSetOf()) { source ->
+            val target = targetDirectory.resolveForeign(source.fileName)
+            try {
+                if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) target else null
+            } catch (e: Exception) {
+                target
+            }
+        }
+        try {
+            moveAll()
+        } finally {
+            recordUndo(existedBefore)
+        }
+    }
+
+    // What actually ended up in the target, for Ctrl+Z (a source left in place was skipped).
+    private fun recordUndo(existedBefore: Set<Path>) {
+        val from = mutableListOf<Path>()
+        val to = mutableListOf<Path>()
+        for (source in sources) {
+            val target = targetDirectory.resolveForeign(source.fileName)
+            if (target in existedBefore) {
+                continue
+            }
+            try {
+                if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) &&
+                    !Files.exists(source, LinkOption.NOFOLLOW_LINKS)
+                ) {
+                    from.add(source)
+                    to.add(target)
+                }
+            } catch (e: Exception) {
+                // Not recorded.
+            }
+        }
+        // One action per source folder, so that undoing it needs only one target.
+        from.indices.groupBy { from[it].parent }.values.forEach { indices ->
+            me.zhanghai.android.files.undo.UndoJournal.record(
+                me.zhanghai.android.files.undo.UndoAction.Move(
+                    indices.map { from[it] }, indices.map { to[it] }
+                ),
+                undoMode
+            )
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun moveAll() {
         val sourcesToMove = mutableListOf<Path>()
         for (source in sources) {
             val target = targetDirectory.resolveForeign(source.fileName)
@@ -1949,6 +1999,9 @@ class RenameFileJob(private val path: Path, private val newName: String) : FileJ
     override fun run() {
         val newPath = path.resolveSibling(newName)
         rename(path, newPath)
+        me.zhanghai.android.files.undo.UndoJournal.record(
+            me.zhanghai.android.files.undo.UndoAction.Rename(path, newPath), undoMode
+        )
     }
 }
 

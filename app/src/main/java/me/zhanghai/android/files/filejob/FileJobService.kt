@@ -134,6 +134,9 @@ class FileJobService : Service() {
             }
         }
 
+        @MainThread
+        fun start(job: FileJob, context: Context) = startJob(job, context)
+
         fun archive(
             sources: List<Path>,
             archiveFile: Path,

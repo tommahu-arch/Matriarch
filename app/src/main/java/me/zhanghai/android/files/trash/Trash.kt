@@ -89,7 +89,7 @@ object Trash {
     fun canTrash(path: Path): Boolean = trashDirectoryFor(path) != null
 
     @Throws(IOException::class)
-    fun moveToTrash(path: Path) {
+    fun moveToTrash(path: Path): String {
         val trash = trashDirectoryFor(path) ?: throw IOException("Cannot move $path to the trash")
         Paths.get(trash.path).createDirectories()
         // Keeps the gallery from listing what is in the trash.
@@ -117,6 +117,7 @@ object Trash {
             itemDirectory.delete()
             throw e
         }
+        return id
     }
 
     private fun newId(): String =

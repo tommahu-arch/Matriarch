@@ -107,6 +107,7 @@ import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.hotkeys.Hotkey
 import me.zhanghai.android.files.terminal.Terminal
+import me.zhanghai.android.files.undo.UndoJournal
 import me.zhanghai.android.files.theme.custom.CustomColors
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
@@ -982,6 +983,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             Hotkey.NEW_FOLDER -> {
                 if (picking || currentReadOnly) return false
                 showCreateDirectoryDialog()
+            }
+            Hotkey.UNDO -> {
+                if (picking) return false
+                if (!UndoJournal.undo(requireContext())) showToast(R.string.undo_nothing)
+            }
+            Hotkey.REDO -> {
+                if (picking) return false
+                if (!UndoJournal.redo(requireContext())) showToast(R.string.redo_nothing)
             }
             Hotkey.SELECT_ALL -> selectAllFiles()
             Hotkey.CUT -> {

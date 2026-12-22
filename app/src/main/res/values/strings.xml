@@ -1371,4 +1371,14 @@
     <string name="hotkeys_test_title">Test a key</string>
     <string name="hotkeys_test_summary">Shows what Android receives when you press a key</string>
     <string name="hotkeys_test_prompt">Press a key or a combination. If nothing shows, the system or the keyboard keeps it. Tap Close when done.</string>
+    <string name="undo_nothing">Nothing to undo</string>
+    <string name="redo_nothing">Nothing to redo</string>
+    <string name="undo_undoing_format">Undoing: %1$s</string>
+    <string name="undo_redoing_format">Redoing: %1$s</string>
+    <string name="undo_rename_format">rename of \"%1$s\"</string>
+    <string name="undo_move_format">move of %1$d items</string>
+    <string name="undo_trash_format">move of %1$d items to the trash</string>
+    <string name="undo_restore_format">restore of %1$d items from the trash</string>
+    <string name="hotkey_undo">Undo (rename, move, delete to trash)</string>
+    <string name="hotkey_redo">Redo</string>
 </resources>
