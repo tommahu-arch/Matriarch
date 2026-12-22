@@ -75,6 +75,7 @@
                 android:id="@+id/addTabButton"
                 android:layout_width="@dimen/tab_layout_height"
                 android:layout_height="@dimen/tab_layout_height"
+                android:layout_marginStart="26dp"
                 android:padding="6dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@string/file_list_new_tab"
