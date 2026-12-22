@@ -1381,4 +1381,6 @@
     <string name="undo_restore_format">restore of %1$d items from the trash</string>
     <string name="hotkey_undo">Undo (rename, move, delete to trash)</string>
     <string name="hotkey_redo">Redo</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
 </resources>

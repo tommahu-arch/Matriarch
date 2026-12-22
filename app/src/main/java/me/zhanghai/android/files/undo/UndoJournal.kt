@@ -72,6 +72,15 @@ sealed class UndoAction {
 object UndoJournal {
     private const val MAX_SIZE = 50
 
+    /** Whether there is something to undo and to redo, for the toolbar icons. */
+    class State(val canUndo: Boolean, val canRedo: Boolean)
+
+    val stateLiveData = androidx.lifecycle.MutableLiveData(State(false, false))
+
+    private fun publish() {
+        stateLiveData.postValue(State(undoStack.isNotEmpty(), redoStack.isNotEmpty()))
+    }
+
     private val undoStack = ArrayDeque<UndoAction>()
     private val redoStack = ArrayDeque<UndoAction>()
 
@@ -85,6 +94,7 @@ object UndoJournal {
             UndoMode.UNDONE -> push(redoStack, action)
             UndoMode.REDONE -> push(undoStack, action)
         }
+        publish()
     }
 
     private fun push(stack: ArrayDeque<UndoAction>, action: UndoAction) {
@@ -105,7 +115,8 @@ object UndoJournal {
         mode: UndoMode,
         messageRes: Int
     ): Boolean {
-        val action = synchronized(this) { stack.removeLastOrNull() } ?: return false
+        val action = synchronized(this) { stack.removeLastOrNull().also { publish() } }
+            ?: return false
         val jobs = action.reverseJobs()
         context.showToast(context.getString(messageRes, action.describe(context)))
         for (job in jobs) {

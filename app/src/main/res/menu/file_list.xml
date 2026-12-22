@@ -12,6 +12,22 @@
     tools:ignore="AlwaysShowAction">
 
     <item
+        android:id="@+id/action_undo"
+        android:enabled="false"
+        android:icon="@drawable/undo_icon_control_normal_24dp"
+        android:orderInCategory="100"
+        android:title="@string/undo"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_redo"
+        android:enabled="false"
+        android:icon="@drawable/redo_icon_control_normal_24dp"
+        android:orderInCategory="100"
+        android:title="@string/redo"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_search"
         android:icon="@drawable/search_icon_control_normal_24dp"
         android:orderInCategory="100"

@@ -71,14 +71,6 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.tabs.TabLayout
-                android:id="@+id/tabLayout"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/tab_layout_height"
-                android:layout_weight="1"
-                app:tabGravity="start"
-                app:tabMode="scrollable" />
-
             <ImageButton
                 android:id="@+id/addTabButton"
                 android:layout_width="@dimen/tab_layout_height"
@@ -89,6 +81,14 @@
                 android:src="@drawable/add_icon_white_24dp"
                 android:tint="?colorControlNormal"
                 android:tooltipText="@string/file_list_new_tab" />
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabLayout"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/tab_layout_height"
+                android:layout_weight="1"
+                app:tabGravity="start"
+                app:tabMode="scrollable" />
         </LinearLayout>
 
         <me.zhanghai.android.files.filelist.BreadcrumbLayout

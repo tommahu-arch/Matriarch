@@ -335,6 +335,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.ADD_BUTTON_POSITION.observe(viewLifecycleOwner) { AddButtonStyle.apply(binding.addButton) }
 
         val viewLifecycleOwner = viewLifecycleOwner
+        UndoJournal.stateLiveData.observe(viewLifecycleOwner) { updateUndoItems() }
         // Registered first, so it only gets the back press when nothing else wants it: at the
         // top of the first pane, outside a picker, a back press asks before closing the app.
         addOnBackPressedCallback(
@@ -752,7 +753,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menu.setOptionalIconsVisibleCompat()
         menuBinding = MenuBinding.inflate(menu, inflater)
         menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
+        updateUndoItems()
         setUpSearchView()
+    }
+
+    private fun updateUndoItems() {
+        if (!this::menuBinding.isInitialized) {
+            return
+        }
+        val state = UndoJournal.stateLiveData.value ?: return
+        menuBinding.menu.findItem(R.id.action_undo)?.isEnabled = state.canUndo
+        menuBinding.menu.findItem(R.id.action_redo)?.isEnabled = state.canRedo
     }
 
     private fun setUpSearchView() {
@@ -874,6 +885,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_refresh -> {
                 refresh()
+                true
+            }
+            R.id.action_undo -> {
+                UndoJournal.undo(requireContext())
+                true
+            }
+            R.id.action_redo -> {
+                UndoJournal.redo(requireContext())
                 true
             }
             R.id.action_select_all -> {
