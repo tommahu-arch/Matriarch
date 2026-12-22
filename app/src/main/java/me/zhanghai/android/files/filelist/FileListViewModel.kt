@@ -146,25 +146,23 @@ class FileListViewModel : ViewModel() {
     val currentPath: Path
         get() = currentPathLiveData.valueCompat
 
-    private val _searchStateLiveData = MutableLiveData(SearchState(false, ""))
+    private val _searchStateLiveData = MutableLiveData(SearchState(false, null))
     val searchStateLiveData: LiveData<SearchState> = _searchStateLiveData
     val searchState: SearchState
         get() = _searchStateLiveData.valueCompat
 
-    fun search(query: String) {
-        val searchState = _searchStateLiveData.valueCompat
-        if (searchState.isSearching && searchState.query == query) {
-            return
-        }
-        _searchStateLiveData.value = SearchState(true, query)
+    fun search(criteria: SearchCriteria) {
+        isSearchViewExpanded = true
+        _searchStateLiveData.value = SearchState(true, criteria)
     }
 
     fun stopSearching() {
+        isSearchViewExpanded = false
         val searchState = _searchStateLiveData.valueCompat
         if (!searchState.isSearching) {
             return
         }
-        _searchStateLiveData.value = SearchState(false, "")
+        _searchStateLiveData.value = SearchState(false, null)
     }
 
     private val _fileListLiveData =
@@ -190,16 +188,6 @@ class FileListViewModel : ViewModel() {
                 return
             }
             searchViewExpandedLiveData.value = value
-        }
-
-    private val _searchViewQueryLiveData = MutableLiveData("")
-    var searchViewQuery: String
-        get() = _searchViewQueryLiveData.valueCompat
-        set(value) {
-            if (_searchViewQueryLiveData.valueCompat == value) {
-                return
-            }
-            _searchViewQueryLiveData.value = value
         }
 
     val breadcrumbLiveData: LiveData<BreadcrumbData> = BreadcrumbLiveData(trailLiveData)
@@ -368,7 +356,7 @@ class FileListViewModel : ViewModel() {
             val path = pathLiveData.valueCompat
             val searchState = searchStateLiveData.valueCompat
             val liveData = if (searchState.isSearching) {
-                SearchFileListLiveData(path, searchState.query)
+                SearchFileListLiveData(path, searchState.criteria!!)
             } else {
                 FileListLiveData(path)
             }

@@ -32,8 +32,15 @@
         android:icon="@drawable/search_icon_control_normal_24dp"
         android:orderInCategory="100"
         android:title="@string/search"
-        app:actionViewClass="me.zhanghai.android.files.ui.FixQueryChangeSearchView"
-        app:showAsAction="always|collapseActionView" />
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_close_search"
+        android:icon="@drawable/close_icon_control_normal_24dp"
+        android:orderInCategory="99"
+        android:title="@string/search_close"
+        android:visible="false"
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_view_sort"

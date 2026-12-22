@@ -9,6 +9,7 @@ import android.os.AsyncTask
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.search
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
@@ -22,7 +23,7 @@ import java.util.concurrent.Future
 
 class SearchFileListLiveData(
     private val path: Path,
-    private val query: String
+    private val criteria: SearchCriteria
 ) : CloseableLiveData<Stateful<List<FileItem>>>() {
     private var future: Future<Unit>? = null
 
@@ -35,19 +36,42 @@ class SearchFileListLiveData(
         value = Loading(emptyList())
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
             val fileList = mutableListOf<FileItem>()
+            val matcher = criteria.matcher()
+            val root = path
+            // Looks at one path found: the name, the excluded folders, then what kind it is.
+            fun accept(found: Path, into: MutableList<FileItem>) {
+                val name = found.fileName?.toString() ?: return
+                if (!matcher.includes(name) || matcher.isExcluded(root, found)) {
+                    return
+                }
+                val fileItem = try {
+                    found.loadFileItem()
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                    // TODO: Support file without information.
+                    return
+                }
+                if (matcher.acceptsObject(fileItem.attributes.isDirectory)) {
+                    into.add(fileItem)
+                }
+            }
             try {
-                path.search(query, INTERVAL_MILLIS) { paths: List<Path> ->
-                    for (path in paths) {
-                        val fileItem = try {
-                            path.loadFileItem()
-                        } catch (e: IOException) {
-                            e.printStackTrace()
-                            // TODO: Support file without information.
-                            continue
+                if (criteria.recursive) {
+                    path.search(matcher.providerQuery, INTERVAL_MILLIS) { paths: List<Path> ->
+                        for (found in paths) {
+                            accept(found, fileList)
                         }
-                        fileList.add(fileItem)
+                        postValue(Loading(fileList.toList()))
                     }
-                    postValue(Loading(fileList.toList()))
+                } else {
+                    path.newDirectoryStream().use { stream ->
+                        for (found in stream) {
+                            if (Thread.interrupted()) {
+                                throw java.io.InterruptedIOException()
+                            }
+                            accept(found, fileList)
+                        }
+                    }
                 }
                 postValue(Success(fileList))
             } catch (e: Exception) {

@@ -5,4 +5,7 @@
 
 package me.zhanghai.android.files.filelist
 
-class SearchState(val isSearching: Boolean, val query: String)
+class SearchState(val isSearching: Boolean, val criteria: SearchCriteria?) {
+    val query: String
+        get() = criteria?.include.orEmpty()
+}

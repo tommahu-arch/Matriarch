@@ -72,6 +72,28 @@ object Settings {
             R.string.pref_default_value_drawer_usage_critical_color
         )
 
+    /** The latest include and exclude lists of the search dialog, newest first, one per line. */
+    val SEARCH_INCLUDE_HISTORY: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_search_include_history, R.string.pref_default_value_search_history
+        )
+
+    val SEARCH_EXCLUDE_HISTORY: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_search_exclude_history, R.string.pref_default_value_search_history
+        )
+
+    val SEARCH_RECURSIVE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_search_recursive, R.bool.pref_default_value_search_recursive
+        )
+
+    /** `any`, `files` or `folders`. */
+    val SEARCH_OBJECTS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_search_objects, R.string.pref_default_value_search_objects
+        )
+
     val FILE_LIST_PERSISTENT_DRAWER_OPEN: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_file_list_persistent_drawer_open,

@@ -486,6 +486,14 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   dotted (default) / dashed / solid, `GRID_COLOR_MODE` auto (default) / custom with `GRID_COLOR` (`#RRGGBB`, the Colors screen's swatch and picker) and a live
   preview. Auto = the theme's `colorOnSurface` (so it follows the custom Text colour) at alpha 0x30. The line is an `ItemDecoration` under each
   row, full width, dashes 6 x width on / 4 x width off, dots = zero-length dashes with round caps, 3 x width apart. Horizontal only (one column). Not tested on a device; the unused grid view is not covered.
+- Search dialog (owner request 2026-12-22; `filelist/SearchDialogFragment.kt`, `SearchCriteria.kt`, `SearchFileListLiveData.kt`): the toolbar's search
+  icon (and Ctrl+F) opens a dialog instead of the old `SearchView`: Include and Exclude fields (comma-separated: a word is part of the name, `.ext`
+  the end of it, `*` and `?` wildcards, ignoring case; exclude also drops everything below a matching folder), "Recursive" (default on; off lists only the
+  current folder), objects Any/Files/Folders, buttons Clear (keeps the dialog open) / Cancel / Search. Each field has a drop-down with the last 15
+  entries (`Settings.SEARCH_INCLUDE_HISTORY`/`EXCLUDE_HISTORY`, one per line; the newest is put in the field when the dialog opens), and the
+  recursive and objects choices are remembered. The providers are untouched: the filtering is done in `SearchFileListLiveData` (the provider is asked
+  for the single include word, else for everything). While a search shows, the toolbar has a close (X) item (`action_close_search`), and back also ends it.
+  `FileListViewModel.search(criteria)` / `stopSearching()` replace the old query string. Not tested on a device.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

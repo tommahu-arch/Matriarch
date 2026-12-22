@@ -38,7 +38,6 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -113,7 +112,6 @@ import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.navigation.ExitHelper
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
-import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.OverlayToolbarActionMode
 import me.zhanghai.android.files.ui.PersistentBarLayout
 import me.zhanghai.android.files.ui.PersistentBarLayoutToolbarActionMode
@@ -164,7 +162,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     GenerateChecksumDialogFragment.Listener,
     RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
     CreateDirectoryDialogFragment.Listener, CreateFileOrFolderDialogFragment.Listener,
-    NavigateToPathDialogFragment.Listener,
+    NavigateToPathDialogFragment.Listener, SearchDialogFragment.Listener,
     NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionInSettingsRationaleDialogFragment.Listener,
@@ -228,17 +226,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var layoutManager: GridLayoutManager
 
     private lateinit var adapter: FileListAdapter
-
-    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
-        if (!isResumed || !viewModel.isSearchViewExpanded) {
-            return@DebouncedRunnable
-        }
-        val query = viewModel.searchViewQuery
-        if (query.isEmpty()) {
-            return@DebouncedRunnable
-        }
-        viewModel.search(query)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -377,6 +364,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     rootFragment.viewModel.secondaryPaneActiveLiveData.observe(
                         viewLifecycleOwner
                     ) { update() }
+                }
+        )
+        addOnBackPressedCallback(
+            object : OnBackPressedCallback(false) {
+                override fun handleOnBackPressed() {
+                    collapseSearchView()
+                }
+            }
+                .also { callback ->
+                    viewModel.searchStateLiveData.observe(viewLifecycleOwner) {
+                        callback.isEnabled = it.isSearching
+                    }
                 }
         )
         addOnBackPressedCallback(overlayActionMode.onBackPressedCallback)
@@ -779,49 +778,31 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun setUpSearchView() {
-        val searchView = menuBinding.searchItem.actionView as FixQueryChangeSearchView
-        // MenuItem.OnActionExpandListener.onMenuItemActionExpand() is called before SearchView
-        // resets the query.
-        searchView.setOnSearchClickListener {
-            viewModel.isSearchViewExpanded = true
-            searchView.setQuery(viewModel.searchViewQuery, false)
-            debouncedSearchRunnable()
-        }
-        // SearchView.OnCloseListener.onClose() is not always called.
-        menuBinding.searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
-            override fun onMenuItemActionExpand(item: MenuItem): Boolean = true
+        updateSearchItems()
+    }
 
-            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-                viewModel.isSearchViewExpanded = false
-                viewModel.stopSearching()
-                return true
-            }
-        })
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String): Boolean {
-                debouncedSearchRunnable.cancel()
-                viewModel.search(query)
-                return true
-            }
+    private fun showSearchDialog() {
+        SearchDialogFragment.show(this)
+    }
 
-            override fun onQueryTextChange(query: String): Boolean {
-                if (searchView.shouldIgnoreQueryChange) {
-                    return false
-                }
-                viewModel.searchViewQuery = query
-                debouncedSearchRunnable()
-                return false
-            }
-        })
-        if (viewModel.isSearchViewExpanded) {
-            menuBinding.searchItem.expandActionView()
+    override fun search(criteria: SearchCriteria) {
+        viewModel.clearSelectedFiles()
+        viewModel.search(criteria)
+    }
+
+    /** Ends the search, if there is one. */
+    private fun collapseSearchView() {
+        if (isAdded) {
+            viewModel.stopSearching()
         }
     }
 
-    private fun collapseSearchView() {
-        if (this::menuBinding.isInitialized && menuBinding.searchItem.isActionViewExpanded) {
-            menuBinding.searchItem.collapseActionView()
+    private fun updateSearchItems() {
+        if (!this::menuBinding.isInitialized) {
+            return
         }
+        menuBinding.menu.findItem(R.id.action_close_search)?.isVisible =
+            viewModel.searchState.isSearching
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
@@ -893,6 +874,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_navigate_to -> {
                 showNavigateToPathDialog()
+                true
+            }
+            R.id.action_search -> {
+                showSearchDialog()
+                true
+            }
+            R.id.action_close_search -> {
+                collapseSearchView()
                 true
             }
             R.id.action_refresh -> {
@@ -994,7 +983,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             Hotkey.EXIT -> ExitHelper.confirm(requireActivity())
             Hotkey.CANCEL -> {
-                val searching = menuBinding.searchItem.isActionViewExpanded
+                val searching = viewModel.searchState.isSearching
                 if (searching) {
                     collapseSearchView()
                 } else if (selected.isNotEmpty() && !picking) {
@@ -1007,7 +996,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 if (picking && viewModel.pickOptions?.allowMultiple != true) return false
                 invertSelection()
             }
-            Hotkey.SEARCH -> menuBinding.searchItem.expandActionView()
+            Hotkey.SEARCH -> showSearchDialog()
             Hotkey.REFRESH -> refresh()
             Hotkey.SHOW_HIDDEN ->
                 setShowHiddenFiles(!Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat)
@@ -1101,6 +1090,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
         updateViewSortMenuItems()
+        updateSearchItems()
     }
 
     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {

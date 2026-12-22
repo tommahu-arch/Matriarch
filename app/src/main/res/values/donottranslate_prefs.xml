@@ -254,4 +254,11 @@
         <item>90</item>
         <item>180</item>
     </string-array>
+    <string name="pref_key_search_include_history">key_search_include_history</string>
+    <string name="pref_key_search_exclude_history">key_search_exclude_history</string>
+    <string name="pref_default_value_search_history"></string>
+    <string name="pref_key_search_recursive">key_search_recursive</string>
+    <bool name="pref_default_value_search_recursive">true</bool>
+    <string name="pref_key_search_objects">key_search_objects</string>
+    <string name="pref_default_value_search_objects">any</string>
 </resources>

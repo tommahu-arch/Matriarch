@@ -1415,4 +1415,16 @@
     <string name="settings_font_preview_regular">The quick brown fox jumps over the lazy dog 0123456789</string>
     <string name="settings_font_preview_bold">Bold: Documents, Pictures, Downloads</string>
     <string name="settings_font_preview_italic">Italic: report_final_v2.pdf, 24-Nov-26 08:50</string>
+    <string name="search_dialog_title">Search</string>
+    <string name="search_dialog_include">Include</string>
+    <string name="search_dialog_exclude">Exclude</string>
+    <string name="search_dialog_hint">Separate with commas, for example: report, .pdf. A word is part of the name, .ext is the end, * and ? are wildcards. Exclude also skips what is inside matching folders.</string>
+    <string name="search_dialog_recursive">Recursive</string>
+    <string name="search_dialog_objects">Objects</string>
+    <string name="search_dialog_objects_any">Any</string>
+    <string name="search_dialog_objects_files">Files</string>
+    <string name="search_dialog_objects_folders">Folders</string>
+    <string name="search_dialog_clear">Clear</string>
+    <string name="search_dialog_search">Search</string>
+    <string name="search_close">Close search</string>
 </resources>
