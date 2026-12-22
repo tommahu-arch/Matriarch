@@ -479,6 +479,12 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   action clears redo. Trash undo restores through `RestoreTrashJob` (never overwrites, may add " (1)"). A move whose target name existed
   before the job is not recorded. Not tested on a device. Hotkey UI/dispatch not tested on API < 30. "Open in terminal" (`terminal/Terminal.kt`) uses Termux `RUN_COMMAND` (needs
   `allow-external-apps = true`); the "Go up" menu item is gone, the Refresh item is hidden.
+- Grid lines (owner request 2026-12-22; `filelist/GridLines.kt`, `GridLinesDecoration.kt`, `GridLinesPreviewView.kt`, `settings/GridLinesPreference.kt`,
+  `GridLinesActivity.kt`, `GridColorPreference.kt`, `res/xml/grid_lines.xml`): Settings > Interface > Grid lines is a row with a switch
+  (`Settings.GRID_ENABLED`, default ON); tapping its title opens the screen with thickness (`GRID_WIDTH`, default 1; `GridWidthPreference`: a slider 1-5 plus a field where up to `GridLines.MAX_WIDTH` = 20 can be typed), `GRID_STYLE`
+  dashed (default) / dotted / solid, `GRID_COLOR_MODE` auto (default) / custom with `GRID_COLOR` (`#RRGGBB`, the Colors screen's swatch and picker) and a live
+  preview. Auto = the theme's `colorOnSurface` (so it follows the custom Text colour) at alpha 0x30. The line is an `ItemDecoration` under each
+  row, full width, dashes 6 x width on / 4 x width off, dots = zero-length dashes with round caps, 3 x width apart. Horizontal only (one column). Not tested on a device; the unused grid view is not covered.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

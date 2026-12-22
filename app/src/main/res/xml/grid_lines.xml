@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 tommahu and Claude
+  ~ All Rights Reserved.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_grid_enabled"
+        android:title="@string/settings_grid_enabled_title"
+        android:defaultValue="@bool/pref_default_value_grid_enabled" />
+
+    <me.zhanghai.android.files.settings.GridWidthPreference
+        android:key="@string/pref_key_grid_width"
+        android:title="@string/settings_grid_width_title"
+        android:defaultValue="@string/pref_default_value_grid_width" />
+
+    <ListPreference
+        android:key="@string/pref_key_grid_style"
+        android:title="@string/settings_grid_style_title"
+        android:defaultValue="@string/pref_default_value_grid_style"
+        android:entries="@array/settings_grid_style_entries"
+        android:entryValues="@array/pref_entry_values_grid_style"
+        app:useSimpleSummaryProvider="true" />
+
+    <ListPreference
+        android:key="@string/pref_key_grid_color_mode"
+        android:title="@string/settings_grid_color_mode_title"
+        android:defaultValue="@string/pref_default_value_grid_color_mode"
+        android:entries="@array/settings_grid_color_mode_entries"
+        android:entryValues="@array/pref_entry_values_grid_color_mode" />
+
+    <me.zhanghai.android.files.settings.GridColorPreference
+        android:key="@string/pref_key_grid_color"
+        android:title="@string/settings_grid_color_title"
+        android:defaultValue="@string/pref_default_value_grid_color"
+        android:dialogTitle="@string/settings_grid_color_title" />
+</PreferenceScreen>

@@ -91,6 +91,25 @@
     <string name="pref_key_volume_positions">key_volume_positions</string>
     <string name="pref_key_file_associations">key_file_associations</string>
     <string name="pref_default_value_file_associations">[]</string>
+    <string name="pref_key_grid_enabled">key_grid_enabled</string>
+    <bool name="pref_default_value_grid_enabled">true</bool>
+    <string name="pref_key_grid_width">key_grid_width</string>
+    <string name="pref_default_value_grid_width">1</string>
+    <string name="pref_key_grid_style">key_grid_style</string>
+    <string name="pref_default_value_grid_style">dashed</string>
+    <string-array name="pref_entry_values_grid_style">
+        <item>dashed</item>
+        <item>dotted</item>
+        <item>solid</item>
+    </string-array>
+    <string name="pref_key_grid_color_mode">key_grid_color_mode</string>
+    <string name="pref_default_value_grid_color_mode">auto</string>
+    <string-array name="pref_entry_values_grid_color_mode">
+        <item>auto</item>
+        <item>custom</item>
+    </string-array>
+    <string name="pref_key_grid_color">key_grid_color</string>
+    <string name="pref_default_value_grid_color">#8A8F8C</string>
     <string name="pref_key_hotkeys">key_hotkeys</string>
     <string name="pref_default_value_hotkeys">{}</string>
     <string name="pref_key_hotkeys_enabled">key_hotkeys_enabled</string>

@@ -29,6 +29,10 @@
             android:title="@string/settings_add_button_title"
             android:summary="@string/settings_add_button_summary" />
 
+        <me.zhanghai.android.files.settings.GridLinesPreference
+            android:key="key_grid_lines_row"
+            android:title="@string/settings_grid_title" />
+
         <me.zhanghai.android.files.settings.TextSizesPreference
             android:title="@string/settings_text_sizes_title"
             android:summary="@string/settings_text_sizes_summary" />

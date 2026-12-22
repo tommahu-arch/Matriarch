@@ -94,6 +94,9 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
 
+        // The grid lines are set on their own screen.
+        findPreference<GridLinesPreference>("key_grid_lines_row")?.refresh()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Refresh locale preference summary because we aren't notified for an external change
             // between system default and the locale that's the current system default.

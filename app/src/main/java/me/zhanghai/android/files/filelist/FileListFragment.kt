@@ -306,6 +306,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.layoutManager = layoutManager
         adapter = FileListAdapter(this)
         binding.recyclerView.adapter = adapter
+        val gridLines = GridLinesDecoration()
+        binding.recyclerView.addItemDecoration(gridLines)
+        val updateGridLines = {
+            if (gridLines.update(GridLines.current())) {
+                binding.recyclerView.invalidateItemDecorations()
+            }
+        }
+        Settings.GRID_ENABLED.observe(viewLifecycleOwner) { updateGridLines() }
+        Settings.GRID_WIDTH.observe(viewLifecycleOwner) { updateGridLines() }
+        Settings.GRID_STYLE.observe(viewLifecycleOwner) { updateGridLines() }
+        Settings.GRID_COLOR_MODE.observe(viewLifecycleOwner) { updateGridLines() }
+        Settings.GRID_COLOR.observe(viewLifecycleOwner) { updateGridLines() }
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)

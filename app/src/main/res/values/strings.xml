@@ -1383,4 +1383,33 @@
     <string name="hotkey_redo">Redo</string>
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
+    <string name="settings_grid_title">Grid lines</string>
+    <string name="settings_grid_off">Off</string>
+    <string name="settings_grid_summary_format">%1$s, %2$d px, %3$s</string>
+    <string name="settings_grid_enabled_title">Show grid lines</string>
+    <string name="settings_grid_width_title">Thickness</string>
+    <string name="settings_grid_width_summary_format">%1$d px</string>
+    <string name="settings_grid_width_field_hint">px</string>
+    <string name="settings_grid_width_range_format">Enter a thickness from 1 to %1$d</string>
+    <string name="settings_grid_style_title">Style</string>
+    <string-array name="settings_grid_style_entries">
+        <item>Dashed</item>
+        <item>Dotted</item>
+        <item>Solid</item>
+    </string-array>
+    <string name="settings_grid_style_dashed">dashed</string>
+    <string name="settings_grid_style_dotted">dotted</string>
+    <string name="settings_grid_style_solid">solid</string>
+    <string name="settings_grid_color_mode_title">Colour</string>
+    <string-array name="settings_grid_color_mode_entries">
+        <item>Automatic</item>
+        <item>Custom</item>
+    </string-array>
+    <string name="settings_grid_color_auto">automatic</string>
+    <string name="settings_grid_color_auto_summary">Automatic: your text colour (Settings > Colors > Text) at about 19 percent opacity, so it follows the theme</string>
+    <string name="settings_grid_color_mode_custom">Custom: the colour below</string>
+    <string name="settings_grid_color_title">Custom colour</string>
+    <string name="settings_grid_color_reset">Default</string>
+    <string name="settings_grid_preview_title">Preview</string>
+    <string name="settings_grid_preview_name_format">Folder %1$d</string>
 </resources>

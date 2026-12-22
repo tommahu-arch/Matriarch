@@ -287,6 +287,28 @@ object Settings {
             R.string.pref_key_file_associations, R.string.pref_default_value_file_associations
         )
 
+    /** Lines between the rows of the file list, see GridLines. */
+    val GRID_ENABLED: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_grid_enabled, R.bool.pref_default_value_grid_enabled)
+
+    /** Their thickness in pixels, 1 to 5. */
+    val GRID_WIDTH: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_grid_width, R.string.pref_default_value_grid_width)
+
+    /** `dashed` or `solid`. */
+    val GRID_STYLE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_grid_style, R.string.pref_default_value_grid_style)
+
+    /** `auto` (the text colour, faint) or `custom` (see [GRID_COLOR]). */
+    val GRID_COLOR_MODE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_grid_color_mode, R.string.pref_default_value_grid_color_mode
+        )
+
+    /** The colour of the lines in custom mode, `#RRGGBB`. */
+    val GRID_COLOR: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_grid_color, R.string.pref_default_value_grid_color)
+
     /** Keyboard shortcuts that differ from the defaults, as JSON, see Hotkeys. */
     val HOTKEYS: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_hotkeys, R.string.pref_default_value_hotkeys)
