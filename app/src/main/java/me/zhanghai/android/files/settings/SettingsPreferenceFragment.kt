@@ -73,10 +73,8 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         // https://stackoverflow.com/a/27524543
         //Settings.ACCENT_COLOR.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
         //Settings.NIGHT_MODE.observe(viewLifecycleOwner) { NightModeHelper.sync() }
-        //Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
         Settings.ACCENT_COLOR.observe(viewLifecycleOwner, this::onAccentColorChanged)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
-        Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
     }
 
     private fun onAccentColorChanged(accentColor: String) {
@@ -85,10 +83,6 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun onNightModeChanged(nightMode: NightMode) {
         NightModeHelper.sync()
-    }
-
-    private fun onBlackNightModeChanged(blackNightMode: Boolean) {
-        CustomThemeHelper.sync()
     }
 
     override fun onResume() {

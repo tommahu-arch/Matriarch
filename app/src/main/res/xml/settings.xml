@@ -49,16 +49,6 @@
             android:key="key_usage_ring_row"
             android:title="@string/settings_drawer_usage_ring_title" />
 
-        <SwitchPreferenceCompat
-            android:key="@string/pref_key_black_night_mode"
-            android:title="@string/settings_black_night_mode"
-            android:defaultValue="@bool/pref_default_value_black_night_mode" />
-
-        <SwitchPreferenceCompat
-            android:key="@string/pref_key_file_list_animation"
-            android:title="@string/settings_file_list_animation_title"
-            android:defaultValue="@bool/pref_default_value_file_list_animation" />
-
         <ListPreference
             android:key="@string/pref_key_file_name_ellipsize"
             android:title="@string/settings_file_name_ellipsize_title"

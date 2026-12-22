@@ -579,16 +579,6 @@
     <string name="settings_title">Pengaturan</string>
     <string name="settings_interface_title">Antarmuka</string>
     <string name="settings_locale_title">Bahasa</string>
-    <string name="settings_night_mode_title">Mode malam</string>
-    <string-array name="settings_night_mode_entries">
-        <item>Ikuti sistem</item>
-        <item>Mati</item>
-        <item>Nyala</item>
-        <item>Berdasarkan waktu</item>
-        <item>Berdasarkan penghemat baterai</item>
-    </string-array>
-    <string name="settings_black_night_mode">Mode super hitam</string>
-    <string name="settings_file_list_animation_title">Animasi daftar berkas</string>
     <string name="settings_file_name_ellipsize_title">Tampilkan nama berkas panjang</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Elipsis di awal</item>

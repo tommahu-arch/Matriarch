@@ -61,12 +61,6 @@ object CustomThemeHelper {
             val isAccentColorChanged = theme.accentColor != Settings.ACCENT_COLOR.valueCompat
                 || theme.customColors != CustomColors.signature()
             if (currentThemeRes != customThemeRes || isAccentColorChanged) {
-                // Ignore ".Black" theme changes when not in night mode.
-                if (!isAccentColorChanged
-                    && !NightModeHelper.isInNightMode(activity as AppCompatActivity)
-                    && isBlackThemeChange(currentThemeRes, customThemeRes, activity)) {
-                    continue
-                }
                 if (activity is OnThemeChangedListener) {
                     (activity as OnThemeChangedListener).onThemeChanged(customThemeRes)
                 } else {
@@ -82,8 +76,7 @@ object CustomThemeHelper {
         val defaultThemeName = resources.getResourceEntryName(R.style.Theme_MaterialFiles)
         val material3ThemeName =
             resources.getResourceEntryName(R.style.Theme_MaterialFiles_Material3)
-        val customThemeName = baseThemeName.replace(defaultThemeName, material3ThemeName) +
-            if (Settings.BLACK_NIGHT_MODE.valueCompat) ".Black" else ""
+        val customThemeName = baseThemeName.replace(defaultThemeName, material3ThemeName)
         return resources.getIdentifier(customThemeName, null, null)
     }
 
@@ -92,12 +85,6 @@ object CustomThemeHelper {
         val color = AccentColor.parse(accentColor) ?: return
         val options = DynamicColorsOptions.Builder()
             .setContentBasedSource(color)
-            .setOnAppliedCallback {
-                // The palette replaces the surface colours, including the black ones.
-                if (Settings.BLACK_NIGHT_MODE.valueCompat) {
-                    it.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Black, true)
-                }
-            }
             .build()
         DynamicColors.applyToActivityIfAvailable(activity, options)
     }
@@ -106,10 +93,8 @@ object CustomThemeHelper {
     // that has no colour of its own is the primary text colour faded towards the surface.
     private fun applyCustomColors(activity: Activity) {
         val night = NightModeHelper.isInNightMode(activity as AppCompatActivity)
-        // Black night mode wins over a custom dark background.
-        val keepBlack = night && Settings.BLACK_NIGHT_MODE.valueCompat
         val custom = CustomColors.Role.entries.associateWith { CustomColors.get(it, night) }
-        val surface = custom[CustomColors.Role.BACKGROUND]?.takeIf { !keepBlack }
+        val surface = custom[CustomColors.Role.BACKGROUND]
             ?: MaterialColors.getColor(
                 activity, com.google.android.material.R.attr.colorSurface, Color.BLACK
             )
@@ -128,8 +113,7 @@ object CustomThemeHelper {
             }
         }
         for ((role, color) in custom) {
-            if (color == null || role == CustomColors.Role.SECONDARY_TEXT
-                || (role == CustomColors.Role.BACKGROUND && keepBlack)) {
+            if (color == null || role == CustomColors.Role.SECONDARY_TEXT) {
                 continue
             }
             put(role.names, color)
@@ -155,17 +139,6 @@ object CustomThemeHelper {
 
     /** How far secondary text is faded from the primary text colour towards the surface. */
     private const val SECONDARY_TEXT_FADE = 0.25f
-
-    private fun isBlackThemeChange(
-        @StyleRes themeRes1: Int,
-        @StyleRes themeRes2: Int,
-        context: Context
-    ): Boolean {
-        val resources = context.resources
-        val themeName1 = resources.getResourceName(themeRes1)
-        val themeName2 = resources.getResourceName(themeRes2)
-        return themeName1 == "$themeName2.Black" || themeName2 == "$themeName1.Black"
-    }
 
     private class ActivityTheme(
         @StyleRes val baseThemeRes: Int,

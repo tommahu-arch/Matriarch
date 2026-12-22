@@ -330,15 +330,6 @@
     <string name="ftp_server_writable_title">Baimendu idaztea</string>
     <string name="settings_title">Ezarpenak</string>
     <string name="settings_interface_title">Interfazea</string>
-    <string name="settings_night_mode_title">Gauerako modua</string>
-    <string-array name="settings_night_mode_entries">
-        <item>Jarraitu sistemari</item>
-        <item>Ez</item>
-        <item>Bai</item>
-        <item>Denboraren arabera</item>
-        <item>Bateria aurrezlearen arabera</item>
-    </string-array>
-    <string name="settings_file_list_animation_title">Fitxategien zerrendaren animazioa</string>
     <string name="settings_behavior_title">Portaera</string>
     <string name="settings_default_directory_title">Lehenetsitako karpeta</string>
     <string name="settings_bookmark_directory_screenshots">Pantaila-argazkiak</string>

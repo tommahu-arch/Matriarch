@@ -665,16 +665,6 @@
     <string name="settings_title">Nastavení</string>
     <string name="settings_interface_title">Rozhraní</string>
     <string name="settings_locale_title">Jazyk</string>
-    <string name="settings_night_mode_title">Noční režim</string>
-    <string-array name="settings_night_mode_entries">
-        <item>Podle systému</item>
-        <item>Vypnuto</item>
-        <item>Zapnuto</item>
-        <item>Podle času</item>
-        <item>Podle spořiče baterie</item>
-    </string-array>
-    <string name="settings_black_night_mode">Režim černá noc</string>
-    <string name="settings_file_list_animation_title">Animace při zobrazení souborů</string>
     <string name="settings_file_name_ellipsize_title">Způsob zobrazení dlouhého názvu souboru</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Zobrazit od konce</item>

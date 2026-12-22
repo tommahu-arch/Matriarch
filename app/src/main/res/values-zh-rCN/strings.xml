@@ -582,16 +582,6 @@
     <string name="settings_title">设置</string>
     <string name="settings_interface_title">界面</string>
     <string name="settings_locale_title">语言</string>
-    <string name="settings_night_mode_title">夜间模式</string>
-    <string-array name="settings_night_mode_entries">
-        <item>跟随系统</item>
-        <item>关闭</item>
-        <item>开启</item>
-        <item>基于时间</item>
-        <item>基于省电模式</item>
-    </string-array>
-    <string name="settings_black_night_mode">黑色夜间模式</string>
-    <string name="settings_file_list_animation_title">文件列表动画</string>
     <string name="settings_file_name_ellipsize_title">显示长文件名</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>省略开头</item>

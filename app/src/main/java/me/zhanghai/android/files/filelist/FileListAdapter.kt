@@ -571,9 +571,6 @@ class FileListAdapter(
         }
     }
 
-    override val isAnimationEnabled: Boolean
-        get() = Settings.FILE_LIST_ANIMATION.valueCompat
-
     companion object {
         private const val DOUBLE_CLICK_MS = 400L
 

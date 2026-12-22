@@ -1104,16 +1104,14 @@
     <string name="settings_custom_color_secondary_text_title">Secondary text</string>
     <string name="settings_theme_color_system">System colors</string>
     <string name="settings_theme_color_hex_hint">Hex color, such as #6BA57E</string>
-    <string name="settings_night_mode_title">Night mode</string>
+    <string name="settings_night_mode_title">Dark mode settings</string>
     <string-array name="settings_night_mode_entries">
         <item>Follow system</item>
-        <item>Off</item>
-        <item>On</item>
+        <item>Light</item>
+        <item>Dark</item>
         <item>Based on time</item>
         <item>Based on battery saver</item>
     </string-array>
-    <string name="settings_black_night_mode">Black night mode</string>
-    <string name="settings_file_list_animation_title">File list animation</string>
     <string name="settings_file_name_ellipsize_title">Display long file name</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ellipsize the beginning</item>

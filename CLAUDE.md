@@ -21,7 +21,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   names to the `.Material3` themes. Upstream changes to the old style's themes can be dropped on merge. Some
   `isMaterial3Theme` else branches remain unused, left to keep merges easy.
 - Accent colour (`theme/custom/AccentColor*`): a hex seed for Material's content-based dynamic colours (Android 12+),
-  default `#6BA57E`, or "system". `CustomThemeHelper` reapplies black night mode over the generated palette.
+  default `#6BA57E`, or "system". The "Black night mode" switch was removed 2026-12-22 (a custom dark Background of `#000000` does the same).
 - Screenshots bookmark (`navigation/ScreenshotDirectory.kt`): DCIM/Screenshots or Pictures/Screenshots, whichever
   exists (latest changed wins), Samsung falling back to DCIM. A saved bookmark is redirected only if it points at
   one of the two and that one is missing.
@@ -60,7 +60,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `key_custom_color_<dark|light>_<role>`, empty = generated. `CustomThemeHelper.applyCustomColors` overrides the
   matching `material_personalized_color_*` and `m3_sys_color_dynamic_*` resources through `ColorResourcesOverride`;
   "on" colours of highlight and accent are picked for readability, and secondary text defaults to the text colour
-  faded 25% towards the background. Black night mode wins over a custom dark background. The drawer panel is a
+  faded 25% towards the background. The drawer panel is a
   solid colour when "panels" is set (`NavigationFrameLayout`). Needs dynamic colours (Android 12+).
 - About screen (owner, 2026-12-18): must not present Hai Zhang as the author of Matriarch. "View Matriarch on GitHub" goes
   to the fork; the author card is "Original author of Material Files" with a not-affiliated notice and a link to upstream.

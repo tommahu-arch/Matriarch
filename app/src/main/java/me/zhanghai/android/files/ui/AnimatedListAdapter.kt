@@ -98,7 +98,7 @@ abstract class AnimatedListAdapter<T, VH : RecyclerView.ViewHolder>(
     }
 
     protected open val isAnimationEnabled: Boolean
-        get() = true
+        get() = false
 
     companion object {
         private const val ANIMATION_STAGGER_MILLIS = 20
