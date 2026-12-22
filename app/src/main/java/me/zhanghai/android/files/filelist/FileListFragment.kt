@@ -867,10 +867,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_sort_scope_all -> {
                 viewModel.selectSortScope(SortScope.ALL)
+                // The radio goes back to "this tab": later changes are temporary.
+                updateViewSortMenuItems()
                 true
             }
             R.id.action_sort_scope_folder -> {
                 viewModel.selectSortScope(SortScope.FOLDER)
+                // The radio goes back to "this tab": later changes are temporary.
+                updateViewSortMenuItems()
                 true
             }
             R.id.action_sort_scope_tab -> {
@@ -1250,11 +1254,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         checkedSortItem.isChecked = true
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
-        when (viewModel.sortScope) {
-            SortScope.ALL -> menuBinding.sortScopeAllItem
-            SortScope.FOLDER -> menuBinding.sortScopeFolderItem
-            SortScope.TAB -> menuBinding.sortScopeTabItem
-        }.isChecked = true
+        menuBinding.sortScopeTabItem.isChecked = true
         // The sort icon in the bar shows the current rule.
         menuBinding.viewSortItem.icon = checkedSortItem.icon
     }

@@ -134,10 +134,11 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   such as html/xml/json still open in their own app on a tap.
 - Sort menu (owner request 2026-12-19, after MiXplorer; reworked 2026-12-23): `action_view_sort` holds eight single-choice items (by + order,
   `sort_*_icon_control_normal_24dp` drawn by hand; titles "Name A > Z", "Smallest", "Oldest", "Latest", "Type ascending"...), two checkables (folders first,
-  show hidden files) and three radios for where a change goes (`SortScope`, `FileSortOptionsLiveData`, state in `FileListViewModel.sortScope`, per pane, not
-  stored): all folders (`Settings.FILE_LIST_SORT_OPTIONS`), only this folder (`PathSettings`, the old "exception", remembered) and only this tab (default;
-  `TrailData.sortOverride`, in memory, kept while the tab lives and applied to every folder in it; it beats a folder exception). Choosing a scope carries
-  the options shown now over to it (all folders: writes them as the default and removes this folder's exception and the tab override). The toolbar's sort icon
+  show hidden files) and three radios (`SortScope`, `FileSortOptionsLiveData`): "Only for this tab" is always the one selected and takes every sort change (`TrailData.sortOverride`,
+  in memory, kept while the tab lives, applied to every folder in it; it beats a folder exception), so a one-off sort never changes a saved default. "Only
+  for this folder" (`PathSettings`, remembered) and "Apply to all folders" (`Settings.FILE_LIST_SORT_OPTIONS`) are actions: they save the options shown
+  now (also clearing the tab override; "all folders" removes this folder's exception) and the radio returns to "this tab". To change a saved default: sort
+  the tab as wanted, then pick the radio. The toolbar's sort icon
   is the icon of the current rule. List/grid items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so
   that grid can come back); the grid layout is untested since.
 - Breadcrumb long-press menu (owner request 2026-12-19): copy path, open in new tab, open in new split view tab

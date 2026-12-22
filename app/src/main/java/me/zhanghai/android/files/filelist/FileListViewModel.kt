@@ -222,13 +222,11 @@ class FileListViewModel : ViewModel() {
         get() = _sortScopeLiveData.valueCompat
 
     /**
-     * Chooses where the next sort changes go. What is shown now is carried over: to every folder,
-     * to this folder as an exception that is remembered, or to this tab until it is closed.
+     * "All folders" and "Only for this folder" save what is shown now, as the default of every folder
+     * or as this folder's own exception. Later changes still go to the tab only (the choice always
+     * goes back to [SortScope.TAB]), so a one-off sort never changes a saved default.
      */
     fun selectSortScope(scope: SortScope) {
-        if (scope == sortScope) {
-            return
-        }
         when (scope) {
             SortScope.ALL -> {
                 _sortOptionsLiveData.applyToAllFolders()
@@ -238,10 +236,8 @@ class FileListViewModel : ViewModel() {
                 _sortOptionsLiveData.startFolderException()
                 _viewSortPathSpecificLiveData.putValue(true)
             }
-            SortScope.TAB -> _sortOptionsLiveData.startTabOverride()
+            SortScope.TAB -> Unit
         }
-        _sortOptionsLiveData.scope = scope
-        _sortScopeLiveData.value = scope
     }
 
     private val _viewSortPathSpecificLiveData =
