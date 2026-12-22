@@ -43,6 +43,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_select_all"
+        android:icon="@drawable/select_all_icon_control_normal_24dp"
+        android:orderInCategory="100"
+        android:title="@string/select_all"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_view_sort"
         android:icon="@drawable/sort_icon_control_normal_24dp"
         android:orderInCategory="100"
@@ -131,13 +138,6 @@
         android:orderInCategory="100"
         android:title="@string/refresh"
         android:visible="false"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_select_all"
-        android:icon="@drawable/select_all_icon_control_normal_24dp"
-        android:orderInCategory="100"
-        android:title="@string/select_all"
         app:showAsAction="never" />
 
     <item
