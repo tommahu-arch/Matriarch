@@ -467,6 +467,14 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   `ArchiveException`), so no app code changed. To update: change the tag, rebuild. Check after a build that archives still open (zip, tar, RAR,
   7z fallback). The wrapper is Apache-2.0, libarchive BSD; the About licences list no longer contains the wrapper's Maven entry (the Software
   dependencies screen has a native "libarchive" entry instead).
+- Keyboard shortcuts (owner request 2026-12-22; `hotkeys/`, Settings > Keyboard shortcuts): `Hotkey` enum (command, default primary and secondary
+  `Keystroke`), overrides as JSON in `Settings.HOTKEYS` (`Hotkeys`), master switch `Settings.HOTKEYS_ENABLED`. `FileListActivity.dispatchKeyEvent`
+  looks the key up (skipped while an `EditText` has focus) and calls `FileListFragment.onHotkey`, which runs the command in the pane used last
+  (`performHotkey`). The menus' `alphabeticShortcut`s were removed so that the switch really turns all of them off. Back/forward: `PathHistory`
+  in `TrailData` (per tab, 100 entries, `navigateInHistory`). Delete and Shift+Delete both ask first (Shift ticks "Permanent deletion"). Ctrl+click
+  toggles, Shift+click selects a range (`FileListAdapter`, modifiers read on touch down). A bare letter is refused as a shortcut. NOT done: Undo/redo
+  (Ctrl+Z/Y; nothing records file operations yet). Not tested on a device. "Open in terminal" (`terminal/Terminal.kt`) uses Termux `RUN_COMMAND` (needs
+  `allow-external-apps = true`); the "Go up" menu item is gone, the Refresh item is hidden.
 - `res/xml/shortcuts.xml` hardcodes `targetPackage="io.matriarch.files"`.
 - Icon (owner, 2026-12-17): `art/matriarch_icon.png`, the owner's Dematerialis folder with a crown (gold `#DFC187`,
   14 px `#081218` border at 1024 px). Legacy, non-adaptive PNGs in `mipmap-*dpi` so the frame shows as drawn; no themed

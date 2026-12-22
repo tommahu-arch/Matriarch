@@ -13,6 +13,7 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission
@@ -46,6 +47,7 @@
       -->
     <!-- To find installed icon packs, for the icons of bookmarks. -->
     <queries>
+        <package android:name="com.termux" />
         <intent><action android:name="org.adw.launcher.THEMES" /></intent>
         <intent><action android:name="com.novalauncher.THEME" /></intent>
         <intent><action android:name="com.anddoes.launcher.THEME" /></intent>
@@ -369,6 +371,12 @@
         <activity
             android:name="me.zhanghai.android.files.trash.TrashActivity"
             android:label="@string/trash_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.hotkeys.HotkeysActivity"
+            android:label="@string/hotkeys_title"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MaterialFiles" />
 

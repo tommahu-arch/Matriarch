@@ -36,6 +36,12 @@ class FileListViewModel : ViewModel() {
 
     fun navigateUp(): Boolean = trailLiveData.navigateUp()
 
+    fun navigateBack(lastState: Parcelable): Boolean =
+        trailLiveData.navigateInHistory(lastState, true)
+
+    fun navigateForward(lastState: Parcelable): Boolean =
+        trailLiveData.navigateInHistory(lastState, false)
+
     /** What the tab strip shows: the current path of every tab, and which tab is selected. */
     class TabsData(val paths: List<Path>, val selectedIndex: Int)
 
@@ -71,6 +77,8 @@ class FileListViewModel : ViewModel() {
         selectedTabIndex = tabTrails.lastIndex
         trailLiveData.set(tabTrails[selectedTabIndex])
     }
+
+    fun closeCurrentTab() = closeTab(selectedTabIndex)
 
     fun closeTab(index: Int) {
         if (tabTrails.size <= 1 || index !in tabTrails.indices) {

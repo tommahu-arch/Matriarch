@@ -8,6 +8,9 @@ package me.zhanghai.android.files.filelist
 import android.text.TextUtils
 import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
@@ -134,7 +137,34 @@ class FileListAdapter(
         }
     }
 
+    // Modifier keys held when the row was touched (mouse or keyboard), for Ctrl+click and Shift+click.
+    private var touchCtrl = false
+    private var touchShift = false
+    private var touchMouse = false
+    private var lastMouseClickPath: Path? = null
+    private var lastMouseClickTime = 0L
+    private var rangeAnchor: Path? = null
+
+    // Shift+click selects from the last clicked file to this one.
+    private fun selectRange(file: FileItem) {
+        val anchor = rangeAnchor?.let { filePositionMap[it] }
+        val end = filePositionMap[file.path]
+        if (anchor == null || end == null) {
+            selectFile(file)
+            return
+        }
+        val files = fileItemSetOf()
+        for (index in minOf(anchor, end)..maxOf(anchor, end)) {
+            val item = getItem(index)
+            if (isFileSelectable(item)) {
+                files.add(item)
+            }
+        }
+        listener.selectFiles(files, true)
+    }
+
     private fun selectFile(file: FileItem) {
+        rangeAnchor = file.path
         if (!isFileSelectable(file)) {
             return
         }
@@ -278,8 +308,44 @@ class FileListAdapter(
         }
         bindViewHolderAnimation(holder)
         holder.itemLayout.apply {
+            setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    touchCtrl = event.metaState and KeyEvent.META_CTRL_ON != 0
+                    touchShift = event.metaState and KeyEvent.META_SHIFT_ON != 0
+                    touchMouse = event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE
+                    // Right click: the item menu at the cursor.
+                    if (touchMouse && event.isButtonPressed(MotionEvent.BUTTON_SECONDARY) &&
+                        pickOptions == null
+                    ) {
+                        showContextMenu(holder, event.x, event.y)
+                        return@setOnTouchListener true
+                    }
+                }
+                false
+            }
             setOnClickListener {
-                if (selectedFiles.isEmpty()) {
+                if (touchMouse && !touchCtrl && !touchShift) {
+                    // Mouse: a click selects only this file, a double click opens it.
+                    val now = SystemClock.uptimeMillis()
+                    val isDoubleClick =
+                        lastMouseClickPath == path && now - lastMouseClickTime < DOUBLE_CLICK_MS
+                    lastMouseClickPath = path
+                    lastMouseClickTime = now
+                    if (isDoubleClick) {
+                        lastMouseClickPath = null
+                        listener.openFile(file)
+                    } else if (pickOptions != null && selectedFiles.isEmpty()) {
+                        listener.openFile(file)
+                    } else if (isFileSelectable(file)) {
+                        rangeAnchor = path
+                        listener.clearSelectedFiles()
+                        listener.selectFile(file, true)
+                    }
+                } else if (touchShift && pickOptions?.allowMultiple != false) {
+                    selectRange(file)
+                } else if (touchCtrl) {
+                    selectFile(file)
+                } else if (selectedFiles.isEmpty()) {
                     listener.openFile(file)
                 } else {
                     selectFile(file)
@@ -399,7 +465,7 @@ class FileListAdapter(
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_generate_checksum).isVisible = !isReadOnly
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
-        holder.popupMenu.setOnMenuItemClickListener {
+        val menuClickListener = PopupMenu.OnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_open_parent_folder -> {
                     listener.openParentFolder(file)
@@ -464,6 +530,34 @@ class FileListAdapter(
                 else -> false
             }
         }
+        holder.popupMenu.setOnMenuItemClickListener(menuClickListener)
+        holder.menuClickListener = menuClickListener
+    }
+
+    /** The item menu of a right click, as a popup at the cursor (the row's own one hangs off its dots). */
+    private fun showContextMenu(holder: ViewHolder, x: Float, y: Float) {
+        val row = holder.itemLayout
+        val anchor = View(row.context)
+        row.addView(anchor, ViewGroup.LayoutParams(1, 1))
+        anchor.post {
+            anchor.translationX = x - anchor.left
+            anchor.translationY = y - anchor.top
+            val popup = PopupMenu(row.context, anchor)
+            popup.inflate(R.menu.file_item)
+            popup.setForceShowIcon(true)
+            val source = holder.popupMenu.menu
+            for (index in 0 until popup.menu.size()) {
+                val item = popup.menu.getItem(index)
+                source.findItem(item.itemId)?.let {
+                    item.isVisible = it.isVisible
+                    item.isEnabled = it.isEnabled
+                    item.title = it.title
+                }
+            }
+            popup.setOnMenuItemClickListener(holder.menuClickListener)
+            popup.setOnDismissListener { row.removeView(anchor) }
+            popup.show()
+        }
     }
 
     override fun getPopupText(view: View, position: Int): CharSequence {
@@ -481,6 +575,8 @@ class FileListAdapter(
         get() = Settings.FILE_LIST_ANIMATION.valueCompat
 
     companion object {
+        private const val DOUBLE_CLICK_MS = 400L
+
         private val PAYLOAD_STATE_CHANGED = Any()
 
         private val CALLBACK = object : DiffUtil.ItemCallback<FileItem>() {
@@ -545,6 +641,7 @@ class FileListAdapter(
         )
 
         lateinit var popupMenu: PopupMenu
+        var menuClickListener: PopupMenu.OnMenuItemClickListener? = null
     }
 
     interface Listener {

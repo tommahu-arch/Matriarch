@@ -13,7 +13,8 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 class TrailData private constructor(
     val trail: List<Path>,
     private val states: MutableList<Parcelable?>,
-    val currentIndex: Int
+    val currentIndex: Int,
+    val history: PathHistory
 ) {
     fun navigateTo(lastState: Parcelable, path: Path): TrailData {
         val newTrail = createTrail(path)
@@ -38,7 +39,8 @@ class TrailData private constructor(
                 newStates.add(if (index != currentIndex) states[index] else lastState)
             }
         }
-        return TrailData(newTrail, newStates, newIndex)
+        history.record(newTrail[newIndex])
+        return TrailData(newTrail, newStates, newIndex, history)
     }
 
     fun navigateUp(): TrailData? {
@@ -46,7 +48,8 @@ class TrailData private constructor(
             return null
         }
         val newIndex = currentIndex - 1
-        return TrailData(trail, states, newIndex)
+        history.record(trail[newIndex])
+        return TrailData(trail, states, newIndex, history)
     }
 
     val pendingState: Parcelable?
@@ -65,7 +68,7 @@ class TrailData private constructor(
             val trail: List<Path> = createTrail(path)
             val states = MutableList<Parcelable?>(trail.size) { null }
             val index = trail.size - 1
-            return TrailData(trail, states, index)
+            return TrailData(trail, states, index, PathHistory(trail[index]))
         }
 
         private fun createTrail(path: Path): MutableList<Path> {

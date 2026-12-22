@@ -105,6 +105,7 @@ import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.hotkeys.Hotkey
 import me.zhanghai.android.files.terminal.Terminal
 import me.zhanghai.android.files.theme.custom.CustomColors
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
@@ -187,6 +188,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         RequestPermissionInSettingsContract(android.Manifest.permission.POST_NOTIFICATIONS),
         this::onRequestNotificationPermissionInSettingsResult
     )
+
+    private var pendingTerminalPath: String? = null
+    private val requestTermuxPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val path = pendingTerminalPath
+        pendingTerminalPath = null
+        if (granted && path != null) {
+            Terminal.open(path, requireContext())
+        } else {
+            showToast(R.string.file_list_open_in_terminal_permission_denied)
+        }
+    }
 
     private val args by args<Args>()
     private val argsPath by lazy { args.intent.extraPath }
@@ -853,10 +867,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 newTask()
                 true
             }
-            R.id.action_navigate_up -> {
-                navigateUp()
-                true
-            }
             R.id.action_navigate_to -> {
                 showNavigateToPathDialog()
                 true
@@ -899,6 +909,111 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    /** Runs a keyboard shortcut on the pane that was used last. */
+    fun onHotkey(hotkey: Hotkey): Boolean {
+        val root = rootFragment
+        val pane = if (root.hasSecondaryPane && root.viewModel.isSecondaryPaneActive) {
+            root.childFragmentManager.findFragmentById(R.id.splitPaneContainer) as? FileListFragment
+                ?: root
+        } else {
+            root
+        }
+        return pane.performHotkey(hotkey)
+    }
+
+    private fun performHotkey(hotkey: Hotkey): Boolean {
+        if (!isResumed || !this::menuBinding.isInitialized) {
+            return false
+        }
+        val picking = viewModel.pickOptions != null
+        val selected = viewModel.selectedFiles
+        val currentReadOnly = viewModel.currentPath.fileSystem.isReadOnly
+        val selectedReadOnly = selected.any { it.path.fileSystem.isReadOnly }
+        when (hotkey) {
+            Hotkey.BACK, Hotkey.FORWARD -> {
+                markActive()
+                collapseSearchView()
+                viewModel.clearSelectedFiles()
+                val state = layoutManager.onSaveInstanceState()!!
+                if (hotkey == Hotkey.BACK) {
+                    viewModel.navigateBack(state)
+                } else {
+                    viewModel.navigateForward(state)
+                }
+            }
+            Hotkey.NAVIGATE_UP -> {
+                markActive()
+                collapseSearchView()
+                viewModel.navigateUp()
+            }
+            Hotkey.GO_TO_PATH -> showNavigateToPathDialog()
+            Hotkey.NEW_TAB -> {
+                if (picking) return false
+                binding.addTabButton.performClick()
+            }
+            Hotkey.CLOSE_TAB -> {
+                if (picking) return false
+                markActive()
+                collapseSearchView()
+                viewModel.clearSelectedFiles()
+                viewModel.closeCurrentTab()
+            }
+            Hotkey.EXIT -> ExitHelper.confirm(requireActivity())
+            Hotkey.CANCEL -> {
+                val searching = menuBinding.searchItem.isActionViewExpanded
+                if (searching) {
+                    collapseSearchView()
+                } else if (selected.isNotEmpty() && !picking) {
+                    viewModel.clearSelectedFiles()
+                } else {
+                    return false
+                }
+            }
+            Hotkey.INVERT_SELECTION -> {
+                if (picking && viewModel.pickOptions?.allowMultiple != true) return false
+                invertSelection()
+            }
+            Hotkey.SEARCH -> menuBinding.searchItem.expandActionView()
+            Hotkey.REFRESH -> refresh()
+            Hotkey.SHOW_HIDDEN ->
+                setShowHiddenFiles(!Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat)
+            Hotkey.NEW_FOLDER -> {
+                if (picking || currentReadOnly) return false
+                showCreateDirectoryDialog()
+            }
+            Hotkey.SELECT_ALL -> selectAllFiles()
+            Hotkey.CUT -> {
+                if (picking || selected.isEmpty() || selectedReadOnly) return false
+                cutFiles(selected)
+            }
+            Hotkey.COPY -> {
+                if (picking || selected.isEmpty()) return false
+                copyFiles(selected)
+            }
+            Hotkey.PASTE -> {
+                if (picking || viewModel.pasteState.files.isEmpty() || currentReadOnly) {
+                    return false
+                }
+                pasteFiles(currentPath)
+            }
+            Hotkey.RENAME -> {
+                if (picking || selected.size != 1 || selectedReadOnly) return false
+                showRenameFileDialog(selected.single())
+            }
+            Hotkey.PROPERTIES -> {
+                if (selected.size != 1) return false
+                showPropertiesDialog(selected.single())
+            }
+            Hotkey.DELETE, Hotkey.DELETE_PERMANENT -> {
+                if (picking || selected.isEmpty() || selectedReadOnly) return false
+                ConfirmDeleteFilesDialogFragment.show(
+                    selected, this, hotkey == Hotkey.DELETE_PERMANENT
+                )
+            }
+        }
+        return true
     }
 
     fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
@@ -1099,11 +1214,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
     }
 
-    private fun navigateUp() {
-        collapseSearchView()
-        viewModel.navigateUp()
-    }
-
     private fun showNavigateToPathDialog() {
         NavigateToPathDialogFragment.show(currentPath, this)
     }
@@ -1153,16 +1263,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun openInTerminal() {
         val path = currentPath
         if (path.isLinuxPath) {
-            Terminal.open(path.toFile().path, requireContext())
+            val filePath = path.toFile().path
+            if (Terminal.isTermuxInstalled() && !Terminal.hasTermuxPermission(requireContext())) {
+                pendingTerminalPath = filePath
+                requestTermuxPermissionLauncher.launch(Terminal.TERMUX_RUN_COMMAND_PERMISSION)
+            } else {
+                Terminal.open(filePath, requireContext())
+            }
         } else {
-            // TODO
+            showToast(R.string.file_list_open_in_terminal_local_only)
         }
     }
 
     override fun navigateTo(path: Path) {
         markActive()
         collapseSearchView()
-        val state = layoutManager.onSaveInstanceState()
+        val state = layoutManager.onSaveInstanceState()!!
         viewModel.navigateTo(state!!, path)
     }
 

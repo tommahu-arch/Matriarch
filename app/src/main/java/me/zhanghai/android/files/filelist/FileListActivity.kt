@@ -9,6 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import android.widget.EditText
+import me.zhanghai.android.files.hotkeys.Hotkey
+import me.zhanghai.android.files.hotkeys.Hotkeys
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.commit
@@ -57,6 +60,20 @@ class FileListActivity : AppActivity() {
             fragment = supportFragmentManager.findFragmentById(android.R.id.content)
                 as FileListFragment
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
+            this::fragment.isInitialized && Hotkeys.enabled
+        ) {
+            val hotkey = Hotkeys.find(event)
+            // While typing only Escape works, to leave the search field.
+            val typing = currentFocus is EditText && hotkey != Hotkey.CANCEL
+            if (hotkey != null && !typing && fragment.onHotkey(hotkey)) {
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {

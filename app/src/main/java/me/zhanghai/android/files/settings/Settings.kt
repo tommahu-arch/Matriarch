@@ -287,6 +287,16 @@ object Settings {
             R.string.pref_key_file_associations, R.string.pref_default_value_file_associations
         )
 
+    /** Keyboard shortcuts that differ from the defaults, as JSON, see Hotkeys. */
+    val HOTKEYS: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_hotkeys, R.string.pref_default_value_hotkeys)
+
+    /** Whether keyboard shortcuts work at all. */
+    val HOTKEYS_ENABLED: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_hotkeys_enabled, R.bool.pref_default_value_hotkeys_enabled
+        )
+
     /** The package of the text editor, or empty for automatic, see TextEditor. */
     val TEXT_EDITOR: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_text_editor, R.string.pref_default_value_text_editor)

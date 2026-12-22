@@ -91,6 +91,10 @@
     <string name="pref_key_volume_positions">key_volume_positions</string>
     <string name="pref_key_file_associations">key_file_associations</string>
     <string name="pref_default_value_file_associations">[]</string>
+    <string name="pref_key_hotkeys">key_hotkeys</string>
+    <string name="pref_default_value_hotkeys">{}</string>
+    <string name="pref_key_hotkeys_enabled">key_hotkeys_enabled</string>
+    <bool name="pref_default_value_hotkeys_enabled">true</bool>
     <string name="pref_key_text_editor">key_text_editor</string>
     <string name="pref_default_value_text_editor"></string>
     <string name="pref_key_standard_directories_merged">key_standard_directories_merged</string>

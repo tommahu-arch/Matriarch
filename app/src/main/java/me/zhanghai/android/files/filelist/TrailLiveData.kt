@@ -19,6 +19,20 @@ class TrailLiveData : LiveData<TrailData>() {
         value = oldTrailData.navigateTo(lastState, path)
     }
 
+    /** Goes back or forward in the tab's history; [back] false means forward. */
+    fun navigateInHistory(lastState: Parcelable, back: Boolean): Boolean {
+        val oldTrailData = value ?: return false
+        val history = oldTrailData.history
+        val path = (if (back) history.back() else history.forward()) ?: return false
+        history.replaying = true
+        try {
+            value = oldTrailData.navigateTo(lastState, path)
+        } finally {
+            history.replaying = false
+        }
+        return true
+    }
+
     fun resetTo(path: Path) {
         value = TrailData.of(path)
     }

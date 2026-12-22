@@ -191,6 +191,10 @@
             android:title="@string/settings_file_associations_title"
             android:summary="@string/settings_file_associations_summary" />
 
+        <me.zhanghai.android.files.settings.HotkeysPreference
+            android:title="@string/hotkeys_title"
+            android:summary="@string/hotkeys_summary" />
+
         <ListPreference
             android:key="@string/pref_key_trash_retention_days"
             android:title="@string/settings_trash_retention_title"

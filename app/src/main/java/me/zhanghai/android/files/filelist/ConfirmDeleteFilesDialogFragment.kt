@@ -94,6 +94,9 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
                 if (items.size > maxRows) rowHeight / 2 else 0
         }
         val permanentCheckBox = binding.permanentCheckBox
+        if (args.permanent) {
+            permanentCheckBox.isChecked = true
+        }
         if (!canTrash) {
             permanentCheckBox.isChecked = true
             permanentCheckBox.isEnabled = false
@@ -131,13 +134,13 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
     }
 
     companion object {
-        fun show(files: FileItemSet, fragment: Fragment) {
-            ConfirmDeleteFilesDialogFragment().putArgs(Args(files)).show(fragment)
+        fun show(files: FileItemSet, fragment: Fragment, permanent: Boolean = false) {
+            ConfirmDeleteFilesDialogFragment().putArgs(Args(files, permanent)).show(fragment)
         }
     }
 
     @Parcelize
-    class Args(val files: FileItemSet) : ParcelableArgs
+    class Args(val files: FileItemSet, val permanent: Boolean = false) : ParcelableArgs
 
     interface Listener {
         fun deleteFiles(files: FileItemSet, permanent: Boolean)

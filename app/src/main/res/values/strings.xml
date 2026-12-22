@@ -435,6 +435,10 @@
     <string name="file_list_action_show_hidden_files">Show hidden files</string>
     <string name="file_list_action_copy_path">Copy path</string>
     <string name="file_list_action_open_in_terminal">Open in terminal</string>
+    <string name="file_list_open_in_terminal_none">No terminal app found. Install Termux.</string>
+    <string name="file_list_open_in_terminal_local_only">Only folders on this device can be opened in a terminal</string>
+    <string name="file_list_open_in_terminal_permission_denied">Termux permission denied. Allow \"Run commands in Termux environment\" in the app\'s permissions.</string>
+    <string name="file_list_open_in_terminal_termux_failed">Termux refused the command. Add allow-external-apps = true to ~/.termux/termux.properties and restart Termux.</string>
     <string name="file_list_action_add_bookmark">Add bookmark</string>
     <string name="file_list_action_create_shortcut">Create shortcut</string>
     <string name="file_list_breadcrumb_action_open_in_new_tab">Open in new tab</string>
@@ -1326,4 +1330,45 @@
     <string name="settings_security_require_unlock_title">Require fingerprint for saved credentials</string>
     <string name="settings_security_require_unlock_summary">Passwords, private keys and tokens of saved servers can be used or edited only after the fingerprint or screen lock, the key that encrypts them is released by the fingerprint or screen lock, once each time the app is started, and until then nothing can read them. On by default where the phone has a screen lock.</string>
     <string name="settings_security_require_unlock_unavailable">Set up a fingerprint or screen lock in the system settings first</string>
+
+    <string name="hotkeys_title">Keyboard shortcuts</string>
+    <string name="hotkeys_summary">Primary and secondary keys for the file list commands</string>
+    <string name="hotkeys_enabled_title">Keyboard shortcuts</string>
+    <string name="hotkeys_hint">Tap a command to change its keys. A command has a primary and a secondary shortcut, either can be cleared. Shortcuts are ignored while you type in a text field.</string>
+    <string name="hotkeys_none">none</string>
+    <string name="hotkeys_summary_format">%1$s · %2$s</string>
+    <string name="hotkeys_primary_format">Primary: %1$s</string>
+    <string name="hotkeys_secondary_format">Secondary: %1$s</string>
+    <string name="hotkeys_reset_command">Reset to default</string>
+    <string name="hotkeys_reset_all">Reset all shortcuts</string>
+    <string name="hotkeys_reset_all_message">Set every shortcut back to its default?</string>
+    <string name="hotkeys_capture_primary">Press the new primary shortcut. Back cancels.</string>
+    <string name="hotkeys_capture_secondary">Press the new secondary shortcut. Back cancels.</string>
+    <string name="hotkeys_clear">Clear</string>
+    <string name="hotkeys_needs_modifier">Hold Ctrl or Alt with this key</string>
+    <string name="hotkeys_moved_format">Taken from \"%1$s\"</string>
+    <string name="hotkey_back">Back (previous folder)</string>
+    <string name="hotkey_forward">Forward (next folder)</string>
+    <string name="hotkey_navigate_up">Go to parent folder</string>
+    <string name="hotkey_go_to_path">Go to path</string>
+    <string name="hotkey_new_tab">New tab</string>
+    <string name="hotkey_search">Search</string>
+    <string name="hotkey_refresh">Refresh</string>
+    <string name="hotkey_show_hidden">Show hidden files</string>
+    <string name="hotkey_new_folder">New folder</string>
+    <string name="hotkey_select_all">Select all</string>
+    <string name="hotkey_cut">Cut</string>
+    <string name="hotkey_copy">Copy</string>
+    <string name="hotkey_paste">Paste</string>
+    <string name="hotkey_rename">Rename</string>
+    <string name="hotkey_properties">Properties</string>
+    <string name="hotkey_delete">Delete (to trash)</string>
+    <string name="hotkey_delete_permanent">Delete permanently</string>
+    <string name="hotkey_close_tab">Close the active tab</string>
+    <string name="hotkey_exit">Close the app</string>
+    <string name="hotkey_cancel">Cancel (close search, clear selection)</string>
+    <string name="hotkey_invert_selection">Invert selection</string>
+    <string name="hotkeys_test_title">Test a key</string>
+    <string name="hotkeys_test_summary">Shows what Android receives when you press a key</string>
+    <string name="hotkeys_test_prompt">Press a key or a combination. If nothing shows, the system or the keyboard keeps it. Tap Close when done.</string>
 </resources>
