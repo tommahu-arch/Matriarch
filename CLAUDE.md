@@ -133,7 +133,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   ACTION_EDIT with `text/plain`. The manifest `<queries>` lists the two packages and EDIT intents. Not covered: text-like types
   such as html/xml/json still open in their own app on a tap.
 - Sort menu (owner request 2026-12-19, after MiXplorer; reworked 2026-12-23): `action_view_sort` holds eight single-choice items (by + order,
-  `sort_*_icon_control_normal_24dp` drawn by hand; titles "Name A > Z", "Smallest", "Oldest", "Latest", "Type ascending"...), two checkables (folders first,
+  `sort_*_icon_control_normal_24dp` drawn by hand; titles "Filenames A > Z", "Smallest", "Oldest", "Latest", "Extensions A > Z"...), two checkables (folders first,
   show hidden files) and three radios (`SortScope`, `FileSortOptionsLiveData`): "Only for this tab" is always the one selected and takes every sort change (`TrailData.sortOverride`,
   in memory, kept while the tab lives, applied to every folder in it; it beats a folder exception), so a one-off sort never changes a saved default. "Only
   for this folder" (`PathSettings`, remembered) and "Default for all folders" (`Settings.FILE_LIST_SORT_OPTIONS`) are actions: they save the options shown
