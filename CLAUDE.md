@@ -175,7 +175,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
 - Selection menu (owner request 2026-12-19): in selection mode the count is a circled number (`selectionCounter` in the
   overlay toolbar of `file_list_fragment_app_bar_include.xml`, no plain title) and tapping it opens select all / none /
   invert / by extension (`FileListFragment.showSelectionMenu`). Not tappable in a picker that takes one file. The
-  overflow "Select all" stays. A long press on an item selects it also while selecting (upstream opened the file).
+  overflow "Select all" stays. A long press on an item selects it also while selecting (upstream opened the file). With exactly one file selected the overflow menu (`file_list_select.xml`) also has the row menu's single-file entries (open parent folder, edit, open with, rename, copy path, bookmark, shortcut, properties; owner 2026-12-22).
 - minSdk is 24 (raised from 23 on 2026-12-19) because mina-core 2.1.4+, which fixes its critical vulnerabilities, needs API 24.
 - Credential security (owner request 2026-12-19; `security/`): the stored servers (`Settings.STORAGES`: passwords, private
   keys, passphrases, pCloud tokens) are one value encrypted with an AES-256-GCM key in the Android Keystore

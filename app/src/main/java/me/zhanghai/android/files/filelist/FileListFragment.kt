@@ -1469,6 +1469,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
             menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly
             menu.findItem(R.id.action_generate_checksum).isVisible = !isCurrentPathReadOnly
+            // With exactly one file selected, the menu also has what the file's own row menu has.
+            val single = files.singleOrNull()
+            val singlePath = single?.path
+            val singleIsArchivePath = singlePath?.isArchivePath == true
+            menu.findItem(R.id.action_open_parent_folder).isVisible =
+                single != null && viewModel.searchState.isSearching && singlePath?.parent != null
+            menu.findItem(R.id.action_edit).isVisible =
+                single != null && !singleIsArchivePath && TextEditor.isEditable(single)
+            menu.findItem(R.id.action_open_with).isVisible = single != null
+            menu.findItem(R.id.action_rename).isVisible =
+                single != null && !isAnyFileReadOnly
+            menu.findItem(R.id.action_copy_path).isVisible = single != null
+            menu.findItem(R.id.action_add_bookmark).isVisible =
+                single != null && single.attributes.isDirectory
+            menu.findItem(R.id.action_create_shortcut).isVisible = single != null
+            menu.findItem(R.id.action_properties).isVisible = single != null
         }
         if (!overlayActionMode.isActive) {
             binding.appBarLayout.setExpanded(true)
@@ -1598,6 +1614,38 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_select_all -> {
                 selectAllFiles()
+                true
+            }
+            R.id.action_open_parent_folder -> {
+                openParentFolder(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_edit -> {
+                editFile(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_open_with -> {
+                openFileWith(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_rename -> {
+                showRenameFileDialog(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_copy_path -> {
+                copyPath(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_add_bookmark -> {
+                addBookmark(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_create_shortcut -> {
+                createShortcut(viewModel.selectedFiles.single())
+                true
+            }
+            R.id.action_properties -> {
+                showPropertiesDialog(viewModel.selectedFiles.single())
                 true
             }
             else -> false
