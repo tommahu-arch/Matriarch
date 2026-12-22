@@ -581,7 +581,6 @@
     <string name="settings_title">設定</string>
     <string name="settings_interface_title">外観</string>
     <string name="settings_locale_title">言語</string>
-    <string name="settings_file_name_ellipsize_title">長いファイル名の表示方法</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>先頭を省略</item>
         <item>中央を省略</item>

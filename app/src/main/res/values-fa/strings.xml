@@ -506,7 +506,6 @@
     <string name="ftp_server_writable_title">اجازهٔ نوشتن</string>
     <string name="settings_title">تنظیمات</string>
     <string name="settings_interface_title">رابط</string>
-    <string name="settings_file_name_ellipsize_title">نمایش نام پروندهٔ طولانی</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>پیچاندن ابتدا</item>
         <item>پیچاندن وسط</item>

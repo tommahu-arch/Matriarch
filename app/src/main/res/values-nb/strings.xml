@@ -611,7 +611,6 @@
     <string name="settings_title">Innstillinger</string>
     <string name="settings_interface_title">Grensesnitt</string>
     <string name="settings_locale_title">Språk</string>
-    <string name="settings_file_name_ellipsize_title">Visning av lange filnavn</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ellipse i starten</item>
         <item>Ellipse i midten</item>

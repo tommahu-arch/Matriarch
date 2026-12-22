@@ -611,7 +611,6 @@
     <string name="settings_title">Indstillinger</string>
     <string name="settings_interface_title">Grænseflade</string>
     <string name="settings_locale_title">Sprog</string>
-    <string name="settings_file_name_ellipsize_title">Vis langt filnavn</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ellipsér begyndelsen</item>
         <item>Ellipsér midten</item>

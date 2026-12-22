@@ -571,7 +571,6 @@
     <string name="settings_title">Nustatymai</string>
     <string name="settings_interface_title">Sąsaja</string>
     <string name="settings_locale_title">Kalba</string>
-    <string name="settings_file_name_ellipsize_title">Rodyti ilgą failo pavadinimą</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Elipsuok pradžią</item>
         <item>Elipsuok vidurį</item>

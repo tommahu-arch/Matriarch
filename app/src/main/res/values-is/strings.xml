@@ -613,7 +613,6 @@
     <string name="settings_title">Stillingar</string>
     <string name="settings_interface_title">Viðmót</string>
     <string name="settings_locale_title">Tungumál</string>
-    <string name="settings_file_name_ellipsize_title">Birta löng skráaheiti</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Setja úrfellingarpunkta í byrjun</item>
         <item>Setja úrfellingarpunkta í miðju</item>

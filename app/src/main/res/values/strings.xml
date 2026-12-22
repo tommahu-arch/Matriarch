@@ -840,7 +840,7 @@
     <string name="storage_edit_webdav_server_add">Add</string>
 
     <string name="navigation_storage_subtitle_format">%1$s free of %2$s</string>
-    <string name="settings_drawer_usage_ring_title">Usage ring in the drawer</string>
+    <string name="settings_drawer_usage_ring_title">Usage ring</string>
     <string name="settings_drawer_usage_ring_summary">A ring after each storage shows the space used, with the percentage in the middle</string>
     <string name="settings_drawer_usage_warning_percent_title">Warning from (%)</string>
     <string name="settings_drawer_usage_critical_percent_title">Critical from (%)</string>
@@ -1112,7 +1112,7 @@
         <item>Based on time</item>
         <item>Based on battery saver</item>
     </string-array>
-    <string name="settings_file_name_ellipsize_title">Display long file name</string>
+    <string name="settings_file_name_ellipsize_title">Long filename display</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ellipsize the beginning</item>
         <item>Ellipsize the middle</item>
@@ -1411,4 +1411,5 @@
     <string name="settings_usage_preview_warning">At the warning level</string>
     <string name="settings_usage_preview_critical">At the critical level</string>
     <string name="settings_usage_preview_percent">%1$d%% used</string>
+    <string name="settings_drawer_title">Drawer customizations</string>
 </resources>

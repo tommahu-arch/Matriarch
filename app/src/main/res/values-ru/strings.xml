@@ -673,7 +673,6 @@
     <string name="settings_title">Настройки</string>
     <string name="settings_interface_title">Интерфейс</string>
     <string name="settings_locale_title">Язык</string>
-    <string name="settings_file_name_ellipsize_title">Отображение длинных имен файлов</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Многоточие в начале</item>
         <item>Многоточие в середине</item>

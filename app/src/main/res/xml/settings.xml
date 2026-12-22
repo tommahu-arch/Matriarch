@@ -45,21 +45,19 @@
             android:entryValues="@array/pref_entry_values_night_mode"
             app:useSimpleSummaryProvider="true" />
 
-        <me.zhanghai.android.files.settings.UsageRingPreference
-            android:key="key_usage_ring_row"
-            android:title="@string/settings_drawer_usage_ring_title" />
-
         <me.zhanghai.android.files.settings.FileNameEllipsizePreference
             android:key="key_file_name_ellipsize_row"
             android:title="@string/settings_file_name_ellipsize_title" />
+
+        <me.zhanghai.android.files.settings.DatePatternPreference
+            android:key="@string/pref_key_date_format"
+            android:title="@string/settings_date_format_title"
+            android:dialogTitle="@string/settings_date_format_title"
+            android:dialogMessage="@string/settings_date_format_message"
+            android:defaultValue="@string/pref_default_value_date_format" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/settings_behavior_title">
-
-        <me.zhanghai.android.files.settings.DefaultDirectoryPreference
-            android:key="@string/pref_key_file_list_default_directory"
-            android:title="@string/settings_default_directory_title"
-            app:useSimpleSummaryProvider="true" />
+    <PreferenceCategory android:title="@string/settings_drawer_title">
 
         <me.zhanghai.android.files.settings.StoragesPreference
             android:title="@string/settings_storages_title"
@@ -68,6 +66,18 @@
         <me.zhanghai.android.files.settings.BookmarkDirectoriesPreference
             android:title="@string/settings_bookmark_directories_title"
             android:summary="@string/settings_bookmark_directories_summary_empty" />
+
+        <me.zhanghai.android.files.settings.UsageRingPreference
+            android:key="key_usage_ring_row"
+            android:title="@string/settings_drawer_usage_ring_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_behavior_title">
+
+        <me.zhanghai.android.files.settings.DefaultDirectoryPreference
+            android:key="@string/pref_key_file_list_default_directory"
+            android:title="@string/settings_default_directory_title"
+            app:useSimpleSummaryProvider="true" />
 
         <me.zhanghai.android.files.settings.RootStrategyPreference
             android:key="@string/pref_key_root_strategy"
@@ -90,13 +100,6 @@
             android:entries="@array/settings_open_apk_default_action_entries"
             android:entryValues="@array/pref_entry_values_open_apk_default_action"
             app:useSimpleSummaryProvider="true" />
-
-        <me.zhanghai.android.files.settings.DatePatternPreference
-            android:key="@string/pref_key_date_format"
-            android:title="@string/settings_date_format_title"
-            android:dialogTitle="@string/settings_date_format_title"
-            android:dialogMessage="@string/settings_date_format_message"
-            android:defaultValue="@string/pref_default_value_date_format" />
 
         <SwitchPreferenceCompat
             android:key="@string/pref_key_security_require_unlock"

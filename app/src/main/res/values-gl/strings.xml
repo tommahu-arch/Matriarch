@@ -611,7 +611,6 @@
     <string name="settings_title">Configuración</string>
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Lingua</string>
-    <string name="settings_file_name_ellipsize_title">Amosar o nome longo do ficheiro</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Truncar no comezo</item>
         <item>Truncar no medio</item>

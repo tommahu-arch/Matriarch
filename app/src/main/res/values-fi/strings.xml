@@ -496,7 +496,6 @@
     <string name="settings_title">Asetukset</string>
     <string name="settings_interface_title">Käyttöliittymä</string>
     <string name="settings_locale_title">Kieli</string>
-    <string name="settings_file_name_ellipsize_title">Näytä pitkä tiedostonimi</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Lyhennä alusta</item>
         <item>Lyhennä keskeltä</item>

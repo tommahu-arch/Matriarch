@@ -643,7 +643,6 @@
     <string name="settings_title">Réglages</string>
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Langage </string>
-    <string name="settings_file_name_ellipsize_title">Affichage du nom de fichier</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Tronquer le début</item>
         <item>Tronquer le milieu</item>

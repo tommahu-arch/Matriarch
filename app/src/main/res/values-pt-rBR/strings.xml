@@ -643,7 +643,6 @@
     <string name="settings_title">Configurações</string>
     <string name="settings_interface_title">Interface</string>
     <string name="settings_locale_title">Idioma</string>
-    <string name="settings_file_name_ellipsize_title">Exibir nome de arquivo longo</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Eliminar o início</item>
         <item>Eliminar o meio</item>

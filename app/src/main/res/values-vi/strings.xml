@@ -485,7 +485,6 @@
     <string name="ftp_server_writable_title">Cho phép ghi</string>
     <string name="settings_title">Cài đặt</string>
     <string name="settings_interface_title">Giao diện</string>
-    <string name="settings_file_name_ellipsize_title">Hiển thị tên tệp dài</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Rút ngắn ở đầu</item>
         <item>Rút ngắn ở giữa</item>

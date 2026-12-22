@@ -582,7 +582,6 @@
     <string name="settings_title">設定</string>
     <string name="settings_interface_title">介面</string>
     <string name="settings_locale_title">語言</string>
-    <string name="settings_file_name_ellipsize_title">顯示長檔案名稱</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>省略開頭</item>
         <item>省略中間</item>

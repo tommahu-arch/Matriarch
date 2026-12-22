@@ -665,7 +665,6 @@
     <string name="settings_title">Nastavení</string>
     <string name="settings_interface_title">Rozhraní</string>
     <string name="settings_locale_title">Jazyk</string>
-    <string name="settings_file_name_ellipsize_title">Způsob zobrazení dlouhého názvu souboru</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Zobrazit od konce</item>
         <item>Zobrazit začátek a konec</item>

@@ -611,7 +611,6 @@
     <string name="settings_title">Instellingen</string>
     <string name="settings_interface_title">Uiterlijk</string>
     <string name="settings_locale_title">Taal</string>
-    <string name="settings_file_name_ellipsize_title">Lange bestandsnamen tonen</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ellips toevoegen aan begin van naam</item>
         <item>Ellips toevoegen middenin de naam</item>

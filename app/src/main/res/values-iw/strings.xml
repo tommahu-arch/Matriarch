@@ -643,7 +643,6 @@
     <string name="settings_title">הגדרות</string>
     <string name="settings_interface_title">ממשק</string>
     <string name="settings_locale_title">שפה</string>
-    <string name="settings_file_name_ellipsize_title">הצגת שם קובץ ארוך</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>התחלה אליפסית</item>
         <item>אמצע אליפסי</item>

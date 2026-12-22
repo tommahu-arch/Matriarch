@@ -579,7 +579,6 @@
     <string name="settings_title">Pengaturan</string>
     <string name="settings_interface_title">Antarmuka</string>
     <string name="settings_locale_title">Bahasa</string>
-    <string name="settings_file_name_ellipsize_title">Tampilkan nama berkas panjang</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Elipsis di awal</item>
         <item>Elipsis di tengah</item>

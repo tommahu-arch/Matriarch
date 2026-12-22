@@ -671,7 +671,6 @@
     <string name="settings_title">Ustawienia</string>
     <string name="settings_interface_title">Interfejs</string>
     <string name="settings_locale_title">Język</string>
-    <string name="settings_file_name_ellipsize_title">Wyświetlanie długiej nazwy pliku</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Skrócona na początku</item>
         <item>Skrócona w środku</item>

@@ -641,7 +641,6 @@
     <string name="settings_title">Impostazioni</string>
     <string name="settings_interface_title">Interfaccia</string>
     <string name="settings_locale_title">Lingua</string>
-    <string name="settings_file_name_ellipsize_title">Mostra nomi file lunghi</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Puntini all\'inizio</item>
         <item>Puntini in mezzo</item>

@@ -552,7 +552,6 @@
     <string name="settings_title">Configuració</string>
     <string name="settings_interface_title">Interfície</string>
     <string name="settings_locale_title">Idioma</string>
-    <string name="settings_file_name_ellipsize_title">Mostra el nom de fitxer llarg</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Escurça el principi</item>
         <item>Escurça al mig</item>

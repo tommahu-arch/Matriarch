@@ -731,7 +731,6 @@
     <string name="settings_title">الإعدادات</string>
     <string name="settings_interface_title">واجهة المستخدم</string>
     <string name="settings_locale_title">لغة</string>
-    <string name="settings_file_name_ellipsize_title">عرض اسم ملف طويل</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>قلل من البداية</item>
         <item>قلل من المنتصف</item>

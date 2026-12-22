@@ -641,7 +641,6 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_interface_title">Interfaz</string>
     <string name="settings_locale_title">Idioma</string>
-    <string name="settings_file_name_ellipsize_title">En nombres de archivo extensos</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Recortar al principio</item>
         <item>Recortar en el medio</item>

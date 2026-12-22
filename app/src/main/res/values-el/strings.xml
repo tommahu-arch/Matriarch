@@ -611,7 +611,6 @@
     <string name="settings_title">Ρυθμίσεις</string>
     <string name="settings_interface_title">Διεπαφή</string>
     <string name="settings_locale_title">Γλώσσα</string>
-    <string name="settings_file_name_ellipsize_title">Εμφάνιση μακροσκελούς ονόματος αρχείου</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ελλειψομετρία στην αρχή</item>
         <item>Ελλειψομετρία στη μέση</item>

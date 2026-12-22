@@ -485,7 +485,6 @@
     <string name="ftp_server_writable_title">Yazmaya izin ver</string>
     <string name="settings_title">Ayarlar</string>
     <string name="settings_interface_title">Arayüz</string>
-    <string name="settings_file_name_ellipsize_title">Uzun dosya adı görüntüle</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Baştan kısalt</item>
         <item>Ortadan kısalt</item>
