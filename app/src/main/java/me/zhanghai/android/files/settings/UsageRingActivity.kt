@@ -24,6 +24,14 @@ class UsageRingActivity : AppActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         setTitle(R.string.settings_drawer_usage_ring_title)
+        val update = { binding.preview.update() }
+        for (setting in listOf(
+            Settings.DRAWER_USAGE_RING, Settings.DRAWER_USAGE_WARNING_PERCENT,
+            Settings.DRAWER_USAGE_CRITICAL_PERCENT, Settings.DRAWER_USAGE_WARNING_COLOR,
+            Settings.DRAWER_USAGE_CRITICAL_COLOR
+        )) {
+            setting.observe(this) { update() }
+        }
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
                 replace(R.id.container, UsageRingPreferenceFragment())

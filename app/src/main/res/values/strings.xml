@@ -1407,4 +1407,8 @@
     <string name="settings_drawer_usage_summary_format">Warning from %1$s%%, critical from %2$s%%</string>
     <string name="settings_slider_range_format">Enter a number from %1$d to %2$d</string>
     <string name="settings_color_reset">Reset</string>
+    <string name="settings_usage_preview_ok">Below warning</string>
+    <string name="settings_usage_preview_warning">At the warning level</string>
+    <string name="settings_usage_preview_critical">At the critical level</string>
+    <string name="settings_usage_preview_percent">%1$d%% used</string>
 </resources>
