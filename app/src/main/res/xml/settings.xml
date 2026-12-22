@@ -15,6 +15,14 @@
             android:key="@string/pref_key_locale"
             android:title="@string/settings_locale_title" />
 
+        <ListPreference
+            android:key="@string/pref_key_night_mode"
+            android:title="@string/settings_night_mode_title"
+            android:defaultValue="@string/pref_default_value_night_mode"
+            android:entries="@array/settings_night_mode_entries"
+            android:entryValues="@array/pref_entry_values_night_mode"
+            app:useSimpleSummaryProvider="true" />
+
         <me.zhanghai.android.files.settings.CustomColorsPreference
             android:title="@string/settings_custom_colors_title"
             android:summary="@string/settings_custom_colors_summary" />
@@ -25,6 +33,10 @@
             android:defaultValue="@string/pref_default_value_font"
             app:useSimpleSummaryProvider="true" />
 
+        <me.zhanghai.android.files.settings.TextSizesPreference
+            android:title="@string/settings_text_sizes_title"
+            android:summary="@string/settings_text_sizes_summary" />
+
         <me.zhanghai.android.files.settings.AddButtonPreference
             android:title="@string/settings_add_button_title"
             android:summary="@string/settings_add_button_summary" />
@@ -32,18 +44,6 @@
         <me.zhanghai.android.files.settings.GridLinesPreference
             android:key="key_grid_lines_row"
             android:title="@string/settings_grid_title" />
-
-        <me.zhanghai.android.files.settings.TextSizesPreference
-            android:title="@string/settings_text_sizes_title"
-            android:summary="@string/settings_text_sizes_summary" />
-
-        <ListPreference
-            android:key="@string/pref_key_night_mode"
-            android:title="@string/settings_night_mode_title"
-            android:defaultValue="@string/pref_default_value_night_mode"
-            android:entries="@array/settings_night_mode_entries"
-            android:entryValues="@array/pref_entry_values_night_mode"
-            app:useSimpleSummaryProvider="true" />
 
         <me.zhanghai.android.files.settings.FileNameEllipsizePreference
             android:key="key_file_name_ellipsize_row"

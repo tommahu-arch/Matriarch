@@ -1104,7 +1104,7 @@
     <string name="settings_custom_color_secondary_text_title">Secondary text</string>
     <string name="settings_theme_color_system">System colors</string>
     <string name="settings_theme_color_hex_hint">Hex color, such as #6BA57E</string>
-    <string name="settings_night_mode_title">Dark mode settings</string>
+    <string name="settings_night_mode_title">Dark mode</string>
     <string-array name="settings_night_mode_entries">
         <item>Follow system</item>
         <item>Light</item>
@@ -1412,4 +1412,7 @@
     <string name="settings_usage_preview_critical">At the critical level</string>
     <string name="settings_usage_preview_percent">%1$d%% used</string>
     <string name="settings_drawer_title">Drawer customizations</string>
+    <string name="settings_font_preview_regular">The quick brown fox jumps over the lazy dog 0123456789</string>
+    <string name="settings_font_preview_bold">Bold: Documents, Pictures, Downloads</string>
+    <string name="settings_font_preview_italic">Italic: report_final_v2.pdf, 24-Nov-26 08:50</string>
 </resources>

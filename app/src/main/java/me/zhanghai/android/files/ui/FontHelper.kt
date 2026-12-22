@@ -49,6 +49,22 @@ object FontHelper {
         }
     }
 
+    /** The typeface of font [id] for a preview, whether or not it is the chosen one. */
+    fun typefaceFor(id: String, bold: Boolean, italic: Boolean): Typeface =
+        if (id.isEmpty() || id == DEFAULT) {
+            Typeface.create(
+                Typeface.DEFAULT,
+                when {
+                    bold && italic -> Typeface.BOLD_ITALIC
+                    bold -> Typeface.BOLD
+                    italic -> Typeface.ITALIC
+                    else -> Typeface.NORMAL
+                }
+            )
+        } else {
+            get(id, bold, italic)
+        }
+
     private fun isOurs(typeface: Typeface): Boolean =
         synchronized(cache) { cache.containsValue(typeface) }
 

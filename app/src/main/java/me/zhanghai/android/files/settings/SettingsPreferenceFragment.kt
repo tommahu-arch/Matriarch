@@ -91,6 +91,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         // The grid lines are set on their own screen.
         findPreference<GridLinesPreference>("key_grid_lines_row")?.refresh()
         findPreference<UsageRingPreference>("key_usage_ring_row")?.refresh()
+        findPreference<FontPreference>(getString(R.string.pref_key_font))?.refresh()
         findPreference<FileNameEllipsizePreference>("key_file_name_ellipsize_row")?.refresh()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

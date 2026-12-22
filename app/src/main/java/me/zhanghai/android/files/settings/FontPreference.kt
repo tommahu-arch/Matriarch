@@ -6,16 +6,28 @@
 package me.zhanghai.android.files.settings
 
 import android.content.Context
+import android.content.Intent
 import android.util.AttributeSet
-import androidx.preference.ListPreference
+import androidx.preference.Preference
 import me.zhanghai.android.files.ui.FontCatalog
+import me.zhanghai.android.files.util.valueCompat
 
-/** A list of the fonts the device has, found when the screen is made. */
-class FontPreference(context: Context, attrs: AttributeSet?) :
-    ListPreference(context, attrs) {
+/** The settings row for the font: shows the chosen font, opens the screen with the preview. */
+class FontPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
     init {
-        val entries = FontCatalog.entries
-        setEntries(entries.map { it.label }.toTypedArray())
-        entryValues = entries.map { it.id }.toTypedArray()
+        isPersistent = false
+    }
+
+    /** Redraws the row, after the font was changed on its own screen. */
+    fun refresh() = notifyChanged()
+
+    override fun getSummary(): CharSequence {
+        val id = Settings.FONT.valueCompat
+        return FontCatalog.entries.firstOrNull { it.id == id }?.label
+            ?: FontCatalog.entries.first().label
+    }
+
+    override fun onClick() {
+        context.startActivity(Intent(context, FontActivity::class.java))
     }
 }
