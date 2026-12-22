@@ -202,7 +202,7 @@ class FileListViewModel : ViewModel() {
             _viewTypeLiveData.putValue(value)
         }
 
-    private val _sortOptionsLiveData = FileSortOptionsLiveData(currentPathLiveData)
+    private val _sortOptionsLiveData = FileSortOptionsLiveData(currentPathLiveData, trailLiveData)
     val sortOptionsLiveData: LiveData<FileSortOptions> = _sortOptionsLiveData
     val sortOptions: FileSortOptions
         get() = _sortOptionsLiveData.valueCompat
@@ -215,6 +215,34 @@ class FileListViewModel : ViewModel() {
 
     fun setSortDirectoriesFirst(isDirectoriesFirst: Boolean) =
         _sortOptionsLiveData.putIsDirectoriesFirst(isDirectoriesFirst)
+
+    private val _sortScopeLiveData = MutableLiveData(SortScope.TAB)
+    val sortScopeLiveData: LiveData<SortScope> = _sortScopeLiveData
+    val sortScope: SortScope
+        get() = _sortScopeLiveData.valueCompat
+
+    /**
+     * Chooses where the next sort changes go. What is shown now is carried over: to every folder,
+     * to this folder as an exception that is remembered, or to this tab until it is closed.
+     */
+    fun selectSortScope(scope: SortScope) {
+        if (scope == sortScope) {
+            return
+        }
+        when (scope) {
+            SortScope.ALL -> {
+                _sortOptionsLiveData.applyToAllFolders()
+                _viewSortPathSpecificLiveData.putValue(false)
+            }
+            SortScope.FOLDER -> {
+                _sortOptionsLiveData.startFolderException()
+                _viewSortPathSpecificLiveData.putValue(true)
+            }
+            SortScope.TAB -> _sortOptionsLiveData.startTabOverride()
+        }
+        _sortOptionsLiveData.scope = scope
+        _sortScopeLiveData.value = scope
+    }
 
     private val _viewSortPathSpecificLiveData =
         FileViewSortPathSpecificLiveData(currentPathLiveData)

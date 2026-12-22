@@ -466,6 +466,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         }
         viewModel.sortOptionsLiveData.observe(viewLifecycleOwner) { onSortOptionsChanged(it) }
+        viewModel.sortScopeLiveData.observe(viewLifecycleOwner) { updateViewSortMenuItems() }
         viewModel.viewSortPathSpecificLiveData.observe(viewLifecycleOwner) {
             onViewSortPathSpecificChanged(it)
         }
@@ -864,8 +865,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 viewModel.setSortDirectoriesFirst(!menuBinding.sortDirectoriesFirstItem.isChecked)
                 true
             }
-            R.id.action_view_sort_path_specific -> {
-                viewModel.isViewSortPathSpecific = !menuBinding.viewSortPathSpecificItem.isChecked
+            R.id.action_sort_scope_all -> {
+                viewModel.selectSortScope(SortScope.ALL)
+                true
+            }
+            R.id.action_sort_scope_folder -> {
+                viewModel.selectSortScope(SortScope.FOLDER)
+                true
+            }
+            R.id.action_sort_scope_tab -> {
+                viewModel.selectSortScope(SortScope.TAB)
                 true
             }
             R.id.action_new_task -> {
@@ -1241,7 +1250,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         checkedSortItem.isChecked = true
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
-        menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
+        when (viewModel.sortScope) {
+            SortScope.ALL -> menuBinding.sortScopeAllItem
+            SortScope.FOLDER -> menuBinding.sortScopeFolderItem
+            SortScope.TAB -> menuBinding.sortScopeTabItem
+        }.isChecked = true
+        // The sort icon in the bar shows the current rule.
+        menuBinding.viewSortItem.icon = checkedSortItem.icon
     }
 
     private fun showNavigateToPathDialog() {
@@ -2529,7 +2544,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val sortTypeDescItem: MenuItem,
         val sortDirectoriesFirstItem: MenuItem,
         val sortShowHiddenFilesItem: MenuItem,
-        val viewSortPathSpecificItem: MenuItem,
+        val sortScopeAllItem: MenuItem,
+        val sortScopeFolderItem: MenuItem,
+        val sortScopeTabItem: MenuItem,
         val selectAllItem: MenuItem,
         val showHiddenFilesItem: MenuItem
     ) {
@@ -2548,7 +2565,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     menu.findItem(R.id.action_sort_type_desc),
                     menu.findItem(R.id.action_sort_directories_first),
                     menu.findItem(R.id.action_sort_show_hidden_files),
-                    menu.findItem(R.id.action_view_sort_path_specific),
+                    menu.findItem(R.id.action_sort_scope_all),
+                    menu.findItem(R.id.action_sort_scope_folder),
+                    menu.findItem(R.id.action_sort_scope_tab),
                     menu.findItem(R.id.action_select_all),
                     menu.findItem(R.id.action_show_hidden_files)
                 )

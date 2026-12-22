@@ -14,8 +14,14 @@ class TrailData private constructor(
     val trail: List<Path>,
     private val states: MutableList<Parcelable?>,
     val currentIndex: Int,
-    val history: PathHistory
+    val history: PathHistory,
+    /** The sort options chosen for this tab only; shared by the trail data of every folder of the tab. */
+    val sortOverride: SortOverride = SortOverride()
 ) {
+    class SortOverride {
+        var options: FileSortOptions? = null
+    }
+
     fun navigateTo(lastState: Parcelable, path: Path): TrailData {
         val newTrail = createTrail(path)
         val newStates = mutableListOf<Parcelable?>()
@@ -40,7 +46,7 @@ class TrailData private constructor(
             }
         }
         history.record(newTrail[newIndex])
-        return TrailData(newTrail, newStates, newIndex, history)
+        return TrailData(newTrail, newStates, newIndex, history, sortOverride)
     }
 
     fun navigateUp(): TrailData? {
@@ -49,7 +55,7 @@ class TrailData private constructor(
         }
         val newIndex = currentIndex - 1
         history.record(trail[newIndex])
-        return TrailData(trail, states, newIndex, history)
+        return TrailData(trail, states, newIndex, history, sortOverride)
     }
 
     val pendingState: Parcelable?

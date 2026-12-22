@@ -132,10 +132,14 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   text-like or unknown type (`isEditable`, a type guess only: no content read per row), not in archives or pickers; it sends
   ACTION_EDIT with `text/plain`. The manifest `<queries>` lists the two packages and EDIT intents. Not covered: text-like types
   such as html/xml/json still open in their own app on a tap.
-- Sort menu (owner request 2026-12-19, after MiXplorer): `action_view_sort` holds eight single-choice items (by + order,
-  `sort_*_icon_control_normal_24dp` drawn by hand) and two checkables, folders first and only for this folder. List/grid
-  items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so that
-  grid can come back); the grid layout is untested since.
+- Sort menu (owner request 2026-12-19, after MiXplorer; reworked 2026-12-23): `action_view_sort` holds eight single-choice items (by + order,
+  `sort_*_icon_control_normal_24dp` drawn by hand; titles "Name A > Z", "Smallest", "Oldest", "Latest", "Type ascending"...), two checkables (folders first,
+  show hidden files) and three radios for where a change goes (`SortScope`, `FileSortOptionsLiveData`, state in `FileListViewModel.sortScope`, per pane, not
+  stored): all folders (`Settings.FILE_LIST_SORT_OPTIONS`), only this folder (`PathSettings`, the old "exception", remembered) and only this tab (default;
+  `TrailData.sortOverride`, in memory, kept while the tab lives and applied to every folder in it; it beats a folder exception). Choosing a scope carries
+  the options shown now over to it (all folders: writes them as the default and removes this folder's exception and the tab override). The toolbar's sort icon
+  is the icon of the current rule. List/grid items are removed and `FileListFragment` forces `FileViewType.LIST` (grid code and the saved view type stay, so
+  that grid can come back); the grid layout is untested since.
 - Breadcrumb long-press menu (owner request 2026-12-19): copy path, open in new tab, open in new split view tab
   (`openInNewSplitTab`: opens the split view with that folder if closed, else adds a tab to the other pane), set as
   startup folder (writes `Settings.FILE_LIST_DEFAULT_DIRECTORY`, the same as Settings > Default directory), add to

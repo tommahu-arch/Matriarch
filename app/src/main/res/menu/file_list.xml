@@ -94,10 +94,19 @@
                     android:id="@+id/action_sort_show_hidden_files"
                     android:checkable="true"
                     android:title="@string/file_list_action_show_hidden_files" />
+            </group>
+            <group
+                android:id="@+id/group_sort_scope"
+                android:checkableBehavior="single">
                 <item
-                    android:id="@+id/action_view_sort_path_specific"
-                    android:checkable="true"
+                    android:id="@+id/action_sort_scope_all"
+                    android:title="@string/file_list_action_sort_scope_all" />
+                <item
+                    android:id="@+id/action_sort_scope_folder"
                     android:title="@string/file_list_action_view_sort_path_specific" />
+                <item
+                    android:id="@+id/action_sort_scope_tab"
+                    android:title="@string/file_list_action_sort_scope_tab" />
             </group>
         </menu>
     </item>

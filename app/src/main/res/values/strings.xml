@@ -413,14 +413,14 @@
     <string name="file_list_action_view_sort">Sort</string>
     <string name="file_list_action_view_list">List</string>
     <string name="file_list_action_view_grid">Grid</string>
-    <string name="file_list_action_sort_name_asc">Name (A - Z)</string>
-    <string name="file_list_action_sort_name_desc">Name (Z - A)</string>
-    <string name="file_list_action_sort_size_asc">Size (smaller)</string>
-    <string name="file_list_action_sort_size_desc">Size (larger)</string>
-    <string name="file_list_action_sort_last_modified_asc">Date (older)</string>
-    <string name="file_list_action_sort_last_modified_desc">Date (newer)</string>
-    <string name="file_list_action_sort_type_asc">Type (ascending)</string>
-    <string name="file_list_action_sort_type_desc">Type (descending)</string>
+    <string name="file_list_action_sort_name_asc">Name A &gt; Z</string>
+    <string name="file_list_action_sort_name_desc">Name Z &gt; A</string>
+    <string name="file_list_action_sort_size_asc">Smallest</string>
+    <string name="file_list_action_sort_size_desc">Largest</string>
+    <string name="file_list_action_sort_last_modified_asc">Oldest</string>
+    <string name="file_list_action_sort_last_modified_desc">Latest</string>
+    <string name="file_list_action_sort_type_asc">Type ascending</string>
+    <string name="file_list_action_sort_type_desc">Type descending</string>
     <string name="file_list_action_sort_by_name">Name</string>
     <string name="file_list_action_sort_by_type">Type</string>
     <string name="file_list_action_sort_by_size">Size</string>
@@ -1427,4 +1427,6 @@
     <string name="search_dialog_clear">Clear</string>
     <string name="search_dialog_search">Search</string>
     <string name="search_close">Close search</string>
+    <string name="file_list_action_sort_scope_all">Apply to all folders</string>
+    <string name="file_list_action_sort_scope_tab">Only for this tab</string>
 </resources>
