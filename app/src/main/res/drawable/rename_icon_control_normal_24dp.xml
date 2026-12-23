@@ -5,6 +5,7 @@
   ~ All Rights Reserved.
   -->
 
+<!-- Own drawing: the letters "Ab" and a text cursor, so that rename is not mistaken for edit. -->
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -14,6 +15,10 @@
     android:tint="?colorControlNormal">
 
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c0.39-0.39 0.39-1.02 0-1.41l-2.34-2.34c-0.39-0.39-1.02-0.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+        android:fillColor="#00000000"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3 15.5l2.6-7 2.6 7M3.9 13.2h3.4M11 9v6.5M11 12.7a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 0 0-4.4 0M19 5v14M17.5 5h3M17.5 19h3" />
 </vector>

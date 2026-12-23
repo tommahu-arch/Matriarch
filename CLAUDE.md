@@ -132,6 +132,7 @@ Fork: https://github.com/tommahu-arch/Matriarch (`origin`, branch `main`); upstr
   text-like or unknown type (`isEditable`, a type guess only: no content read per row), not in archives or pickers; it sends
   ACTION_EDIT with `text/plain`. The manifest `<queries>` lists the two packages and EDIT intents. Not covered: text-like types
   such as html/xml/json still open in their own app on a tap.
+- Rename icon (owner, 2026-12-23): `rename_icon_control_normal_24dp` is an own drawing, "Ab" and a text cursor (strokes), chosen over the pencil so that it is not mistaken for Edit (`edit_icon`).
 - Sort menu (owner request 2026-12-19, after MiXplorer; reworked 2026-12-23): `action_view_sort` holds eight single-choice items (by + order,
   `sort_*_icon_control_normal_24dp` drawn by hand; titles "Filenames A > Z", "Smallest", "Oldest", "Latest", "Extensions A > Z"...), two checkables (folders first,
   show hidden files) and three radios (`SortScope`, `FileSortOptionsLiveData`): "Only for this tab" is always the one selected and takes every sort change (`TrailData.sortOverride`,
