@@ -72,9 +72,18 @@ Modified since December 2026:
 - Settings > File associations: rules per file extension with an icon (a built-in file type icon, an icon from an
   installed icon pack, or a PNG/SVG file), an optional type to treat the files as, and a default app ("Ask" leaves it
   to Android). A read-only list shows what Matriarch already knows, grouped by icon.
-- The sort button offers eight sort orders with icons, as MiXplorer does (name A-Z/Z-A, size smaller/larger, date
-  older/newer, type ascending/descending), then "Keep folders first" and "Only for this folder". The list/grid view
-  buttons are gone: the file list is a list only for now.
+- The sort button offers eight sort orders with icons, as MiXplorer does (filenames A > Z / Z > A, smallest / largest, oldest / latest,
+  extensions A > Z / Z > A), then "Keep folders first", "Show hidden files" and where a sort goes: "Only for this tab" (the
+  default: temporary, other tabs and folders are untouched), "Only for this folder" (saved as that folder's own sort) or
+  "Default for all folders". The sort icon in the bar shows the current rule, and Settings > Behavior > "File and folders sort
+  rules" resets them all. The list/grid view buttons are gone: the file list is a list only for now.
+- Search is a dialog: include and exclude lists (words, `.ext`, wildcards) with a history of earlier entries, recursive or
+  this folder only, files, folders or both; a close button ends the search.
+- Select all is a button in the top bar; with one item selected the bar also has rename (an "Ab" and cursor icon) before cut.
+- Settings: a Dark mode choice (Light / Dark / Follow system...) above Colors, a Font screen with a preview (each font drawn in
+  itself), a Usage ring screen with a preview, sliders and color pickers, a Long filename display screen with a preview, and a
+  "Drawer customizations" section (Storage, Bookmarks, Usage ring). "Black night mode" (set the dark Background color to
+  #000000 instead), "File list animation" and the drawer swipe hint were removed.
 - The path bar's long-press menu offers copy path, open in new tab, open in new split view tab, set as startup folder and add to bookmarks, with icons.
 - A trash: deleting moves files to a hidden `.matriarch-trash` folder on the same storage, with a Trash screen
   in the drawer to restore or delete for good, and a "Permanent deletion" checkbox in the delete dialog. Items older
@@ -86,7 +95,7 @@ Modified since December 2026:
 - The drawer shows free space for pCloud, WebDAV, rclone (Google Drive and others), SFTP and SMB storages. - Optional usage ring after each storage in the drawer (Settings): the space used, in the text colour until a warning
   threshold (75 %, gold) and a critical one (85 %, red), both editable. Matriarch's SFTP server reports free space.
 - Drawer rows: swipe a storage, SD card or bookmark right for remove, change name and icon, and settings; a long press drags
-  it to a new place. A short peek hint shows the swipe once per start until you have used it (switch in Settings).
+  it to a new place.
 - Saved passwords, keys and tokens are encrypted under a master key that your fingerprint (or screen lock) releases
   once each time the app starts; before that, nothing can read them. The rclone configuration is stored encrypted too.
 - Copies to pCloud show two phases in the notification (caching, then copying) with the real upload speed; the temporary
